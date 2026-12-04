@@ -77,6 +77,10 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/yellow-crane-tower.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/great-wall' || pathname === '/great-wall/' || pathname === '/changcheng' || pathname === '/changcheng/') {
             req.url = `/great-wall.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/fujian-tulou' || pathname === '/fujian-tulou/' || pathname === '/tulou' || pathname === '/tulou/' || pathname === '/chengqilou' || pathname === '/chengqilou/') {
+            req.url = `/fujian-tulou.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/suzhou-garden' || pathname === '/suzhou-garden/' || pathname === '/zhuozhengyuan' || pathname === '/zhuozhengyuan/' || pathname === '/suzhou' || pathname === '/suzhou/') {
+            req.url = `/suzhou-garden.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -154,6 +158,8 @@ export default defineConfig({
         potalaPalace: resolve(rootDir, 'potala-palace.html'),
         yellowCraneTower: resolve(rootDir, 'yellow-crane-tower.html'),
         greatWall: resolve(rootDir, 'great-wall.html'),
+        fujianTulou: resolve(rootDir, 'fujian-tulou.html'),
+        suzhouGarden: resolve(rootDir, 'suzhou-garden.html'),
       },
     },
   },

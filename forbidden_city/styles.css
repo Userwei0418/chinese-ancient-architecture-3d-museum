@@ -47,6 +47,22 @@
   z-index: 18;
 }
 
+#museum-header.museum-header {
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#museum-header.museum-header::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  #museum-brand-plaque {
+    display: none;
+  }
+}
+
 /* Calm left-margin curatorial placard */
 .fc-placard {
   position: fixed;
