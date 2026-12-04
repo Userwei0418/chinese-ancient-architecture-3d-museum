@@ -2,9 +2,9 @@
  * Great Wall of China — Yanshan Frontier Atmosphere & 3-Mood Lighting Rig
  *
  * Moods:
- *   - `day`   (燕山晴岚): Crisp northern autumn sky, clear golden sunlight, cool azure valley fill
- *   - `dusk`  (残阳烽火): Dramatic sunset crimson-gold horizon, warm grazing light, glowing beacon fires
- *   - `night` (月照边关): Deep moonlit indigo sky, twinkling starfield, illuminated Great Wall dragon lanterns
+ *   - `day`   (燕山晴岚): Crisp northern autumn sky, golden solar halo, cool azure valley fill
+ *   - `dusk`  (残阳烽火): Dramatic sunset crimson-gold horizon, glowing setting sun, blazing beacon fires
+ *   - `night` (月照边关): Deep moonlit indigo sky ("秦时明月汉时关"), twinkling starfield, Great Wall & Barbican lanterns
  */
 
 const MOOD_PRESETS = {
@@ -12,8 +12,10 @@ const MOOD_PRESETS = {
     skyTop: 0x3b6ea5,
     skyHorizon: 0xd8e2ec,
     fogColor: 0xcbd7e2,
-    fogDensity: 0.00145,
+    fogDensity: 0.00142,
     sunColor: 0xfff0d4,
+    sunGlowColor: 0xfff4dc,
+    sunDiscStrength: 0.65,
     sunIntensity: 2.35,
     sunPos: [145, 130, 120],
     hemiSky: 0x9ac2ea,
@@ -31,8 +33,10 @@ const MOOD_PRESETS = {
     skyTop: 0x262848,
     skyHorizon: 0xe6844b,
     fogColor: 0xc67956,
-    fogDensity: 0.00175,
+    fogDensity: 0.00172,
     sunColor: 0xff8b42,
+    sunGlowColor: 0xff9e54,
+    sunDiscStrength: 1.15,
     sunIntensity: 2.55,
     sunPos: [-165, 42, 95],
     hemiSky: 0xe58e62,
@@ -50,16 +54,18 @@ const MOOD_PRESETS = {
     skyTop: 0x070d1c,
     skyHorizon: 0x1c2c4a,
     fogColor: 0x132038,
-    fogDensity: 0.00195,
+    fogDensity: 0.00192,
     sunColor: 0x9ab8e8,
-    sunIntensity: 0.92,
+    sunGlowColor: 0xc8deff,
+    sunDiscStrength: 0.92,
+    sunIntensity: 0.94,
     sunPos: [110, 125, -90],
     hemiSky: 0x385482,
     hemiGround: 0x181c24,
-    hemiIntensity: 0.55,
+    hemiIntensity: 0.56,
     rimColor: 0x7096cf,
     rimIntensity: 0.42,
-    exposure: 0.96,
+    exposure: 0.97,
     lanternEmissive: 2.85,
     windowEmissive: 1.15,
     cloudOpacity: 0.14,
@@ -103,7 +109,7 @@ function createProceduralEnvScene(THREE) {
 export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, isSoftwareGl = false }) {
   let currentMood = 'day';
 
-  // Self-contained Studio PMREM Environment Map for realistic bronze, iron & glazed tile speculars
+  // Self-contained Studio PMREM Environment Map for realistic bronze, iron, marble & glazed tile speculars
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = createProceduralEnvScene(THREE);
   const envTex = pmrem.fromScene(envScene, 0.04).texture;
@@ -114,10 +120,13 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
   });
   pmrem.dispose();
 
-  // Gradient Frontier Sky Dome
+  // Gradient Frontier Sky Dome with Directional Solar / Frontier Full-Moon Halo (`残阳 / 边关明月`)
   const skyUniforms = {
     uTopColor: { value: new THREE.Color(MOOD_PRESETS.day.skyTop) },
     uHorizonColor: { value: new THREE.Color(MOOD_PRESETS.day.skyHorizon) },
+    uSunDir: { value: new THREE.Vector3(...MOOD_PRESETS.day.sunPos).normalize() },
+    uSunGlowColor: { value: new THREE.Color(MOOD_PRESETS.day.sunGlowColor) },
+    uSunDiscStrength: { value: MOOD_PRESETS.day.sunDiscStrength },
   };
   const skyMat = new THREE.ShaderMaterial({
     uniforms: skyUniforms,
@@ -135,19 +144,29 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
     fragmentShader: `
       uniform vec3 uTopColor;
       uniform vec3 uHorizonColor;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunGlowColor;
+      uniform float uSunDiscStrength;
       varying vec3 vWorldPos;
       void main() {
-        float h = clamp(normalize(vWorldPos).y * 1.45, 0.0, 1.0);
+        vec3 dir = normalize(vWorldPos);
+        float h = clamp(dir.y * 1.45, 0.0, 1.0);
         vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.62));
+
+        float cosTheta = max(dot(dir, uSunDir), 0.0);
+        float halo = pow(cosTheta, 10.0) * 0.24 + pow(cosTheta, 64.0) * 0.36;
+        float disc = smoothstep(0.9991, 0.99965, cosTheta) * 0.85;
+        col += uSunGlowColor * (halo + disc) * uSunDiscStrength;
+
         gl_FragColor = vec4(col, 1.0);
       }
     `,
   });
-  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1400, 28, 18), skyMat);
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1400, 32, 20), skyMat);
   scene.add(skyDome);
 
   // Subtle Northern Frontier Starfield (visible at Dusk & Night)
-  const starCount = 560;
+  const starCount = 580;
   const starPos = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
     const theta = ((i * 1.6180339) % 1) * Math.PI * 2;
@@ -195,10 +214,14 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
   rimLight.position.set(-140, 85, -135);
   scene.add(rimLight);
 
-  // Warm local Pass Gatehouse Archway Lantern PointLight (illuminates vaulted tunnel at dusk/night)
-  const passLight = new THREE.PointLight(0xffa43c, 0, 48, 1.4);
-  passLight.position.set(0, 16.2, 6.5);
+  // Warm local Pass Gatehouse + Northern Barbican Courtyard Lantern PointLights (active at dusk/night)
+  const passLight = new THREE.PointLight(0xffa43c, 0, 52, 1.4);
+  passLight.position.set(0, 16.2, 7.5);
   scene.add(passLight);
+
+  const barbicanLight = new THREE.PointLight(0xff9e38, 0, 46, 1.45);
+  barbicanLight.position.set(0, 15.8, -19.5);
+  scene.add(barbicanLight);
 
   const fog = new THREE.FogExp2(MOOD_PRESETS.day.fogColor, MOOD_PRESETS.day.fogDensity);
   scene.fog = fog;
@@ -209,6 +232,10 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
 
     skyUniforms.uTopColor.value.setHex(p.skyTop);
     skyUniforms.uHorizonColor.value.setHex(p.skyHorizon);
+    skyUniforms.uSunDir.value.set(...p.sunPos).normalize();
+    skyUniforms.uSunGlowColor.value.setHex(p.sunGlowColor);
+    skyUniforms.uSunDiscStrength.value = p.sunDiscStrength;
+
     fog.color.setHex(p.fogColor);
     fog.density = p.fogDensity;
 
@@ -224,6 +251,7 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
     rimLight.intensity = p.rimIntensity;
 
     passLight.intensity = currentMood === 'night' ? 24 : currentMood === 'dusk' ? 12 : 0;
+    barbicanLight.intensity = currentMood === 'night' ? 20 : currentMood === 'dusk' ? 10 : 0;
     renderer.toneMappingExposure = p.exposure;
     starMat.opacity = p.starsOpacity;
 
