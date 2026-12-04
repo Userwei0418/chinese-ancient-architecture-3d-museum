@@ -1,0 +1,236 @@
+/* ==========================================================================
+   Forbidden City (紫禁城 · 1406–1420) Exhibition Styling
+   Extends the Museum Neutral Black/White/Grey Gallery System (`style.css`)
+   Zero backdrop-filter over WebGL · Zero pills · Collapsible bottom dock
+   ========================================================================== */
+
+:root {
+  --fc-font-serif: "Songti SC", "Noto Serif SC", "STSong", "Iowan Old Style", Georgia, serif;
+  --fc-font-sans: "PingFang SC", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.fc-exhibition-body {
+  font-family: var(--fc-font-sans);
+}
+
+.fc-exhibition-body .m2-brand-title,
+.fc-exhibition-body .m2-landing-title,
+.fc-exhibition-body .m2-placard-headline,
+.fc-exhibition-body .walkthrough-date,
+.fc-exhibition-body .walkthrough-tooltip-title {
+  font-family: var(--fc-font-serif);
+}
+
+/* Route link styling inside the quiet gallery header */
+.museum-route-link {
+  text-decoration: none;
+  color: var(--text-on-dark-muted);
+  white-space: nowrap;
+}
+
+.museum-route-link:hover {
+  color: var(--text-on-dark-primary);
+}
+
+.museum-route-link.is-current {
+  color: var(--text-on-dark-primary);
+  font-weight: 600;
+  cursor: default;
+  background-color: var(--surface-plate-elevated);
+}
+
+/* Brand plaque position */
+#museum-brand-plaque {
+  position: fixed;
+  top: 20px;
+  left: 24px;
+  z-index: 18;
+}
+
+/* Calm left-margin curatorial placard */
+.fc-placard {
+  position: fixed;
+  top: 84px;
+  left: 24px;
+  z-index: 16;
+  width: min(348px, calc(100vw - 48px));
+  max-height: calc(100vh - 196px);
+  overflow-y: auto;
+  pointer-events: auto;
+  transition: opacity 0.25s ease, transform 0.28s var(--ease-museum);
+}
+
+.fc-placard .m2-placard-headline {
+  text-wrap: balance;
+}
+
+/* Collapsible bottom dock wrapper (Zero Viewport Occlusion) */
+.fc-dock-shell {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  width: min(920px, calc(100vw - 36px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transition: transform 0.34s var(--ease-museum);
+}
+
+.fc-dock-shell.is-dock-collapsed {
+  transform: translate(-50%, calc(100% - 10px));
+}
+
+.fc-dock-toggle {
+  pointer-events: auto;
+  height: 24px;
+  padding: 0 12px;
+  margin-bottom: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--surface-plate-plinth);
+  border: 1px solid var(--border-plate-subtle);
+  border-bottom: none;
+  border-radius: 2px 2px 0 0;
+  color: var(--text-on-dark-muted);
+  font-family: var(--fc-font-sans);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.fc-dock-toggle:hover {
+  background-color: var(--surface-plate-elevated);
+  color: var(--text-on-dark-primary);
+}
+
+.fc-dock-shell #exhibition-walkthrough-bar {
+  position: static;
+  transform: none;
+  width: 100%;
+  left: auto;
+  bottom: auto;
+}
+
+.fc-context-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--border-plate-subtle);
+}
+
+.fc-mood-btn,
+.fc-reset-btn {
+  height: 36px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-gallery);
+  background-color: var(--surface-plate-elevated);
+  border: 1px solid var(--border-plate-interactive);
+  color: var(--text-on-dark-secondary);
+  font-family: var(--fc-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.fc-mood-btn:hover,
+.fc-reset-btn:hover {
+  background-color: var(--surface-plate-active);
+  border-color: var(--accent-on-dark-vellum);
+  color: var(--text-on-dark-primary);
+}
+
+.fc-mood-btn svg,
+.fc-reset-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Hide dock shell during Landing Intro */
+body.landing-intro-active .fc-dock-shell,
+body.landing-intro-active .fc-placard {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.fc-landing-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fc-landing-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-plate-subtle);
+  border-radius: var(--radius-gallery);
+  color: var(--text-on-dark-secondary);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.fc-landing-secondary-link:hover {
+  border-color: var(--border-plate-interactive);
+  background-color: var(--surface-plate-elevated);
+  color: var(--text-on-dark-primary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 860px) {
+  #museum-brand-plaque {
+    display: none;
+  }
+
+  .fc-placard {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 108px;
+    width: auto;
+    max-height: 44vh;
+  }
+
+  .fc-dock-shell {
+    bottom: 12px;
+    width: calc(100vw - 24px);
+  }
+
+  .fc-dock-shell #exhibition-walkthrough-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .walkthrough-readout {
+    min-width: 96px;
+  }
+
+  .fc-context-cluster {
+    border-left: none;
+    padding-left: 0;
+    margin-left: auto;
+  }
+}

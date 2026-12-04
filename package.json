@@ -1,0 +1,30 @@
+{
+  "name": "chinese-ancient-architecture-3d-museum",
+  "description": "中国古建筑三维数字展馆：紫禁城、天坛、应县木塔、悬空寺、布达拉宫、黄鹤楼、万里长城纯程序化 WebGL 三维交互展",
+  "private": false,
+  "license": "MIT",
+  "version": "1.0.0",
+  "homepage": "https://userwei0418.github.io/chinese-ancient-architecture-3d-museum/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Userwei0418/chinese-ancient-architecture-3d-museum.git"
+  },
+  "type": "module",
+  "scripts": {
+    "predev": "[ -d node_modules/.bin ] || bun install || npm install",
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "prebuild": "[ -d node_modules/.bin ] || bun install || npm install",
+    "build": "vite build",
+    "preview": "vite preview --port=3000 --host=0.0.0.0",
+    "prelint": "[ -d node_modules/.bin ] || bun install || npm install",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^7.0.2"
+  }
+}

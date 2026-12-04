@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>万里长城 · 居庸雄关与燕山烽火三维建筑展</title>
+    <meta
+      name="description"
+      content="三维交互探索北京燕山万里长城：砖石拱券居庸关城楼、重檐歇山箭楼、盘旋群峰的垛口马道、戚继光双层空心敌台与孤峰烽火狼烟。"
+    />
+    <meta property="og:title" content="万里长城 · 居庸雄关与燕山烽火三维建筑展" />
+    <meta
+      property="og:description"
+      content="三维交互探索万里长城：因地形用险制塞，领略天下第一雄关、空心敌台、孤峰烽火台与燕山叠嶂秋林。"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./story_and_archive/story_archive.css" />
+    <link rel="stylesheet" href="./forbidden_city/styles.css" />
+    <style>
+      #boot-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background-color: #121212;
+        color: #f5f5f5;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #boot-veil.is-fading {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boot-veil-eyebrow {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #a3a3a3;
+      }
+      .boot-veil-title {
+        font-family: var(--font-serif);
+        font-size: clamp(20px, 2.6vw, 28px);
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        color: #f5f5f5;
+      }
+      .boot-veil-rule {
+        width: 48px;
+        height: 1px;
+        background-color: #737373;
+        margin-top: 4px;
+      }
+      #museum-brand-plaque {
+        position: fixed;
+        top: 20px;
+        left: 24px;
+        z-index: 18;
+      }
+      @media (max-width: 720px) {
+        #museum-brand-plaque {
+          display: none;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/",
+          "museum/": "./"
+        }
+      }
+    </script>
+  </head>
+  <body class="fc-exhibition-body">
+    <main id="stage-viewport" aria-label="万里长城三维建筑展厅">
+      <canvas id="world-canvas"></canvas>
+      <div id="vignette-layer" aria-hidden="true"></div>
+    </main>
+
+    <div id="museum-ui-root">
+      <div id="museum-brand-plaque" class="m2-brand-mark">
+        <span class="m2-brand-title" id="gw-brand-title">万里长城 · 居庸雄关</span>
+        <span class="m2-brand-subtitle" id="gw-brand-sub">燕山脊梁与世界文化遗产三维展</span>
+      </div>
+
+      <nav id="museum-header" class="museum-header" aria-label="展厅切换与视图控制">
+        <a
+          href="./forbidden-city.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至紫禁城故宫三维展厅"
+        >
+          <span>紫禁城</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./temple-of-heaven.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至北京天坛三维展厅"
+        >
+          <span>天坛</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./yingxian-pagoda.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至山西应县木塔三维展厅"
+        >
+          <span>应县木塔</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./hanging-temple.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至山西恒山悬空寺三维展厅"
+        >
+          <span>悬空寺</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./potala-palace.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至拉萨布达拉宫三维展厅"
+        >
+          <span>布达拉宫</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./yellow-crane-tower.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至武汉黄鹤楼三维展厅"
+        >
+          <span>黄鹤楼</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <span class="museum-header-btn museum-route-link is-current" aria-current="page">
+          长城
+        </span>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <button
+          type="button"
+          id="gw-btn-zen"
+          class="museum-header-btn museum-header-btn--icon"
+          aria-label="纯净视角"
+          title="纯净视角"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
+            <path d="M2.2 6.2V2.2h4" />
+            <path d="M9.8 2.2h4v4" />
+            <path d="M13.8 9.8v4h-4" />
+            <path d="M6.2 13.8h-4v-4" />
+          </svg>
+        </button>
+      </nav>
+
+      <button
+        type="button"
+        id="btn-zen-exit"
+        class="museum-zen-exit"
+        aria-label="恢复展厅界面"
+        title="恢复展厅界面"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" aria-hidden="true">
+          <path d="M6.2 2.2v4h-4" />
+          <path d="M13.8 6.2h-4v-4" />
+          <path d="M9.8 13.8v-4h4" />
+          <path d="M2.2 9.8h4v4" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="boot-veil" role="status" aria-live="polite">
+      <span class="boot-veil-eyebrow">北京燕山 · 天下第一雄关 · 世界文化遗产</span>
+      <span class="boot-veil-title">万里长城</span>
+      <span class="boot-veil-rule" aria-hidden="true"></span>
+    </div>
+
+    <script type="module" src="./great_wall/app.js"></script>
+  </body>
+</html>
