@@ -32,6 +32,66 @@ function finalizeTexture(THREE, canvas, { repeatX = 1, repeatY = 1, srgb = true,
   return tex;
 }
 
+function buildFeatheredMistAlphaTexture(THREE, maxAniso) {
+  const w = 512;
+  const h = 256;
+  const c = makeCanvas(w, h);
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+    const puffs = [
+      [0.24, 0.54, 0.22, 0.34, 0.42],
+      [0.37, 0.48, 0.25, 0.38, 0.52],
+      [0.50, 0.50, 0.28, 0.40, 0.58],
+      [0.63, 0.52, 0.25, 0.37, 0.50],
+      [0.76, 0.56, 0.20, 0.32, 0.38],
+      [0.44, 0.60, 0.22, 0.26, 0.34],
+      [0.58, 0.42, 0.21, 0.28, 0.36],
+    ];
+    ctx.globalCompositeOperation = 'screen';
+    for (const [cxN, cyN, rxN, ryN, peak] of puffs) {
+      ctx.save();
+      ctx.translate(cxN * w, cyN * h);
+      ctx.scale(1, ryN / rxN);
+      const r = rxN * w;
+      const g = ctx.createRadialGradient(0, 0, r * 0.06, 0, 0, r);
+      g.addColorStop(0.0, `rgba(255,255,255,${peak.toFixed(3)})`);
+      g.addColorStop(0.45, `rgba(216,216,216,${(peak * 0.60).toFixed(3)})`);
+      g.addColorStop(0.78, `rgba(108,108,108,${(peak * 0.20).toFixed(3)})`);
+      g.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'multiply';
+    const hMask = ctx.createLinearGradient(0, 0, w, 0);
+    hMask.addColorStop(0.0, '#000000');
+    hMask.addColorStop(0.14, '#ffffff');
+    hMask.addColorStop(0.86, '#ffffff');
+    hMask.addColorStop(1.0, '#000000');
+    ctx.fillStyle = hMask;
+    ctx.fillRect(0, 0, w, h);
+
+    const vMask = ctx.createLinearGradient(0, 0, 0, h);
+    vMask.addColorStop(0.0, '#000000');
+    vMask.addColorStop(0.22, '#ffffff');
+    vMask.addColorStop(0.78, '#ffffff');
+    vMask.addColorStop(1.0, '#000000');
+    ctx.fillStyle = vMask;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = Math.min(4, maxAniso || 2);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /**
  * 1. High-Definition Weathered Huizhou Whitewashed Lime Wall (`徽派粉墙水墨雨痕斑驳肌理`, 1024×1024)
  */
@@ -1158,6 +1218,7 @@ export function createHongcunMaterials(THREE, rendererOrAniso = 8) {
     plaqueNanhuMap,
     plaqueWanghuMap,
     plaqueZhidaoMap,
+    mountainMistAlpha: buildFeatheredMistAlphaTexture(THREE, maxAniso),
   };
 
   const materials = {
@@ -1542,8 +1603,9 @@ export function createHongcunMaterials(THREE, rendererOrAniso = 8) {
     }),
     mountainMist: new THREE.MeshBasicMaterial({
       color: 0xe4ecea,
+      alphaMap: textures.mountainMistAlpha,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.20,
       depthWrite: false,
       side: THREE.DoubleSide,
     }),

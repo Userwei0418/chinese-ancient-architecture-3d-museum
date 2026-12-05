@@ -1,5 +1,5 @@
 /**
- * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十三大地域流派与十七座三维展馆`)
+ * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十四大地域流派与十八座三维展馆`)
  * 100% Pure Chinese Copy · Exact GPS Coordinates · Veil Title Card Metadata for Seamless Black-Screen Transitions
  */
 
@@ -9,7 +9,6 @@ export const PASSIVE_PROVINCE_TINTS = {
   'zhejiang': '#353e3d',
   'shandong': '#353835',
   'henan': '#3b3228',
-  'hunan': '#392e29',
 };
 
 export const ARCHITECTURAL_REGIONS = [
@@ -181,6 +180,19 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [100.15, 25.71],
     labelSide: 'right',
     summaryZh: '苍山洱海之间十六级唐代梭形密檐方塔、宋代八角微倾双塔、白族三滴水金翅鸟照壁与雨铜观音殿',
+  },
+  {
+    id: 'huxiang',
+    labelZh: '湖湘',
+    fullTitleZh: '湖湘名楼与洞庭营造',
+    provinces: ['hunan'],
+    fill: '#4d3a20',
+    activeFill: '#664e2b',
+    beaconColor: '#e5b84c',
+    beaconRing: 'rgba(229, 184, 76, 0.40)',
+    lonLat: [111.75, 27.95],
+    labelSide: 'left',
+    summaryZh: '巴陵古城西门城垣高台、四柱通天纯木三层飞檐盔顶、层叠如意斗拱与洞庭三亭水岸格局',
   },
 ];
 
@@ -422,6 +434,20 @@ export const EXHIBITION_HALLS = [
     href: './dali-pagodas.html',
     aliases: ['/dali-pagodas.html', '/dali-pagodas', '/chongshengsi', '/santa', '/dali'],
     lonLat: [100.146, 25.708],
+  },
+  {
+    id: 'yueyang-tower',
+    regionId: 'huxiang',
+    shortNameZh: '岳阳楼',
+    titleZh: '岳阳 · 岳阳楼',
+    eraZh: '东汉 215 / 清 1880',
+    locationZh: '湖南岳阳 · 巴陵西门洞庭湖畔',
+    veilEyebrowZh: '湖南岳阳 · 巴陵古城西门洞庭湖畔 · 215 / 1880',
+    veilTitleZh: '岳阳 · 岳阳楼',
+    essenceZh: '巴陵古城墙与西门高台、四柱通天纯木三层结构、中国现存唯一真正如意斗拱将军盔顶与三醉仙梅怀甫三亭',
+    href: './yueyang-tower.html',
+    aliases: ['/yueyang-tower.html', '/yueyang-tower', '/yueyanglou', '/yueyang', '/baling'],
+    lonLat: [113.094, 29.383],
   },
 ];
 

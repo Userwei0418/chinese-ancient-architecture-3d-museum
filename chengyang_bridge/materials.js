@@ -719,6 +719,74 @@ function buildWaterNormalLikeTexture(THREE, renderer) {
   return finalizeTexture(THREE, canvas, renderer, { repeat: [14, 28], isColor: false });
 }
 
+function buildFeatheredMistAlphaTexture(THREE, renderer) {
+  const w = 512;
+  const h = 256;
+  const canvas = makeCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+
+    // Layer soft organic cloud-mist puffs concentrated horizontally across the ribbon interior
+    const puffs = [
+      [0.24, 0.54, 0.22, 0.34, 0.42],
+      [0.36, 0.48, 0.25, 0.38, 0.52],
+      [0.50, 0.50, 0.28, 0.40, 0.58],
+      [0.64, 0.52, 0.25, 0.37, 0.50],
+      [0.76, 0.56, 0.20, 0.32, 0.38],
+      [0.42, 0.60, 0.22, 0.26, 0.34],
+      [0.58, 0.42, 0.21, 0.28, 0.36],
+      [0.30, 0.44, 0.16, 0.24, 0.28],
+      [0.70, 0.45, 0.17, 0.24, 0.28],
+    ];
+    ctx.globalCompositeOperation = 'screen';
+    for (const [cxN, cyN, rxN, ryN, peak] of puffs) {
+      ctx.save();
+      ctx.translate(cxN * w, cyN * h);
+      ctx.scale(1, ryN / rxN);
+      const r = rxN * w;
+      const g = ctx.createRadialGradient(0, 0, r * 0.06, 0, 0, r);
+      g.addColorStop(0.0, `rgba(255,255,255,${peak.toFixed(3)})`);
+      g.addColorStop(0.42, `rgba(218,218,218,${(peak * 0.62).toFixed(3)})`);
+      g.addColorStop(0.76, `rgba(110,110,110,${(peak * 0.22).toFixed(3)})`);
+      g.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Strict zero-alpha border feather mask so plane edges dissolve invisibly into the karst sky
+    ctx.globalCompositeOperation = 'multiply';
+    const hMask = ctx.createLinearGradient(0, 0, w, 0);
+    hMask.addColorStop(0.0, '#000000');
+    hMask.addColorStop(0.14, '#ffffff');
+    hMask.addColorStop(0.86, '#ffffff');
+    hMask.addColorStop(1.0, '#000000');
+    ctx.fillStyle = hMask;
+    ctx.fillRect(0, 0, w, h);
+
+    const vMask = ctx.createLinearGradient(0, 0, 0, h);
+    vMask.addColorStop(0.0, '#000000');
+    vMask.addColorStop(0.22, '#ffffff');
+    vMask.addColorStop(0.78, '#ffffff');
+    vMask.addColorStop(1.0, '#000000');
+    ctx.fillStyle = vMask;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  if (renderer && renderer.capabilities) {
+    tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 2);
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function createChengyangBridgeMaterials(THREE, renderer) {
   const textures = [];
   const materials = {};
@@ -1047,11 +1115,13 @@ export function createChengyangBridgeMaterials(THREE, renderer) {
     metalness: 0.04,
   });
 
-  // 19. Drifting Karst Valley Mist & Incense Wisps
+  // 19. Drifting Karst Valley Mist & Incense Wisps (Feathered procedural alphaMap — zero hard plane edges)
+  const valleyMistAlpha = regTex(buildFeatheredMistAlphaTexture(THREE, renderer));
   materials.valleyMist = new THREE.MeshBasicMaterial({
-    color: 0xe6f0ec,
+    color: 0xe8f2ee,
+    alphaMap: valleyMistAlpha,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.22,
     depthWrite: false,
     side: THREE.DoubleSide,
   });

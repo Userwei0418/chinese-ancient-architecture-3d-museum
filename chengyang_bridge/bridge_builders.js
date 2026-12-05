@@ -864,18 +864,35 @@ function addOctagonalDougongBrackets(THREE, parent, materials, { radius, yTop })
 // STAGE 1: Guangxi Linxi River Karst Valley, Stone Tea Terraces & Waterwheels
 // ============================================================================
 
-function createKarstPeakMesh(THREE, materials, { radius, height, seed }) {
-  const radialSegs = 32;
-  const heightSegs = 22;
-  const geo = new THREE.CylinderGeometry(radius * 0.15, radius, height, radialSegs, heightSegs, false);
+function createKarstPeakMesh(
+  THREE,
+  materials,
+  { radius, height, seed, layer = 'mid', aspectX = 1.0, aspectZ = 1.0, leanX = 0, leanZ = 0 }
+) {
+  const radialSegs = 36;
+  const heightSegs = 26;
+  const geo = new THREE.CylinderGeometry(radius * 0.10, radius, height, radialSegs, heightSegs, false);
   geo.translate(0, height * 0.5, 0);
 
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cRock = new THREE.Color(0x5e6f6a);
-  const cLightLimestone = new THREE.Color(0x7c8a84);
-  const cForest = new THREE.Color(0x2b583a);
-  const cSummit = new THREE.Color(0x3d6e45);
+
+  // Three-depth Guangxi ink-wash palette (`近翠 · 中青 · 远黛`) for poetic Guibei landscape layering
+  const cForestNear = new THREE.Color(0x285637);
+  const cForestMid = new THREE.Color(0x376652);
+  const cForestFar = new THREE.Color(0x5d7e83);
+  const cRockNear = new THREE.Color(0x5c6d67);
+  const cRockMid = new THREE.Color(0x697c7a);
+  const cRockFar = new THREE.Color(0x7c9398);
+  const cLightLimestone = new THREE.Color(0x889892);
+  const cSummitNear = new THREE.Color(0x3a6b42);
+  const cSummitMid = new THREE.Color(0x4c7c68);
+  const cSummitFar = new THREE.Color(0x749499);
+  const cMistFoot = new THREE.Color(0x9bb5b3);
+
+  const cForest = layer === 'near' ? cForestNear : layer === 'far' ? cForestFar : cForestMid;
+  const cRock = layer === 'near' ? cRockNear : layer === 'far' ? cRockFar : cRockMid;
+  const cSummit = layer === 'near' ? cSummitNear : layer === 'far' ? cSummitFar : cSummitMid;
   const tmp = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++) {
@@ -885,33 +902,56 @@ function createKarstPeakMesh(THREE, materials, { radius, height, seed }) {
     const hNorm = Math.max(0, Math.min(1, vy / height));
     const angle = Math.atan2(vz, vx);
 
-    const domeFactor = Math.sin(Math.min(1, hNorm * 1.08) * Math.PI * 0.5);
-    const targetScale = (1 - domeFactor * 0.72) * (1 + 0.20 * Math.sin(hNorm * Math.PI));
-    const flute =
+    // Smooth Guangxi karst profile: wide gentle foothill apron (`山麓缓坡`) -> fluted steep limestone body -> rounded dome crown
+    const talusFlare = Math.pow(Math.max(0, 1 - hNorm / 0.34), 2.15) * 0.58;
+    const domeShoulder = Math.sin(Math.min(1, hNorm * 1.04) * Math.PI * 0.5);
+    const towerProfile = (1 - domeShoulder * 0.68) * (1 + 0.22 * Math.sin(hNorm * Math.PI)) + talusFlare;
+    const ridgeFlute =
       1 +
-      0.12 * Math.sin(angle * 5 + seed) * (1 - hNorm * 0.35) +
-      0.08 * Math.cos(angle * 9 - seed * 1.7) +
-      0.04 * Math.sin(vy * 0.24 + angle * 3);
+      0.16 * Math.sin(angle * 3 + seed) * (1 - hNorm * 0.28) +
+      0.11 * Math.cos(angle * 5 - seed * 1.4) * (1 - hNorm * 0.35) +
+      0.06 * Math.sin(angle * 8 + seed * 2.1) +
+      0.04 * Math.sin(vy * 0.18 + angle * 2 + seed);
+
+    // Organic twin-shoulder / karst saddle undulation along the flanks
+    const shoulderLobe =
+      0.14 *
+      Math.max(0, Math.cos(angle - seed * 1.3)) *
+      Math.sin(hNorm * Math.PI) *
+      (1 - hNorm * 0.35);
 
     if (vy > 0.05 && vy < height - 0.05) {
-      vx *= flute * (0.84 + 0.26 * targetScale);
-      vz *= flute * (0.84 + 0.26 * targetScale);
+      const scaleRadial = (0.76 + 0.30 * towerProfile + shoulderLobe) * ridgeFlute;
+      vx = vx * scaleRadial * aspectX + leanX * Math.pow(hNorm, 1.35) * radius * 0.36;
+      vz = vz * scaleRadial * aspectZ + leanZ * Math.pow(hNorm, 1.35) * radius * 0.36;
     } else if (vy >= height - 0.05) {
       const rHoriz = Math.hypot(vx, vz);
-      vy = height - rHoriz * 0.28 + Math.sin(angle * 3 + seed) * 0.65;
+      vx = vx * aspectX + leanX * radius * 0.36;
+      vz = vz * aspectZ + leanZ * radius * 0.36;
+      vy = height - rHoriz * 0.42 + Math.sin(angle * 3 + seed) * 0.85;
+    } else {
+      vx *= (1 + talusFlare) * aspectX;
+      vz *= (1 + talusFlare) * aspectZ;
     }
 
     pos.setXYZ(i, vx, vy, vz);
 
-    const steepBand = Math.abs(Math.sin(angle * 5 + seed));
-    if (hNorm < 0.24) {
-      tmp.copy(cForest).lerp(cRock, hNorm * 1.5);
-    } else if (hNorm > 0.76) {
-      tmp.copy(cRock).lerp(cSummit, (hNorm - 0.76) / 0.24);
+    const steepBand = Math.abs(Math.sin(angle * 4 + seed));
+    if (hNorm < 0.26) {
+      tmp.copy(cForest).lerp(cRock, (hNorm / 0.26) * 0.42);
+    } else if (hNorm > 0.72) {
+      tmp.copy(cRock).lerp(cSummit, (hNorm - 0.72) / 0.28);
     } else {
-      tmp.copy(steepBand > 0.62 ? cLightLimestone : cRock).lerp(cForest, steepBand > 0.45 ? 0.58 : 0.22);
+      tmp
+        .copy(steepBand > 0.64 && layer !== 'far' ? cLightLimestone : cRock)
+        .lerp(cForest, steepBand > 0.44 ? 0.60 : 0.26);
     }
-    const ao = 0.70 + 0.30 * hNorm;
+
+    // Subtle misty-valley foot veil (`山脚岚气淡化`) so far & mid peaks emerge softly from valley mist
+    const footMist = (layer === 'far' ? 0.42 : layer === 'mid' ? 0.22 : 0.06) * Math.pow(1 - hNorm, 1.85);
+    tmp.lerp(cMistFoot, footMist);
+
+    const ao = 0.74 + 0.26 * hNorm;
     colors[i * 3] = tmp.r * ao;
     colors[i * 3 + 1] = tmp.g * ao;
     colors[i * 3 + 2] = tmp.b * ao;
@@ -1261,36 +1301,59 @@ export function buildLinxiKarstValley(THREE, materials) {
     group.add(terraceWall);
   }
 
-  // 5. Ring of 20 Sculpted Guangxi Tower Karst Peaks (`桂北喀斯特翠屏峰林`)
+  // 5. Three-Depth Guibei Tower Karst Fenglin (`桂北喀斯特近翠·中青·远黛三叠峰林`)
+  // Composed in natural river-gorge clusters with open north-south Linxi sightlines
   const karstSpecs = [
-    [-115, -125, 34, 70],
-    [-65, -148, 30, 64],
-    [-8, -162, 36, 78],
-    [54, -150, 32, 68],
-    [112, -124, 38, 74],
-    [152, -64, 35, 66],
-    [164, 8, 40, 76],
-    [148, 76, 34, 64],
-    [108, 132, 36, 72],
-    [48, 158, 32, 70],
-    [-14, 165, 38, 80],
-    [-72, 148, 34, 68],
-    [-124, 118, 36, 70],
-    [-156, 56, 38, 74],
-    [-162, -14, 42, 80],
-    [-146, -74, 34, 66],
-    [94, -88, 25, 48],
-    [-98, 78, 27, 50],
-    [88, 84, 24, 46],
-    [-96, -84, 26, 48],
+    // Layer A: Near verdant karst foothills (`近景翠麓`)
+    { x: -104, z: -88, r: 28, h: 42, layer: 'near', ax: 1.15, az: 0.92, lx: 0.25, lz: -0.15 },
+    { x: 98, z: -92, r: 27, h: 40, layer: 'near', ax: 0.96, az: 1.12, lx: -0.22, lz: 0.18 },
+    { x: -108, z: 84, r: 30, h: 45, layer: 'near', ax: 1.18, az: 0.94, lx: 0.18, lz: 0.22 },
+    { x: 96, z: 88, r: 26, h: 38, layer: 'near', ax: 1.05, az: 1.15, lx: -0.26, lz: -0.12 },
+    { x: -134, z: -26, r: 30, h: 48, layer: 'near', ax: 0.95, az: 1.22, lx: 0.20, lz: 0.10 },
+    { x: 132, z: 22, r: 29, h: 44, layer: 'near', ax: 0.92, az: 1.18, lx: -0.18, lz: -0.16 },
+
+    // Layer B: Mid-ground signature Guibei fenglin towers (`中景青峰叠嶂`)
+    { x: -130, z: -136, r: 36, h: 72, layer: 'mid', ax: 1.08, az: 0.95, lx: 0.30, lz: -0.20 },
+    { x: -72, z: -160, r: 32, h: 64, layer: 'mid', ax: 1.12, az: 0.90, lx: -0.18, lz: 0.25 },
+    { x: -18, z: -178, r: 34, h: 74, layer: 'mid', ax: 0.94, az: 1.08, lx: 0.22, lz: -0.14 },
+    { x: 56, z: -162, r: 35, h: 68, layer: 'mid', ax: 1.15, az: 0.92, lx: -0.24, lz: 0.18 },
+    { x: 122, z: -132, r: 38, h: 76, layer: 'mid', ax: 1.02, az: 1.12, lx: -0.28, lz: -0.22 },
+    { x: 162, z: -64, r: 36, h: 66, layer: 'mid', ax: 0.95, az: 1.18, lx: -0.16, lz: 0.24 },
+    { x: 174, z: 12, r: 40, h: 78, layer: 'mid', ax: 0.92, az: 1.14, lx: -0.26, lz: -0.14 },
+    { x: 158, z: 86, r: 35, h: 64, layer: 'mid', ax: 1.06, az: 0.96, lx: -0.20, lz: -0.22 },
+    { x: 114, z: 142, r: 38, h: 72, layer: 'mid', ax: 1.12, az: 0.94, lx: -0.24, lz: 0.16 },
+    { x: 46, z: 170, r: 33, h: 66, layer: 'mid', ax: 1.04, az: 1.08, lx: 0.18, lz: -0.22 },
+    { x: -24, z: 178, r: 36, h: 76, layer: 'mid', ax: 0.96, az: 1.10, lx: -0.22, lz: 0.18 },
+    { x: -86, z: 156, r: 34, h: 68, layer: 'mid', ax: 1.14, az: 0.92, lx: 0.24, lz: 0.20 },
+    { x: -138, z: 122, r: 37, h: 72, layer: 'mid', ax: 1.05, az: 1.06, lx: 0.22, lz: -0.18 },
+    { x: -168, z: 54, r: 39, h: 74, layer: 'mid', ax: 0.94, az: 1.16, lx: 0.28, lz: 0.14 },
+    { x: -172, z: -18, r: 41, h: 80, layer: 'mid', ax: 0.92, az: 1.18, lx: 0.24, lz: -0.20 },
+    { x: -154, z: -84, r: 35, h: 66, layer: 'mid', ax: 1.08, az: 0.96, lx: 0.18, lz: 0.22 },
+
+    // Layer C: Far ink-wash indigo karst ridges (`远景淡墨峰丛` — dissolves into atmospheric fog)
+    { x: -46, z: -228, r: 52, h: 98, layer: 'far', ax: 1.24, az: 0.88, lx: 0.26, lz: 0.10 },
+    { x: 34, z: -234, r: 48, h: 92, layer: 'far', ax: 1.18, az: 0.92, lx: -0.22, lz: -0.14 },
+    { x: 168, z: -176, r: 54, h: 102, layer: 'far', ax: 1.12, az: 1.06, lx: -0.24, lz: 0.18 },
+    { x: 224, z: -30, r: 56, h: 106, layer: 'far', ax: 0.94, az: 1.26, lx: -0.20, lz: -0.18 },
+    { x: 172, z: 178, r: 52, h: 96, layer: 'far', ax: 1.16, az: 0.96, lx: -0.18, lz: 0.22 },
+    { x: 16, z: 236, r: 54, h: 104, layer: 'far', ax: 1.25, az: 0.88, lx: 0.20, lz: -0.16 },
+    { x: -168, z: 172, r: 52, h: 98, layer: 'far', ax: 1.12, az: 1.04, lx: 0.24, lz: 0.14 },
+    { x: -222, z: 24, r: 58, h: 110, layer: 'far', ax: 0.92, az: 1.24, lx: 0.22, lz: -0.16 },
+    { x: -176, z: -174, r: 54, h: 100, layer: 'far', ax: 1.15, az: 0.94, lx: 0.18, lz: 0.20 },
   ];
-  karstSpecs.forEach(([kx, kz, kr, kh], idx) => {
+  karstSpecs.forEach((ks, idx) => {
     const peak = createKarstPeakMesh(THREE, materials, {
-      radius: kr,
-      height: kh,
+      radius: ks.r,
+      height: ks.h,
       seed: idx * 2.17 + 0.5,
+      layer: ks.layer,
+      aspectX: ks.ax,
+      aspectZ: ks.az,
+      leanX: ks.lx,
+      leanZ: ks.lz,
     });
-    peak.position.set(kx, chengyangTerrainHeightAt(kx, kz) - 3.5, kz);
+    const sinkOffset = ks.layer === 'far' ? 8.0 : ks.layer === 'mid' ? 5.5 : 4.2;
+    peak.position.set(ks.x, chengyangTerrainHeightAt(ks.x, ks.z) - sinkOffset, ks.z);
     group.add(peak);
   });
 
@@ -3491,12 +3554,14 @@ export function buildBridgeLanternsAndMist(THREE, materials) {
     animatedRafts.push({ mesh: raft, baseY: WATER_Y + 0.02, baseRotY: rs.rotY, phase: rs.phase });
   }
 
-  // 4. Drifting Guangxi Karst Valley Mist Ribbons (`林溪喀斯特云雾带`)
+  // 4. Softly Layered Guangxi Karst Valley Mist Ribbons (`林溪喀斯特云雾带`, feathered alphaMap)
   const mistConfigs = [
-    { x: -65, y: 12.5, z: -78, w: 120, h: 16, rotY: 0.25 },
-    { x: 58, y: 14.0, z: -86, w: 130, h: 18, rotY: -0.22 },
-    { x: -52, y: 13.0, z: 88, w: 125, h: 16, rotY: -0.18 },
-    { x: 64, y: 15.5, z: 82, w: 118, h: 17, rotY: 0.28 },
+    { x: -72, y: 15.5, z: -98, w: 148, h: 24, rotY: 0.24 },
+    { x: 66, y: 18.0, z: -108, w: 156, h: 26, rotY: -0.20 },
+    { x: -64, y: 16.0, z: 104, w: 146, h: 24, rotY: -0.18 },
+    { x: 74, y: 19.5, z: 98, w: 142, h: 25, rotY: 0.26 },
+    { x: -118, y: 24.0, z: -22, w: 138, h: 26, rotY: 1.32 },
+    { x: 116, y: 23.0, z: 16, w: 136, h: 25, rotY: -1.36 },
   ];
   mistConfigs.forEach((mc, i) => {
     const mGeo = new THREE.PlaneGeometry(mc.w, mc.h);

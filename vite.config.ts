@@ -97,6 +97,8 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/tengwang-pavilion.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/dali-pagodas' || pathname === '/dali-pagodas/' || pathname === '/chongshengsi' || pathname === '/chongshengsi/' || pathname === '/santa' || pathname === '/santa/' || pathname === '/dali' || pathname === '/dali/') {
             req.url = `/dali-pagodas.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/yueyang-tower' || pathname === '/yueyang-tower/' || pathname === '/yueyanglou' || pathname === '/yueyanglou/' || pathname === '/yueyang' || pathname === '/yueyang/' || pathname === '/baling' || pathname === '/baling/') {
+            req.url = `/yueyang-tower.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -184,6 +186,7 @@ export default defineConfig({
         chenjiaci: resolve(rootDir, 'chenjiaci.html'),
         tengwangPavilion: resolve(rootDir, 'tengwang-pavilion.html'),
         daliPagodas: resolve(rootDir, 'dali-pagodas.html'),
+        yueyangTower: resolve(rootDir, 'yueyang-tower.html'),
       },
     },
   },
