@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./story_and_archive/story_archive.css" />
     <link rel="stylesheet" href="./forbidden_city/styles.css" />
+    <link rel="stylesheet" href="./museum_map/atlas_styles.css" />
     <style>
       #boot-veil {
         position: fixed;
@@ -85,93 +86,25 @@
       </div>
 
       <nav id="museum-header" class="museum-header" aria-label="展厅切换与视图控制">
-        <a
-          href="./forbidden-city.html"
-          class="museum-header-btn museum-route-link"
-          id="pt-link-fc"
-          title="切换至紫禁城故宫三维展厅"
-        >
-          <span id="pt-link-fc-text">紫禁城</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./temple-of-heaven.html"
-          class="museum-header-btn museum-route-link"
-          id="pt-link-tt"
-          title="切换至北京天坛三维展厅"
-        >
-          <span id="pt-link-tt-text">天坛</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./yingxian-pagoda.html"
-          class="museum-header-btn museum-route-link"
-          id="pt-link-yx"
-          title="切换至山西应县木塔三维展厅"
-        >
-          <span id="pt-link-yx-text">应县木塔</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./hanging-temple.html"
-          class="museum-header-btn museum-route-link"
-          id="pt-link-xt"
-          title="切换至山西恒山悬空寺三维展厅"
-        >
-          <span id="pt-link-xt-text">悬空寺</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
         <span class="museum-header-btn museum-route-link is-current" aria-current="page" id="pt-route-current">
           布达拉宫
         </span>
         <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./yellow-crane-tower.html"
-          class="museum-header-btn museum-route-link"
-          title="切换至武汉黄鹤楼三维展厅"
+        <button
+          type="button"
+          class="museum-header-btn museum-atlas-trigger"
+          data-atlas-open
+          title="展开华夏古建营造舆图，从地图选择地点黑幕转场跳转（快捷键 M）"
+          aria-label="展开华夏古建营造舆图"
         >
-          <span>黄鹤楼</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./great-wall.html"
-          class="museum-header-btn museum-route-link"
-          title="切换至万里长城三维展厅"
-        >
-          <span>长城</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./fujian-tulou.html"
-          class="museum-header-btn museum-route-link"
-          title="切换至福建永定土楼三维展厅"
-        >
-          <span>土楼</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./suzhou-garden.html"
-          class="museum-header-btn museum-route-link"
-          title="切换至苏州拙政园三维展厅"
-        >
-          <span>拙政园</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./mogao-caves.html"
-          class="museum-header-btn museum-route-link"
-          title="切换至敦煌莫高窟三维展厅"
-        >
-          <span>莫高窟</span>
-        </a>
-        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
-        <a
-          href="./chengyang-bridge.html"
-          class="museum-header-btn museum-route-link"
-          title="切换至广西三江程阳永济风雨桥三维展厅"
-        >
-          <span>风雨桥</span>
-        </a>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+            <line x1="9" y1="3" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+          <span>营造舆图</span>
+          <span class="museum-atlas-keyhint" aria-hidden="true">M</span>
+        </button>
         <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
         <button
           type="button"
@@ -212,5 +145,6 @@
     </div>
 
     <script type="module" src="./potala_palace/app.js"></script>
+    <script type="module" src="./museum_map/atlas_nav.js"></script>
   </body>
 </html>

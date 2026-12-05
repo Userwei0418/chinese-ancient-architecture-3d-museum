@@ -1,0 +1,647 @@
+/* ==========================================================================
+   Chinese Ancient Architecture Geographical Atlas (`华夏古建营造舆图`)
+   & Seamless Ceremonial Black-Screen Transition Curtain (`双向黑幕转场`)
+   Zero backdrop-filter over WebGL · Crisp Bronze-Gold & Dark Lacquer Palette
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Compact Top-Right Header Trigger (`营造舆图`)
+   -------------------------------------------------------------------------- */
+.museum-atlas-trigger {
+  color: #e8d3a7 !important;
+  gap: 6px;
+  padding: 0 13px;
+  cursor: pointer;
+}
+
+.museum-atlas-trigger:hover,
+.museum-atlas-trigger:focus-visible {
+  background-color: #2f261b !important;
+  color: #f9e8c0 !important;
+}
+
+.museum-atlas-trigger svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.35;
+}
+
+.museum-atlas-keyhint {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #9e8a66;
+  margin-left: 2px;
+}
+
+/* Landing card map button */
+.fc-landing-atlas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  background-color: #221a12;
+  border: 1px solid #6e5635;
+  border-radius: 2px;
+  color: #edd7aa;
+  font-family: var(--fc-font-sans, system-ui, sans-serif);
+  font-size: 12.2px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.fc-landing-atlas-btn:hover,
+.fc-landing-atlas-btn:focus-visible {
+  background-color: #302418;
+  border-color: #caa468;
+  color: #fff2d4;
+}
+
+.fc-landing-atlas-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   2. Ceremonial Departure Black-Screen Curtain (`#museum-route-curtain`)
+      Matches `#boot-veil` (`#121212`) 1:1 for seamless two-page black fade!
+   -------------------------------------------------------------------------- */
+#museum-route-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: #121212;
+  color: #f5f5f5;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#museum-route-curtain.is-closing {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.route-curtain-eyebrow {
+  font-family: var(--fc-font-sans, var(--font-sans, sans-serif));
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #a3a3a3;
+  transform: translateY(6px);
+  opacity: 0;
+  transition: opacity 0.32s ease 0.08s, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.route-curtain-title {
+  font-family: var(--fc-font-serif, var(--font-serif, serif));
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: #f5f5f5;
+  transform: translateY(6px);
+  opacity: 0;
+  transition: opacity 0.32s ease 0.12s, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.route-curtain-rule {
+  width: 48px;
+  height: 1px;
+  background-color: #737373;
+  margin-top: 4px;
+  transform: scaleX(0.4);
+  opacity: 0;
+  transition: opacity 0.32s ease 0.15s, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+#museum-route-curtain.is-closing .route-curtain-eyebrow,
+#museum-route-curtain.is-closing .route-curtain-title {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#museum-route-curtain.is-closing .route-curtain-rule {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   3. Full-Screen China Architectural Atlas Overlay (`#museum-atlas-modal`)
+   -------------------------------------------------------------------------- */
+#museum-atlas-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  background: radial-gradient(ellipse 78% 76% at 38% 52%, #241910 0%, #17100a 64%, #0f0a06 100%);
+  color: #f2e8d5;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#museum-atlas-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.atlas-layout {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 384px;
+  overflow: hidden;
+}
+
+/* 3.1 Left Map Viewport */
+.atlas-map-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 28px 20px;
+  overflow: hidden;
+}
+
+.atlas-stage-topbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.atlas-brand-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.atlas-eyebrow {
+  font-family: var(--fc-font-sans, sans-serif);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #b59b72;
+}
+
+.atlas-headline {
+  margin: 0;
+  font-family: var(--fc-font-serif, serif);
+  font-size: clamp(22px, 2.2vw, 29px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: #f5ebd6;
+}
+
+.atlas-svg-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.atlas-china-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 1060px;
+  max-height: calc(100vh - 126px);
+  overflow: visible;
+  display: block;
+}
+
+/* Provincial paths */
+.atlas-context-line {
+  fill: none;
+  stroke: #493722;
+  stroke-width: 0.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.atlas-province {
+  fill: #20170f;
+  stroke: #7a5f3b;
+  stroke-width: 0.82;
+  stroke-linejoin: round;
+  transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+.atlas-province.is-interactive-region {
+  cursor: pointer;
+}
+
+.atlas-province.is-interactive-region:hover {
+  stroke: #dcb876;
+  stroke-width: 1.25;
+}
+
+.atlas-province.is-region-active {
+  stroke: #f6df9e;
+  stroke-width: 1.75;
+}
+
+/* Individual Monument Sub-Dots (for multi-hall regions like Beijing & Shanxi) */
+.atlas-hall-subdot {
+  fill: #f6df9e;
+  stroke: #18110b;
+  stroke-width: 1;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+/* Regional Architectural School Beacons (matching reference screenshot!) */
+.atlas-beacon-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.atlas-beacon-ring-outer,
+.atlas-beacon-ring-mid,
+.atlas-beacon-ring-inner {
+  fill: none;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, stroke-width 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.atlas-beacon-core {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.atlas-beacon-group:hover .atlas-beacon-core,
+.atlas-beacon-group:focus-visible .atlas-beacon-core,
+.atlas-beacon-group.is-selected .atlas-beacon-core {
+  transform: scale(1.16);
+}
+
+.atlas-beacon-group:hover .atlas-beacon-ring-outer,
+.atlas-beacon-group.is-selected .atlas-beacon-ring-outer {
+  transform: scale(1.1);
+  stroke-width: 1.35;
+}
+
+.atlas-beacon-tag-bg {
+  fill: rgba(20, 14, 9, 0.90);
+  stroke: #8c6e44;
+  stroke-width: 0.95;
+  rx: 3px;
+  ry: 3px;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.atlas-beacon-group:hover .atlas-beacon-tag-bg,
+.atlas-beacon-group.is-selected .atlas-beacon-tag-bg {
+  fill: #2d2014;
+  stroke: #f4dc9c;
+  stroke-width: 1.3;
+}
+
+.atlas-beacon-group.is-current-region .atlas-beacon-tag-bg {
+  stroke: #f5df9f;
+}
+
+.atlas-beacon-tag-text {
+  fill: #f3e8d2;
+  font-family: var(--fc-font-sans, "PingFang SC", "Noto Sans SC", sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.atlas-beacon-count {
+  fill: #d4b277;
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+/* South China Sea Mini Inset Box */
+.atlas-scs-box {
+  fill: rgba(18, 12, 8, 0.72);
+  stroke: #6e5534;
+  stroke-width: 0.85;
+}
+
+.atlas-scs-label {
+  fill: #9b825c;
+  font-family: var(--fc-font-sans, sans-serif);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+
+/* Floating Quick-Jump Popover on Map when clicking Multi-Hall Region (`京派` / `晋派`) */
+.atlas-map-popover {
+  position: absolute;
+  left: 28px;
+  bottom: 22px;
+  z-index: 6;
+  width: min(440px, calc(100% - 56px));
+  padding: 14px 16px;
+  background-color: rgba(22, 16, 10, 0.95);
+  border: 1px solid #8a6c42;
+  border-radius: 2px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.atlas-popover-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.atlas-popover-title {
+  font-family: var(--fc-font-serif, serif);
+  font-size: 16px;
+  color: #f7ecd6;
+  letter-spacing: 0.05em;
+}
+
+.atlas-popover-meta {
+  font-size: 11.5px;
+  color: #b79d74;
+}
+
+.atlas-popover-desc {
+  margin: 0;
+  font-size: 12px;
+  color: #ccb999;
+  line-height: 1.45;
+}
+
+.atlas-popover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.atlas-popover-jump-btn {
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #2c2015;
+  border: 1px solid #9c7b4c;
+  border-radius: 2px;
+  color: #f6e9ce;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.atlas-popover-jump-btn:hover:not(:disabled) {
+  background-color: #dec089;
+  border-color: #f5df9f;
+  color: #18110a;
+}
+
+.atlas-popover-jump-btn.is-current {
+  background-color: #1f170f;
+  border-color: #5c492e;
+  color: #9e8a6a;
+  cursor: default;
+}
+
+.atlas-stage-hint {
+  font-size: 11.5px;
+  color: #9e8660;
+  letter-spacing: 0.04em;
+  align-self: flex-end;
+}
+
+/* 3.2 Right Curatorial Directory Sidebar */
+.atlas-sidebar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #16100a;
+  border-left: 1px solid #3c2d1c;
+  overflow: hidden;
+}
+
+.atlas-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid #332617;
+  flex-shrink: 0;
+}
+
+.atlas-sidebar-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.atlas-sidebar-kicker {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #a88f67;
+}
+
+.atlas-sidebar-title {
+  margin: 0;
+  font-family: var(--fc-font-serif, serif);
+  font-size: 17px;
+  font-weight: 400;
+  color: #f5ebd6;
+}
+
+.atlas-close-btn {
+  height: 34px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #241a11;
+  border: 1px solid #6b5333;
+  border-radius: 2px;
+  color: #e8d8bc;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.atlas-close-btn:hover {
+  background-color: #332518;
+  border-color: #d6b272;
+  color: #ffffff;
+}
+
+/* Region Filter Strip */
+.atlas-region-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #2d2114;
+  flex-shrink: 0;
+}
+
+.atlas-region-tab {
+  height: 27px;
+  padding: 0 9px;
+  border-radius: 2px;
+  background-color: #1f160e;
+  border: 1px solid #3e2f1d;
+  color: #bda885;
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.atlas-region-tab:hover {
+  background-color: #2b1f14;
+  color: #f3e6ce;
+}
+
+.atlas-region-tab.is-active {
+  background-color: #dcc08a;
+  border-color: #f0d79f;
+  color: #171009;
+  font-weight: 600;
+}
+
+/* Hall List */
+.atlas-hall-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #5b462b transparent;
+}
+
+.atlas-hall-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  background-color: #1d150d;
+  border: 1px solid #382a1a;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.atlas-hall-card:hover:not(.is-current) {
+  background-color: #291e13;
+  border-color: #c8a265;
+  transform: translateX(-2px);
+}
+
+.atlas-hall-card.is-current {
+  background-color: #251b11;
+  border-color: #8c6f43;
+  cursor: default;
+}
+
+.atlas-hall-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atlas-hall-name {
+  font-family: var(--fc-font-serif, serif);
+  font-size: 15px;
+  color: #f6ebd6;
+  letter-spacing: 0.03em;
+}
+
+.atlas-hall-action {
+  font-size: 11px;
+  color: #d6b274;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.atlas-hall-card.is-current .atlas-hall-action {
+  color: #9b8563;
+}
+
+.atlas-hall-meta {
+  font-size: 11.2px;
+  color: #a8906a;
+  letter-spacing: 0.02em;
+}
+
+.atlas-hall-essence {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbbba0;
+}
+
+/* Responsive Layout for Narrow / Mobile Viewports */
+@media (max-width: 980px) {
+  .atlas-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(280px, 50vh) minmax(0, 1fr);
+  }
+
+  .atlas-map-stage {
+    padding: 14px 16px 10px;
+  }
+
+  .atlas-map-popover,
+  .atlas-stage-hint {
+    display: none !important;
+  }
+
+  .atlas-sidebar {
+    border-left: none;
+    border-top: 1px solid #3c2d1c;
+  }
+}

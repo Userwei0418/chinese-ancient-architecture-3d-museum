@@ -1,117 +1,122 @@
 /**
- * Yingxian Wooden Pagoda (山西应县木塔 · 1056) Procedural Atmospheric Sky, PMREM IBL & Lighting Rig
+ * Yingxian Wooden Pagoda (山西应县木塔 · 1056) Four-Mood Poetic Sky, PMREM IBL & Lighting Rig
  *
- * Three curated Northern Shanxi lighting moods:
- *   - `day`   (三晋晴日): Crisp Shanxi plateau autumn sun carving deep Liao dougong reliefs
- *   - `dusk`  (恒山夕照): Warm amber sunset sweeping across the 67 m octagonal timber pagoda
- *   - `night` (古刹夜灯): Deep indigo plateau night with warm golden Buddha-chamber & lantern pools
+ * Moods (`day` -> `dusk` -> `night` -> `dawn`):
+ *   - `day`   (晴日 · 三晋晴日): Crisp Shanxi Sanggan Plateau autumn sky carving deep Liao dougong reliefs
+ *   - `dusk`  (夕照 · 恒山夕照): Cool plateau twilight vault + gilded apricot-rose `流霞` clouds sweeping the 67 m timber pagoda
+ *   - `night` (夜灯 · 古刹夜灯): Starry Milky Way frontier night with warm golden Buddha-chamber & temple lantern pools
+ *   - `dawn`  (晨雾 · 塞北晨雾): Pale misty celadon-pearl dawn over Fogong Temple & lingering morning incense haze
  */
 
-function createSkyGradientTexture(THREE, { zenithHex, midHex, horizonHex, groundHex }) {
-  const width = 256;
-  const height = 128;
-  const data = new Uint8Array(width * height * 4);
+import { createPoeticSkyRig, DEFAULT_MOOD_ORDER } from '../story_and_archive/poetic_atmosphere.js';
 
-  const cZenith = new THREE.Color(zenithHex);
-  const cMid = new THREE.Color(midHex);
-  const cHorizon = new THREE.Color(horizonHex);
-  const cGround = new THREE.Color(groundHex);
-  const tmp = new THREE.Color();
-
-  for (let y = 0; y < height; y++) {
-    const v = 1 - y / (height - 1);
-    if (v >= 0.5) {
-      const t = (v - 0.5) * 2;
-      if (t < 0.35) {
-        tmp.lerpColors(cHorizon, cMid, t / 0.35);
-      } else {
-        tmp.lerpColors(cMid, cZenith, (t - 0.35) / 0.65);
-      }
-    } else {
-      const t = v * 2;
-      tmp.lerpColors(cGround, cHorizon, Math.pow(t, 0.72));
-    }
-
-    const r = Math.round(tmp.r * 255);
-    const g = Math.round(tmp.g * 255);
-    const b = Math.round(tmp.b * 255);
-    for (let x = 0; x < width; x++) {
-      const idx = (y * width + x) * 4;
-      data[idx] = r;
-      data[idx + 1] = g;
-      data[idx + 2] = b;
-      data[idx + 3] = 255;
-    }
-  }
-
-  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
-  tex.mapping = THREE.EquirectangularReflectionMapping;
-  if (THREE.SRGBColorSpace) {
-    tex.colorSpace = THREE.SRGBColorSpace;
-  }
-  tex.needsUpdate = true;
-  return tex;
-}
+const YINGXIAN_SKY_OVERRIDES = {
+  dawn: {
+    zenithHex: 0x315880,
+    midCoolHex: 0x769cb5,
+    midWarmHex: 0xb298a5,
+    horizonCoolHex: 0xd5dfd8,
+    horizonWarmHex: 0xf4cab0,
+    cloudCoverage: 0.46,
+    cloudOpacity: 0.56,
+    horizonMistHeight: 0.135,
+  },
+  day: {
+    zenithHex: 0x346ca3,
+    midCoolHex: 0x79accf,
+    midWarmHex: 0x90bad4,
+    horizonCoolHex: 0xdfe2da,
+    horizonWarmHex: 0xeae5dc,
+    cloudCoverage: 0.42,
+    cloudOpacity: 0.46,
+    horizonMistHeight: 0.105,
+  },
+  dusk: {
+    zenithHex: 0x203b63,
+    midCoolHex: 0x4c6f90,
+    midWarmHex: 0x926d7f,
+    horizonCoolHex: 0xb2c0c6,
+    horizonWarmHex: 0xf1b37f,
+    cloudLitHex: 0xffd7a0,
+    cloudMidHex: 0xe4967d,
+    cloudShadowHex: 0x566684,
+    cloudCoverage: 0.56,
+    cloudOpacity: 0.78,
+    horizonMistHeight: 0.12,
+  },
+  night: {
+    zenithHex: 0x060f20,
+    midCoolHex: 0x10223e,
+    midWarmHex: 0x182e4e,
+    horizonCoolHex: 0x1c314b,
+    horizonWarmHex: 0x253d59,
+  },
+};
 
 const MOOD_PRESETS = Object.freeze({
+  dawn: {
+    id: 'dawn',
+    fogHex: 0xd6dfd9,
+    fogDensity: 0.00105,
+    sunColor: 0xffe2be,
+    sunIntensity: 2.15,
+    sunPos: [175, 52, 95],
+    fillColor: 0xa4c4e4,
+    fillIntensity: 0.76,
+    hemiSky: 0xaccbe4,
+    hemiGround: 0x6e6254,
+    hemiIntensity: 0.98,
+    exposure: 1.05,
+    buddhaGlow: 3.2,
+    lanternGlow: 1.4,
+    lanternEmissive: 0xffa64a,
+  },
   day: {
     id: 'day',
-    zenithHex: 0x5c84b4,
-    midHex: 0xa0bfd8,
-    horizonHex: 0xe3dfd4,
-    groundHex: 0x9b907d,
-    fogHex: 0xdcd7cb,
-    fogDensity: 0.00072,
-    sunColor: 0xfff1d8,
-    sunIntensity: 2.9,
+    fogHex: 0xdeded6,
+    fogDensity: 0.00076,
+    sunColor: 0xfff2dc,
+    sunIntensity: 2.85,
     sunPos: [155, 195, 165],
-    fillColor: 0x9ec0e6,
+    fillColor: 0x9ec2e8,
     fillIntensity: 0.85,
-    hemiSky: 0xc2d8ee,
+    hemiSky: 0xc2daf0,
     hemiGround: 0x7b6a56,
     hemiIntensity: 1.05,
-    exposure: 1.06,
+    exposure: 1.05,
     buddhaGlow: 2.6,
     lanternGlow: 0.0,
     lanternEmissive: 0x000000,
   },
   dusk: {
     id: 'dusk',
-    zenithHex: 0x2d3e6a,
-    midHex: 0x9b6b68,
-    horizonHex: 0xec9754,
-    groundHex: 0x4b3c33,
-    fogHex: 0xc78962,
-    fogDensity: 0.00095,
-    sunColor: 0xffa65c,
-    sunIntensity: 3.1,
-    sunPos: [-210, 68, 130],
-    fillColor: 0x6f84b4,
-    fillIntensity: 0.65,
-    hemiSky: 0xd89670,
-    hemiGround: 0x45352d,
-    hemiIntensity: 0.82,
-    exposure: 1.0,
+    fogHex: 0xbcc0c7,
+    fogDensity: 0.00096,
+    sunColor: 0xffbe76,
+    sunIntensity: 2.95,
+    sunPos: [-210, 60, 130],
+    fillColor: 0x7d9dc4,
+    fillIntensity: 0.72,
+    hemiSky: 0x809ec0,
+    hemiGround: 0x4c3f38,
+    hemiIntensity: 0.88,
+    exposure: 1.03,
     buddhaGlow: 3.8,
     lanternGlow: 2.8,
     lanternEmissive: 0xffa446,
   },
   night: {
     id: 'night',
-    zenithHex: 0x081020,
-    midHex: 0x132038,
-    horizonHex: 0x253048,
-    groundHex: 0x141312,
-    fogHex: 0x151e30,
-    fogDensity: 0.00105,
-    sunColor: 0x89a9d6,
-    sunIntensity: 0.72,
+    fogHex: 0x16243a,
+    fogDensity: 0.00108,
+    sunColor: 0x92b4e4,
+    sunIntensity: 0.78,
     sunPos: [120, 145, -135],
-    fillColor: 0x3b4f78,
-    fillIntensity: 0.36,
-    hemiSky: 0x283a5c,
-    hemiGround: 0x1e1916,
-    hemiIntensity: 0.56,
+    fillColor: 0x3e5682,
+    fillIntensity: 0.38,
+    hemiSky: 0x2c4268,
+    hemiGround: 0x1c1816,
+    hemiIntensity: 0.58,
     exposure: 1.12,
     buddhaGlow: 5.2,
     lanternGlow: 5.4,
@@ -120,10 +125,15 @@ const MOOD_PRESETS = Object.freeze({
 });
 
 export function createYingxianAtmosphere({ THREE, scene, renderer, materials, isSoftwareGl = false }) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
+  const skyRig = createPoeticSkyRig({
+    THREE,
+    scene,
+    renderer,
+    cloudSeed: 4.12,
+    paletteOverrides: YINGXIAN_SKY_OVERRIDES,
+  });
 
-  const sunLight = new THREE.DirectionalLight(0xfff1d8, 2.9);
+  const sunLight = new THREE.DirectionalLight(0xfff2dc, 2.85);
   sunLight.position.set(155, 195, 165);
   sunLight.castShadow = !isSoftwareGl;
   if (sunLight.castShadow) {
@@ -139,14 +149,13 @@ export function createYingxianAtmosphere({ THREE, scene, renderer, materials, is
   }
   scene.add(sunLight);
 
-  const fillLight = new THREE.DirectionalLight(0x9ec0e6, 0.85);
+  const fillLight = new THREE.DirectionalLight(0x9ec2e8, 0.85);
   fillLight.position.set(-140, 105, -140);
   scene.add(fillLight);
 
-  const hemiLight = new THREE.HemisphereLight(0xc2d8ee, 0x7b6a56, 1.05);
+  const hemiLight = new THREE.HemisphereLight(0xc2daf0, 0x7b6a56, 1.05);
   scene.add(hemiLight);
 
-  // Warm interior sanctuary lighting illuminating the 11m Golden Sakyamuni Buddha, lotus throne & altar!
   const buddhaLight = new THREE.PointLight(0xffc36e, 2.6, 30, 1.5);
   buddhaLight.position.set(0, 11.4, 5.6);
   scene.add(buddhaLight);
@@ -155,14 +164,13 @@ export function createYingxianAtmosphere({ THREE, scene, renderer, materials, is
   buddhaRimLight.position.set(0, 14.2, -2.2);
   scene.add(buddhaRimLight);
 
-  // Ceremonial temple lanterns for Dusk & Night ambiance (portal, plaques, Dharani pillars, Mountain Gate, Daxiong Hall)
   const lanternLights = [];
   const lanternCoords = [
-    [0, 11.8, 22.0],     // South portal & moon terrace
-    [0, 34.0, 18.0],     // Mid-tower plaques & dougong wash
-    [0, 7.5, 56.0],      // Axial stone lanterns & Dharani pillars
-    [0, 9.5, 78.0],      // Fogong Mountain Gate
-    [0, 11.0, -68.0],    // Daxiong Hall
+    [0, 11.8, 22.0],
+    [0, 34.0, 18.0],
+    [0, 7.5, 56.0],
+    [0, 9.5, 78.0],
+    [0, 11.0, -68.0],
   ];
   for (const [x, y, z] of lanternCoords) {
     const pt = new THREE.PointLight(0xffab52, 0.0, 76, 1.5);
@@ -171,26 +179,23 @@ export function createYingxianAtmosphere({ THREE, scene, renderer, materials, is
     lanternLights.push(pt);
   }
 
-  let currentSkyTex = null;
-  let currentEnvRT = null;
+  const fog = new THREE.FogExp2(MOOD_PRESETS.day.fogHex, MOOD_PRESETS.day.fogDensity);
+  scene.fog = fog;
+
   let activeMood = 'day';
 
   function setMood(moodKey) {
     const preset = MOOD_PRESETS[moodKey] || MOOD_PRESETS.day;
     activeMood = preset.id;
 
-    const nextSkyTex = createSkyGradientTexture(THREE, preset);
-    const nextEnvRT = pmrem.fromEquirectangular(nextSkyTex);
+    fog.color.setHex(preset.fogHex);
+    fog.density = preset.fogDensity;
 
-    scene.background = nextSkyTex;
-    scene.environment = nextEnvRT.texture;
-
-    if (currentSkyTex) currentSkyTex.dispose();
-    if (currentEnvRT) currentEnvRT.dispose();
-    currentSkyTex = nextSkyTex;
-    currentEnvRT = nextEnvRT;
-
-    scene.fog = new THREE.FogExp2(preset.fogHex, preset.fogDensity);
+    skyRig.applySkyMood({
+      moodId: activeMood,
+      sunPos: preset.sunPos,
+      fogHex: preset.fogHex,
+    });
 
     sunLight.color.setHex(preset.sunColor);
     sunLight.intensity = preset.sunIntensity;
@@ -210,7 +215,7 @@ export function createYingxianAtmosphere({ THREE, scene, renderer, materials, is
     });
 
     if (materials?.lanternPaper) {
-      materials.lanternPaper.emissive = new THREE.Color(preset.lanternEmissive);
+      materials.lanternPaper.emissive.setHex(preset.lanternEmissive);
       materials.lanternPaper.emissiveIntensity = preset.lanternGlow > 0 ? 1.4 : 0.0;
     }
 
@@ -224,14 +229,11 @@ export function createYingxianAtmosphere({ THREE, scene, renderer, materials, is
     setMood,
     getMood: () => activeMood,
     cycleMood() {
-      const order = ['day', 'dusk', 'night'];
-      const next = order[(order.indexOf(activeMood) + 1) % order.length];
-      return setMood(next);
+      const idx = (DEFAULT_MOOD_ORDER.indexOf(activeMood) + 1) % DEFAULT_MOOD_ORDER.length;
+      return setMood(DEFAULT_MOOD_ORDER[idx]);
     },
     dispose() {
-      if (currentSkyTex) currentSkyTex.dispose();
-      if (currentEnvRT) currentEnvRT.dispose();
-      pmrem.dispose();
+      skyRig.dispose();
     },
   };
 }

@@ -1,129 +1,147 @@
 /**
- * Dunhuang Mogao Caves — Silk Road Desert Sky, Sanwei Sunrise & Starry Grotto Lighting Rig
- * (`敦煌莫高窟 · 九层楼与千佛洞窟` 三重丝路大漠天光照明系统)
+ * Dunhuang Mogao Caves — Four-Mood Poetic Silk Road Sky, Cloud-Scattering & Dynamic PMREM Rig
+ * (`敦煌莫高窟 · 九层楼与千佛洞窟` 四时丝路大漠佛光与长河落日照明系统)
  *
- * Moods:
- *   - `day`   (大漠晴空): Cobalt-azure Dunhuang sky & crisp east Sanwei morning sun illuminating the east-facing cliff & Nine-Story Pavilion
- *   - `dusk`  (长河落日): Rich Tang-frontier amber-crimson sunset bathing battered red walls, golden poplars, stupas & sandstone grottoes
- *   - `night` (敦煌星夜): Vast Silk Road desert starfield with warm golden sanctuary light radiating from the Colossal Maitreya chamber & palace lanterns
+ * Moods (`day` -> `dusk` -> `night` -> `dawn`):
+ *   - `day`   (晴空 · 大漠晴空): Deep Dunhuang cobalt-azure sky, golden Mingsha sand horizon & crisp cliff sunlight
+ *   - `dusk`  (落日 · 长河落日): Clear desert indigo-cerulean twilight + gilded `流霞` clouds & amber-gold sunset on Cave 96
+ *   - `night` (星夜 · 敦煌星夜): Crystal Silk Road Milky Way starfield with warm sanctuary light from the Colossal Maitreya chamber
+ *   - `dawn`  (佛光 · 三危佛光): Luminous eastern Sanwei sunrise raking golden morning rays directly into the east-facing cliff & eaves
  */
 
-const MOOD_PRESETS = {
+import { createPoeticSkyRig, DEFAULT_MOOD_ORDER } from '../story_and_archive/poetic_atmosphere.js';
+
+const MOGAO_SKY_OVERRIDES = {
+  dawn: {
+    zenithHex: 0x265080,
+    midCoolHex: 0x6b98be,
+    midWarmHex: 0xb8969e,
+    horizonCoolHex: 0xdad8d0,
+    horizonWarmHex: 0xf7caa2,
+    sunGlowHex: 0xffe8c2,
+    cloudCoverage: 0.40,
+    cloudOpacity: 0.52,
+    cirrusStrength: 0.44,
+    horizonMistHeight: 0.115,
+    groundBounceHex: 0x6e5940,
+  },
   day: {
-    skyTop: 0x2b67a6,
-    skyHorizon: 0xeadac0,
-    fogColor: 0xe3d1b4,
-    fogDensity: 0.00135,
-    sunColor: 0xfff4dc,
-    sunGlowColor: 0xfff8e6,
-    sunDiscStrength: 0.65,
-    sunIntensity: 2.36,
-    sunPos: [132, 96, 56], // East-southeast Sanwei morning sun (`三危佛光`) casting crisp eave & cliff strata shadows!
-    hemiSky: 0x9ec6eb,
+    zenithHex: 0x225c9c,
+    midCoolHex: 0x639ec9,
+    midWarmHex: 0x82b0cf,
+    horizonCoolHex: 0xdfd8c8,
+    horizonWarmHex: 0xede2cf,
+    cloudCoverage: 0.36,
+    cloudOpacity: 0.42,
+    cirrusStrength: 0.42,
+    horizonMistHeight: 0.095,
+    groundBounceHex: 0x7a6346,
+  },
+  dusk: {
+    zenithHex: 0x1b355c,
+    midCoolHex: 0x45698c,
+    midWarmHex: 0x966c7c,
+    horizonCoolHex: 0xb6bec0,
+    horizonWarmHex: 0xf2b078,
+    sunGlowHex: 0xffdda6,
+    cloudLitHex: 0xffd69c,
+    cloudMidHex: 0xe69578,
+    cloudShadowHex: 0x536082,
+    cloudCoverage: 0.50,
+    cloudOpacity: 0.74,
+    cirrusStrength: 0.62,
+    horizonMistHeight: 0.105,
+    starStrength: 0.22,
+    groundBounceHex: 0x584638,
+  },
+  night: {
+    zenithHex: 0x050d1e,
+    midCoolHex: 0x0e203b,
+    midWarmHex: 0x152b4b,
+    horizonCoolHex: 0x1a304c,
+    horizonWarmHex: 0x233b59,
+    starStrength: 1.0,
+    milkyWayStrength: 0.42,
+    cloudCoverage: 0.26,
+    cloudOpacity: 0.20,
+    groundBounceHex: 0x1e1914,
+  },
+};
+
+const MOOD_PRESETS = {
+  dawn: {
+    fogColor: 0xded6ca,
+    fogDensity: 0.00148,
+    sunColor: 0xffe4be,
+    sunIntensity: 2.15,
+    sunPos: [138, 44, 48], // Low eastern Sanwei sunrise (`三危朝曦`) directly illuminating the east-facing grotto cliff!
+    hemiSky: 0xa6cce6,
+    hemiGround: 0x6e563c,
+    hemiIntensity: 1.00,
+    rimColor: 0xffe6c4,
+    rimIntensity: 0.54,
+    exposure: 1.04,
+    lanternEmissive: 0.82,
+    windowEmissive: 0.34,
+    hazeOpacity: 0.16,
+    waterColor: 0x2e6462,
+    buddhaChamberLight: 22,
+  },
+  day: {
+    fogColor: 0xe2dacb,
+    fogDensity: 0.00132,
+    sunColor: 0xfff5de,
+    sunIntensity: 2.34,
+    sunPos: [132, 96, 56],
+    hemiSky: 0xa4ccf0,
     hemiGround: 0x7d6242,
     hemiIntensity: 1.02,
-    rimColor: 0xffe2b3,
-    rimIntensity: 0.56,
+    rimColor: 0xffe4bc,
+    rimIntensity: 0.54,
     exposure: 1.05,
     lanternEmissive: 0.35,
     windowEmissive: 0.14,
-    hazeOpacity: 0.15,
-    starsOpacity: 0.0,
+    hazeOpacity: 0.13,
     waterColor: 0x2b6662,
     buddhaChamberLight: 18,
   },
   dusk: {
-    skyTop: 0x282b52,
-    skyHorizon: 0xec8642,
-    fogColor: 0xd28250,
-    fogDensity: 0.00158,
-    sunColor: 0xff9142,
-    sunGlowColor: 0xffad60,
-    sunDiscStrength: 1.15,
-    sunIntensity: 2.48,
-    sunPos: [122, 38, -74],
-    hemiSky: 0xeb9b6a,
-    hemiGround: 0x4a3424,
-    hemiIntensity: 0.84,
-    rimColor: 0xffc47d,
-    rimIntensity: 0.74,
+    fogColor: 0xc2c0bf,
+    fogDensity: 0.00148,
+    sunColor: 0xffbe74,
+    sunIntensity: 2.44,
+    sunPos: [122, 36, -78],
+    hemiSky: 0x7c9ec2,
+    hemiGround: 0x523e2e,
+    hemiIntensity: 0.88,
+    rimColor: 0x94b4d8,
+    rimIntensity: 0.62,
     exposure: 1.03,
     lanternEmissive: 1.80,
     windowEmissive: 0.78,
-    hazeOpacity: 0.19,
-    starsOpacity: 0.28,
-    waterColor: 0x355359,
-    buddhaChamberLight: 26,
+    hazeOpacity: 0.15,
+    waterColor: 0x2c5462,
+    buddhaChamberLight: 28,
   },
   night: {
-    skyTop: 0x060d1c,
-    skyHorizon: 0x1b2d4a,
-    fogColor: 0x101d32,
-    fogDensity: 0.00168,
+    fogColor: 0x102036,
+    fogDensity: 0.00162,
     sunColor: 0x9abbe8,
-    sunGlowColor: 0xd6e6ff,
-    sunDiscStrength: 0.96,
-    sunIntensity: 0.88,
+    sunIntensity: 0.90,
     sunPos: [96, 114, 62],
-    hemiSky: 0x385785,
+    hemiSky: 0x385886,
     hemiGround: 0x1d1914,
-    hemiIntensity: 0.56,
-    rimColor: 0x759bd4,
+    hemiIntensity: 0.58,
+    rimColor: 0x759cd4,
     rimIntensity: 0.46,
-    exposure: 1.03,
+    exposure: 1.04,
     lanternEmissive: 3.25,
     windowEmissive: 1.50,
     hazeOpacity: 0.08,
-    starsOpacity: 0.95,
-    waterColor: 0x152f38,
+    waterColor: 0x15303c,
     buddhaChamberLight: 42,
   },
 };
-
-const MOOD_ORDER = ['day', 'dusk', 'night'];
-
-function createProceduralEnvScene(THREE) {
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0xc4b89e);
-
-  const skySoftbox = new THREE.Mesh(
-    new THREE.PlaneGeometry(28, 28),
-    new THREE.MeshBasicMaterial({ color: 0xfff6e5, side: THREE.DoubleSide })
-  );
-  skySoftbox.position.set(0, 10, 0);
-  skySoftbox.rotation.x = Math.PI * 0.5;
-
-  const sandBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(22, 12),
-    new THREE.MeshBasicMaterial({ color: 0xe6be7e, side: THREE.DoubleSide })
-  );
-  sandBounce.position.set(11, 3, 6);
-  sandBounce.lookAt(0, 0, 0);
-
-  const redWallBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(18, 10),
-    new THREE.MeshBasicMaterial({ color: 0xb54b38, side: THREE.DoubleSide })
-  );
-  redWallBounce.position.set(-10, 4, 0);
-  redWallBounce.lookAt(0, 0, 0);
-
-  const azureSkyBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(18, 12),
-    new THREE.MeshBasicMaterial({ color: 0x7db0de, side: THREE.DoubleSide })
-  );
-  azureSkyBounce.position.set(8, 6, -10);
-  azureSkyBounce.lookAt(0, 0, 0);
-
-  const groundBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(28, 28),
-    new THREE.MeshBasicMaterial({ color: 0x6e583d, side: THREE.DoubleSide })
-  );
-  groundBounce.position.set(0, -8, 0);
-  groundBounce.rotation.x = -Math.PI * 0.5;
-
-  envScene.add(skySoftbox, sandBounce, redWallBounce, azureSkyBounce, groundBounce);
-  return envScene;
-}
 
 export function createMogaoCavesAtmosphere({
   THREE,
@@ -134,86 +152,15 @@ export function createMogaoCavesAtmosphere({
 }) {
   let currentMood = 'day';
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = createProceduralEnvScene(THREE);
-  const envTex = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environment = envTex;
-  envScene.traverse((obj) => {
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) obj.material.dispose();
+  const skyRig = createPoeticSkyRig({
+    THREE,
+    scene,
+    renderer,
+    cloudSeed: 11.68,
+    paletteOverrides: MOGAO_SKY_OVERRIDES,
   });
-  pmrem.dispose();
 
-  const skyUniforms = {
-    uTopColor: { value: new THREE.Color(MOOD_PRESETS.day.skyTop) },
-    uHorizonColor: { value: new THREE.Color(MOOD_PRESETS.day.skyHorizon) },
-    uSunDir: { value: new THREE.Vector3(...MOOD_PRESETS.day.sunPos).normalize() },
-    uSunGlowColor: { value: new THREE.Color(MOOD_PRESETS.day.sunGlowColor) },
-    uSunDiscStrength: { value: MOOD_PRESETS.day.sunDiscStrength },
-  };
-  const skyMat = new THREE.ShaderMaterial({
-    uniforms: skyUniforms,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    vertexShader: `
-      varying vec3 vWorldPos;
-      void main() {
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorldPos = wp.xyz;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uTopColor;
-      uniform vec3 uHorizonColor;
-      uniform vec3 uSunDir;
-      uniform vec3 uSunGlowColor;
-      uniform float uSunDiscStrength;
-      varying vec3 vWorldPos;
-      void main() {
-        vec3 dir = normalize(vWorldPos);
-        float h = clamp(dir.y * 1.45, 0.0, 1.0);
-        vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.62));
-
-        float cosTheta = max(dot(dir, uSunDir), 0.0);
-        float halo = pow(cosTheta, 9.0) * 0.24 + pow(cosTheta, 64.0) * 0.36;
-        float disc = smoothstep(0.9990, 0.99965, cosTheta) * 0.90;
-        col += uSunGlowColor * (halo + disc) * uSunDiscStrength;
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
-  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1400, 32, 20), skyMat);
-  scene.add(skyDome);
-
-  const starCount = 720;
-  const starPos = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const theta = ((i * 1.6180339) % 1) * Math.PI * 2;
-    const phi = Math.acos(0.14 + ((i * 0.37123) % 0.83));
-    const r = 1180;
-    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    starPos[i * 3 + 1] = r * Math.cos(phi);
-    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const starMat = new THREE.PointsMaterial({
-    color: 0xf4f7ff,
-    size: 4.2,
-    sizeAttenuation: true,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: false,
-    fog: false,
-  });
-  const stars = new THREE.Points(starGeo, starMat);
-  scene.add(stars);
-
-  // 3-Point Silk Road Cliff & Oasis Lighting Rig (<= 1 shadow caster)
-  const sunLight = new THREE.DirectionalLight(0xfff4dc, 2.36);
+  const sunLight = new THREE.DirectionalLight(0xfff5de, 2.34);
   sunLight.position.set(132, 96, 56);
   if (!isSoftwareGl) {
     sunLight.castShadow = true;
@@ -229,14 +176,13 @@ export function createMogaoCavesAtmosphere({
   }
   scene.add(sunLight);
 
-  const hemiLight = new THREE.HemisphereLight(0x9ec6eb, 0x7d6242, 1.02);
+  const hemiLight = new THREE.HemisphereLight(0xa4ccf0, 0x7d6242, 1.02);
   scene.add(hemiLight);
 
-  const rimLight = new THREE.DirectionalLight(0xffe2b3, 0.56);
+  const rimLight = new THREE.DirectionalLight(0xffe4bc, 0.54);
   rimLight.position.set(-120, 88, -86);
   scene.add(rimLight);
 
-  // Warm Sanctuary Illumination inside Cave 96 Colossal Maitreya Chamber + Forecourt Lantern Glows
   const buddhaHeadGlow = new THREE.PointLight(0xffbe66, 18, 36, 1.3);
   buddhaHeadGlow.position.set(-9.8, 28.8, 0);
   scene.add(buddhaHeadGlow);
@@ -260,14 +206,14 @@ export function createMogaoCavesAtmosphere({
     const p = MOOD_PRESETS[moodId] || MOOD_PRESETS.day;
     currentMood = MOOD_PRESETS[moodId] ? moodId : 'day';
 
-    skyUniforms.uTopColor.value.setHex(p.skyTop);
-    skyUniforms.uHorizonColor.value.setHex(p.skyHorizon);
-    skyUniforms.uSunDir.value.set(...p.sunPos).normalize();
-    skyUniforms.uSunGlowColor.value.setHex(p.sunGlowColor);
-    skyUniforms.uSunDiscStrength.value = p.sunDiscStrength;
-
     fog.color.setHex(p.fogColor);
     fog.density = p.fogDensity;
+
+    skyRig.applySkyMood({
+      moodId: currentMood,
+      sunPos: p.sunPos,
+      fogHex: p.fogColor,
+    });
 
     sunLight.color.setHex(p.sunColor);
     sunLight.intensity = p.sunIntensity;
@@ -282,11 +228,12 @@ export function createMogaoCavesAtmosphere({
 
     buddhaHeadGlow.intensity = p.buddhaChamberLight;
     buddhaBaseGlow.intensity = p.buddhaChamberLight * 0.72;
-    libraryGlow.intensity = currentMood === 'night' ? 24 : currentMood === 'dusk' ? 11 : 5;
-    paifangGlow.intensity = currentMood === 'night' ? 28 : currentMood === 'dusk' ? 12 : 0;
+    libraryGlow.intensity =
+      currentMood === 'night' ? 24 : currentMood === 'dusk' ? 11 : currentMood === 'dawn' ? 7 : 5;
+    paifangGlow.intensity =
+      currentMood === 'night' ? 28 : currentMood === 'dusk' ? 12 : currentMood === 'dawn' ? 6 : 0;
 
     renderer.toneMappingExposure = p.exposure;
-    starMat.opacity = p.starsOpacity;
 
     if (materials) {
       if (materials.lanternGlow) materials.lanternGlow.emissiveIntensity = p.lanternEmissive;
@@ -294,6 +241,8 @@ export function createMogaoCavesAtmosphere({
       if (materials.desertHaze) materials.desertHaze.opacity = p.hazeOpacity;
       if (materials.oasisWater) materials.oasisWater.color.setHex(p.waterColor);
     }
+
+    return currentMood;
   }
 
   applyMood('day');
@@ -302,16 +251,11 @@ export function createMogaoCavesAtmosphere({
     getMood: () => currentMood,
     setMood: (m) => applyMood(m),
     cycleMood() {
-      const idx = (MOOD_ORDER.indexOf(currentMood) + 1) % MOOD_ORDER.length;
-      applyMood(MOOD_ORDER[idx]);
-      return currentMood;
+      const idx = (DEFAULT_MOOD_ORDER.indexOf(currentMood) + 1) % DEFAULT_MOOD_ORDER.length;
+      return applyMood(DEFAULT_MOOD_ORDER[idx]);
     },
     dispose() {
-      envTex.dispose();
-      skyMat.dispose();
-      skyDome.geometry.dispose();
-      starGeo.dispose();
-      starMat.dispose();
+      skyRig.dispose();
     },
   };
 }

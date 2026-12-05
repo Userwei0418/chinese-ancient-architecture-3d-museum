@@ -1,127 +1,129 @@
 /**
- * Suzhou Classical Garden — Jiangnan Misty Sky, Sunset Lotus & Night Lantern Rig
- * (`苏州园林 · 拙政园` 三重江南天光水色照明系统)
+ * Suzhou Classical Garden — Four-Mood Poetic Jiangnan Sky, Cloud-Scattering & Dynamic PMREM Rig
+ * (`苏州园林 · 拙政园` 四时江南天光水色与荷塘月影照明系统)
  *
- * Moods:
- *   - `day`   (烟雨江南): Celadon-misty Jiangnan daylight, crisp white walls & ink tiles
- *   - `dusk`  (夕照荷风): Warm golden sunset glinting across lotus pond & vermilion Xiaofeihong
- *   - `night` (夜游画舫): Moonlit indigo sky with glowing lattice windows, silk lanterns & pond reflections
+ * Moods (`day` -> `dusk` -> `night` -> `dawn`):
+ *   - `day`   (烟雨 · 烟雨江南): Misty celadon-azure Jiangnan sky, crisp white walls & ink tiles
+ *   - `dusk`  (夕照 · 夕照荷风): Translucent twilight slate-blue vault + rose-apricot `流霞` wisps glinting on the lotus pond
+ *   - `night` (夜游 · 夜游画舫): Moonlit Milky Way sky with glowing lattice windows, silk lanterns & pond reflections
+ *   - `dawn`  (晓露 · 荷塘晓露): Cool pearl-celadon morning mist over lotus leaves & gentle eastern dawn light
  */
 
-const MOOD_PRESETS = {
+import { createPoeticSkyRig, DEFAULT_MOOD_ORDER } from '../story_and_archive/poetic_atmosphere.js';
+
+const SUZHOU_SKY_OVERRIDES = {
+  dawn: {
+    zenithHex: 0x355d80,
+    midCoolHex: 0x7aa0b8,
+    midWarmHex: 0xb298a8,
+    horizonCoolHex: 0xd2e2e2,
+    horizonWarmHex: 0xf4ccb2,
+    cloudCoverage: 0.54,
+    cloudOpacity: 0.65,
+    horizonMistHeight: 0.145,
+  },
   day: {
-    skyTop: 0x5c89ad,
-    skyHorizon: 0xe3ebe8,
-    fogColor: 0xd9e3df,
-    fogDensity: 0.00165,
+    zenithHex: 0x3c729e,
+    midCoolHex: 0x7caac8,
+    midWarmHex: 0x92bad2,
+    horizonCoolHex: 0xdce8e5,
+    horizonWarmHex: 0xe8efea,
+    cloudCoverage: 0.50,
+    cloudOpacity: 0.54,
+    horizonMistHeight: 0.12,
+  },
+  dusk: {
+    zenithHex: 0x203c62,
+    midCoolHex: 0x4d7190,
+    midWarmHex: 0x8f6d82,
+    horizonCoolHex: 0xb0c2c9,
+    horizonWarmHex: 0xf0b584,
+    cloudLitHex: 0xffd8a4,
+    cloudMidHex: 0xe49882,
+    cloudShadowHex: 0x576786,
+    cloudCoverage: 0.58,
+    cloudOpacity: 0.80,
+    horizonMistHeight: 0.125,
+  },
+  night: {
+    zenithHex: 0x071122,
+    midCoolHex: 0x112540,
+    midWarmHex: 0x183050,
+    horizonCoolHex: 0x1c3450,
+    horizonWarmHex: 0x25405e,
+  },
+};
+
+const MOOD_PRESETS = {
+  dawn: {
+    fogColor: 0xd3e2e2,
+    fogDensity: 0.00192,
+    sunColor: 0xffe4c4,
+    sunIntensity: 1.92,
+    sunPos: [112, 48, 76],
+    hemiSky: 0xa8cce2,
+    hemiGround: 0x485850,
+    hemiIntensity: 1.04,
+    rimColor: 0xd4e6f0,
+    rimIntensity: 0.52,
+    exposure: 1.04,
+    lanternEmissive: 0.85,
+    windowEmissive: 0.32,
+    cloudOpacity: 0.24,
+    waterColor: 0x2e605c,
+  },
+  day: {
+    fogColor: 0xd9e5e2,
+    fogDensity: 0.00162,
     sunColor: 0xfff7e6,
-    sunGlowColor: 0xfff9ec,
-    sunDiscStrength: 0.56,
     sunIntensity: 2.18,
     sunPos: [92, 128, 96],
-    hemiSky: 0xb4d2e6,
+    hemiSky: 0xb6d6ea,
     hemiGround: 0x4b5c52,
-    hemiIntensity: 1.02,
-    rimColor: 0xcbe0ef,
-    rimIntensity: 0.46,
-    exposure: 1.06,
+    hemiIntensity: 1.04,
+    rimColor: 0xcce2f0,
+    rimIntensity: 0.48,
+    exposure: 1.05,
     lanternEmissive: 0.35,
     windowEmissive: 0.10,
     cloudOpacity: 0.18,
-    starsOpacity: 0.0,
-    waterColor: 0x2f6058,
+    waterColor: 0x2c605a,
   },
   dusk: {
-    skyTop: 0x2e355c,
-    skyHorizon: 0xea935c,
-    fogColor: 0xcf8c68,
-    fogDensity: 0.00182,
-    sunColor: 0xff9a52,
-    sunGlowColor: 0xffb068,
-    sunDiscStrength: 1.08,
+    fogColor: 0xb9c2ca,
+    fogDensity: 0.00172,
+    sunColor: 0xffc07a,
     sunIntensity: 2.38,
-    sunPos: [-128, 42, 86],
-    hemiSky: 0xe89f74,
-    hemiGround: 0x38342c,
-    hemiIntensity: 0.80,
-    rimColor: 0xffc988,
-    rimIntensity: 0.66,
-    exposure: 1.02,
+    sunPos: [-128, 38, 86],
+    hemiSky: 0x7ea0c2,
+    hemiGround: 0x423c38,
+    hemiIntensity: 0.90,
+    rimColor: 0x90b2d6,
+    rimIntensity: 0.60,
+    exposure: 1.03,
     lanternEmissive: 1.68,
     windowEmissive: 0.68,
     cloudOpacity: 0.20,
-    starsOpacity: 0.24,
-    waterColor: 0x365258,
+    waterColor: 0x2c5264,
   },
   night: {
-    skyTop: 0x081020,
-    skyHorizon: 0x1d314d,
-    fogColor: 0x132238,
-    fogDensity: 0.00195,
+    fogColor: 0x13243b,
+    fogDensity: 0.00188,
     sunColor: 0x9cbbe8,
-    sunGlowColor: 0xd2e4ff,
-    sunDiscStrength: 0.92,
     sunIntensity: 0.90,
     sunPos: [84, 118, -76],
     hemiSky: 0x3a5885,
     hemiGround: 0x182220,
-    hemiIntensity: 0.58,
+    hemiIntensity: 0.60,
     rimColor: 0x769cd4,
-    rimIntensity: 0.42,
-    exposure: 1.00,
+    rimIntensity: 0.46,
+    exposure: 1.05,
     lanternEmissive: 3.10,
     windowEmissive: 1.42,
     cloudOpacity: 0.12,
-    starsOpacity: 0.90,
-    waterColor: 0x16313a,
+    waterColor: 0x143040,
   },
 };
-
-const MOOD_ORDER = ['day', 'dusk', 'night'];
-
-function createProceduralEnvScene(THREE) {
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0xb8d0de);
-
-  const skySoftbox = new THREE.Mesh(
-    new THREE.PlaneGeometry(28, 28),
-    new THREE.MeshBasicMaterial({ color: 0xfbf9f2, side: THREE.DoubleSide })
-  );
-  skySoftbox.position.set(0, 10, 0);
-  skySoftbox.rotation.x = Math.PI * 0.5;
-
-  // Crisp whitewashed wall & warm lantern bounce panels for authentic Jiangnan water reflections
-  const warmBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(18, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffebd0, side: THREE.DoubleSide })
-  );
-  warmBounce.position.set(10, 4, 8);
-  warmBounce.lookAt(0, 0, 0);
-
-  const whiteWallBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(20, 8),
-    new THREE.MeshBasicMaterial({ color: 0xf2f0ea, side: THREE.DoubleSide })
-  );
-  whiteWallBounce.position.set(0, 3, -12);
-  whiteWallBounce.lookAt(0, 0, 0);
-
-  const celadonBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 12),
-    new THREE.MeshBasicMaterial({ color: 0x9ec8dc, side: THREE.DoubleSide })
-  );
-  celadonBounce.position.set(-10, 5, -8);
-  celadonBounce.lookAt(0, 0, 0);
-
-  const pondBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(28, 28),
-    new THREE.MeshBasicMaterial({ color: 0x2e4e44, side: THREE.DoubleSide })
-  );
-  pondBounce.position.set(0, -8, 0);
-  pondBounce.rotation.x = -Math.PI * 0.5;
-
-  envScene.add(skySoftbox, warmBounce, whiteWallBounce, celadonBounce, pondBounce);
-  return envScene;
-}
 
 export function createSuzhouGardenAtmosphere({
   THREE,
@@ -132,88 +134,14 @@ export function createSuzhouGardenAtmosphere({
 }) {
   let currentMood = 'day';
 
-  // Studio PMREM Reflection Map (crucial for pond water clearcoat, brass finials & lacquer)
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = createProceduralEnvScene(THREE);
-  const envTex = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environment = envTex;
-  envScene.traverse((obj) => {
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) obj.material.dispose();
+  const skyRig = createPoeticSkyRig({
+    THREE,
+    scene,
+    renderer,
+    cloudSeed: 9.15,
+    paletteOverrides: SUZHOU_SKY_OVERRIDES,
   });
-  pmrem.dispose();
 
-  // Gradient Sky Dome with Sun / Jiangnan Full-Moon Halo
-  const skyUniforms = {
-    uTopColor: { value: new THREE.Color(MOOD_PRESETS.day.skyTop) },
-    uHorizonColor: { value: new THREE.Color(MOOD_PRESETS.day.skyHorizon) },
-    uSunDir: { value: new THREE.Vector3(...MOOD_PRESETS.day.sunPos).normalize() },
-    uSunGlowColor: { value: new THREE.Color(MOOD_PRESETS.day.sunGlowColor) },
-    uSunDiscStrength: { value: MOOD_PRESETS.day.sunDiscStrength },
-  };
-  const skyMat = new THREE.ShaderMaterial({
-    uniforms: skyUniforms,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    vertexShader: `
-      varying vec3 vWorldPos;
-      void main() {
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorldPos = wp.xyz;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uTopColor;
-      uniform vec3 uHorizonColor;
-      uniform vec3 uSunDir;
-      uniform vec3 uSunGlowColor;
-      uniform float uSunDiscStrength;
-      varying vec3 vWorldPos;
-      void main() {
-        vec3 dir = normalize(vWorldPos);
-        float h = clamp(dir.y * 1.48, 0.0, 1.0);
-        vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.64));
-
-        float cosTheta = max(dot(dir, uSunDir), 0.0);
-        float halo = pow(cosTheta, 10.0) * 0.22 + pow(cosTheta, 64.0) * 0.34;
-        float disc = smoothstep(0.9991, 0.99965, cosTheta) * 0.85;
-        col += uSunGlowColor * (halo + disc) * uSunDiscStrength;
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
-  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1300, 32, 20), skyMat);
-  scene.add(skyDome);
-
-  // Night Starfield over Suzhou
-  const starCount = 520;
-  const starPos = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const theta = ((i * 1.6180339) % 1) * Math.PI * 2;
-    const phi = Math.acos(0.15 + ((i * 0.37123) % 0.82));
-    const r = 1120;
-    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    starPos[i * 3 + 1] = r * Math.cos(phi);
-    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const starMat = new THREE.PointsMaterial({
-    color: 0xeef5ff,
-    size: 4.0,
-    sizeAttenuation: true,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: false,
-    fog: false,
-  });
-  const stars = new THREE.Points(starGeo, starMat);
-  scene.add(stars);
-
-  // 3-Point Jiangnan Garden Lighting Rig
   const sunLight = new THREE.DirectionalLight(0xfff7e6, 2.18);
   sunLight.position.set(92, 128, 96);
   if (!isSoftwareGl) {
@@ -230,14 +158,13 @@ export function createSuzhouGardenAtmosphere({
   }
   scene.add(sunLight);
 
-  const hemiLight = new THREE.HemisphereLight(0xb4d2e6, 0x4b5c52, 1.02);
+  const hemiLight = new THREE.HemisphereLight(0xb6d6ea, 0x4b5c52, 1.04);
   scene.add(hemiLight);
 
-  const rimLight = new THREE.DirectionalLight(0xcbe0ef, 0.46);
+  const rimLight = new THREE.DirectionalLight(0xcce2f0, 0.48);
   rimLight.position.set(-105, 76, -98);
   scene.add(rimLight);
 
-  // Warm Night Silk-Lantern Point Lights at Yuanxiang Hall, Xiaofeihong, Xiangzhou Boat & Island Pavilion
   const yuanxiangGlow = new THREE.PointLight(0xff9a44, 0, 36, 1.4);
   yuanxiangGlow.position.set(8.0, 10.6, 17.5);
   scene.add(yuanxiangGlow);
@@ -261,14 +188,14 @@ export function createSuzhouGardenAtmosphere({
     const p = MOOD_PRESETS[moodId] || MOOD_PRESETS.day;
     currentMood = MOOD_PRESETS[moodId] ? moodId : 'day';
 
-    skyUniforms.uTopColor.value.setHex(p.skyTop);
-    skyUniforms.uHorizonColor.value.setHex(p.skyHorizon);
-    skyUniforms.uSunDir.value.set(...p.sunPos).normalize();
-    skyUniforms.uSunGlowColor.value.setHex(p.sunGlowColor);
-    skyUniforms.uSunDiscStrength.value = p.sunDiscStrength;
-
     fog.color.setHex(p.fogColor);
     fog.density = p.fogDensity;
+
+    skyRig.applySkyMood({
+      moodId: currentMood,
+      sunPos: p.sunPos,
+      fogHex: p.fogColor,
+    });
 
     sunLight.color.setHex(p.sunColor);
     sunLight.intensity = p.sunIntensity;
@@ -281,13 +208,16 @@ export function createSuzhouGardenAtmosphere({
     rimLight.color.setHex(p.rimColor);
     rimLight.intensity = p.rimIntensity;
 
-    yuanxiangGlow.intensity = currentMood === 'night' ? 30 : currentMood === 'dusk' ? 13 : 0;
-    bridgeGlow.intensity = currentMood === 'night' ? 22 : currentMood === 'dusk' ? 10 : 0;
-    boatGlow.intensity = currentMood === 'night' ? 26 : currentMood === 'dusk' ? 12 : 0;
-    islandGlow.intensity = currentMood === 'night' ? 22 : currentMood === 'dusk' ? 10 : 0;
+    yuanxiangGlow.intensity =
+      currentMood === 'night' ? 30 : currentMood === 'dusk' ? 13 : currentMood === 'dawn' ? 6 : 0;
+    bridgeGlow.intensity =
+      currentMood === 'night' ? 22 : currentMood === 'dusk' ? 10 : currentMood === 'dawn' ? 5 : 0;
+    boatGlow.intensity =
+      currentMood === 'night' ? 26 : currentMood === 'dusk' ? 12 : currentMood === 'dawn' ? 6 : 0;
+    islandGlow.intensity =
+      currentMood === 'night' ? 22 : currentMood === 'dusk' ? 10 : currentMood === 'dawn' ? 5 : 0;
 
     renderer.toneMappingExposure = p.exposure;
-    starMat.opacity = p.starsOpacity;
 
     if (materials) {
       if (materials.lanternGlow) materials.lanternGlow.emissiveIntensity = p.lanternEmissive;
@@ -295,6 +225,8 @@ export function createSuzhouGardenAtmosphere({
       if (materials.cloudMist) materials.cloudMist.opacity = p.cloudOpacity;
       if (materials.pondWater) materials.pondWater.color.setHex(p.waterColor);
     }
+
+    return currentMood;
   }
 
   applyMood('day');
@@ -303,16 +235,11 @@ export function createSuzhouGardenAtmosphere({
     getMood: () => currentMood,
     setMood: (m) => applyMood(m),
     cycleMood() {
-      const idx = (MOOD_ORDER.indexOf(currentMood) + 1) % MOOD_ORDER.length;
-      applyMood(MOOD_ORDER[idx]);
-      return currentMood;
+      const idx = (DEFAULT_MOOD_ORDER.indexOf(currentMood) + 1) % DEFAULT_MOOD_ORDER.length;
+      return applyMood(DEFAULT_MOOD_ORDER[idx]);
     },
     dispose() {
-      envTex.dispose();
-      skyMat.dispose();
-      skyDome.geometry.dispose();
-      starGeo.dispose();
-      starMat.dispose();
+      skyRig.dispose();
     },
   };
 }

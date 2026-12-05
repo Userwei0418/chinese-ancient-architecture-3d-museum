@@ -1,197 +1,137 @@
 /**
- * Great Wall of China — Yanshan Frontier Atmosphere & 3-Mood Lighting Rig
+ * Great Wall of China — Yanshan Frontier Four-Mood Poetic Sky & Dynamic PMREM Lighting Rig
  *
- * Moods:
- *   - `day`   (燕山晴岚): Crisp northern autumn sky, golden solar halo, cool azure valley fill
- *   - `dusk`  (残阳烽火): Dramatic sunset crimson-gold horizon, glowing setting sun, blazing beacon fires
- *   - `night` (月照边关): Deep moonlit indigo sky ("秦时明月汉时关"), twinkling starfield, Great Wall & Barbican lanterns
+ * Moods (`day` -> `dusk` -> `night` -> `dawn`):
+ *   - `day`   (晴岚 · 燕山晴岚): Crisp northern frontier azure sky, wispy cirrus & cool valley mist
+ *   - `dusk`  (残阳 · 残阳烽火): Poetic twilight cerulean-slate vault + gilded apricot-rose `流霞` clouds & beacon warmth
+ *   - `night` (月夜 · 月照边关): "秦时明月汉时关" — starry Milky Way sky, silver frontier moon & pass lanterns
+ *   - `dawn`  (晓雾 · 边关晓雾): Sea of morning mountain mist over Yanshan ridges & pale golden eastern sunrise
  */
 
-const MOOD_PRESETS = {
+import { createPoeticSkyRig, DEFAULT_MOOD_ORDER } from '../story_and_archive/poetic_atmosphere.js';
+
+const GREAT_WALL_SKY_OVERRIDES = {
+  dawn: {
+    zenithHex: 0x2c547d,
+    midCoolHex: 0x7098b4,
+    midWarmHex: 0xae94a5,
+    horizonCoolHex: 0xcddbe2,
+    horizonWarmHex: 0xf4cab0,
+    cloudCoverage: 0.52,
+    cloudOpacity: 0.64,
+    horizonMistHeight: 0.145,
+  },
   day: {
-    skyTop: 0x3b6ea5,
-    skyHorizon: 0xd8e2ec,
-    fogColor: 0xcbd7e2,
+    zenithHex: 0x2e68a3,
+    midCoolHex: 0x74a8ce,
+    midWarmHex: 0x8bb8d6,
+    horizonCoolHex: 0xd4e0e8,
+    horizonWarmHex: 0xe3e8ea,
+    cloudCoverage: 0.44,
+    cloudOpacity: 0.48,
+    horizonMistHeight: 0.11,
+  },
+  dusk: {
+    zenithHex: 0x1e3960,
+    midCoolHex: 0x4a6d8e,
+    midWarmHex: 0x916b7e,
+    horizonCoolHex: 0xaebec8,
+    horizonWarmHex: 0xf1b27e,
+    cloudLitHex: 0xffd69e,
+    cloudMidHex: 0xe4957c,
+    cloudShadowHex: 0x546484,
+    cloudCoverage: 0.56,
+    cloudOpacity: 0.80,
+    horizonMistHeight: 0.125,
+  },
+  night: {
+    zenithHex: 0x060f20,
+    midCoolHex: 0x10223e,
+    midWarmHex: 0x182e4e,
+    horizonCoolHex: 0x1b324e,
+    horizonWarmHex: 0x243e5d,
+  },
+};
+
+const MOOD_PRESETS = {
+  dawn: {
+    fogColor: 0xcfdde2,
+    fogDensity: 0.00178,
+    sunColor: 0xffe2bf,
+    sunIntensity: 2.05,
+    sunPos: [162, 46, 88],
+    hemiSky: 0xa2c6e2,
+    hemiGround: 0x4f4c42,
+    hemiIntensity: 0.96,
+    rimColor: 0xcde2f2,
+    rimIntensity: 0.52,
+    exposure: 1.04,
+    lanternEmissive: 0.88,
+    windowEmissive: 0.30,
+    cloudOpacity: 0.32,
+  },
+  day: {
+    fogColor: 0xd2dee6,
     fogDensity: 0.00142,
-    sunColor: 0xfff0d4,
-    sunGlowColor: 0xfff4dc,
-    sunDiscStrength: 0.65,
+    sunColor: 0xfff2da,
     sunIntensity: 2.35,
     sunPos: [145, 130, 120],
-    hemiSky: 0x9ac2ea,
+    hemiSky: 0xa0c8ec,
     hemiGround: 0x5c5344,
-    hemiIntensity: 0.95,
-    rimColor: 0xb7d4f2,
-    rimIntensity: 0.45,
+    hemiIntensity: 0.98,
+    rimColor: 0xbdd8f2,
+    rimIntensity: 0.48,
     exposure: 1.04,
     lanternEmissive: 0.35,
     windowEmissive: 0.08,
     cloudOpacity: 0.24,
-    starsOpacity: 0.0,
   },
   dusk: {
-    skyTop: 0x262848,
-    skyHorizon: 0xe6844b,
-    fogColor: 0xc67956,
-    fogDensity: 0.00172,
-    sunColor: 0xff8b42,
-    sunGlowColor: 0xff9e54,
-    sunDiscStrength: 1.15,
-    sunIntensity: 2.55,
-    sunPos: [-165, 42, 95],
-    hemiSky: 0xe58e62,
-    hemiGround: 0x3a2c24,
-    hemiIntensity: 0.78,
-    rimColor: 0xffc078,
-    rimIntensity: 0.72,
-    exposure: 1.00,
+    fogColor: 0xb8bfc8,
+    fogDensity: 0.00162,
+    sunColor: 0xffbe76,
+    sunIntensity: 2.52,
+    sunPos: [-165, 40, 95],
+    hemiSky: 0x7c9ec2,
+    hemiGround: 0x443a34,
+    hemiIntensity: 0.88,
+    rimColor: 0x8db0d8,
+    rimIntensity: 0.62,
+    exposure: 1.03,
     lanternEmissive: 1.65,
     windowEmissive: 0.55,
-    cloudOpacity: 0.22,
-    starsOpacity: 0.28,
+    cloudOpacity: 0.24,
   },
   night: {
-    skyTop: 0x070d1c,
-    skyHorizon: 0x1c2c4a,
-    fogColor: 0x132038,
-    fogDensity: 0.00192,
-    sunColor: 0x9ab8e8,
-    sunGlowColor: 0xc8deff,
-    sunDiscStrength: 0.92,
+    fogColor: 0x13243b,
+    fogDensity: 0.00185,
+    sunColor: 0x9abbe8,
     sunIntensity: 0.94,
     sunPos: [110, 125, -90],
-    hemiSky: 0x385482,
+    hemiSky: 0x385684,
     hemiGround: 0x181c24,
-    hemiIntensity: 0.56,
-    rimColor: 0x7096cf,
-    rimIntensity: 0.42,
-    exposure: 0.97,
+    hemiIntensity: 0.60,
+    rimColor: 0x7098d2,
+    rimIntensity: 0.46,
+    exposure: 1.04,
     lanternEmissive: 2.85,
     windowEmissive: 1.15,
     cloudOpacity: 0.14,
-    starsOpacity: 0.92,
   },
 };
-
-const MOOD_ORDER = ['day', 'dusk', 'night'];
-
-function createProceduralEnvScene(THREE) {
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x9fb8d4);
-  const ceiling = new THREE.Mesh(
-    new THREE.PlaneGeometry(24, 24),
-    new THREE.MeshBasicMaterial({ color: 0xfff7e6, side: THREE.DoubleSide })
-  );
-  ceiling.position.set(0, 10, 0);
-  ceiling.rotation.x = Math.PI * 0.5;
-  const warmPanel = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffe4b8, side: THREE.DoubleSide })
-  );
-  warmPanel.position.set(10, 4, 8);
-  warmPanel.lookAt(0, 0, 0);
-  const coolPanel = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 12),
-    new THREE.MeshBasicMaterial({ color: 0x8db6e6, side: THREE.DoubleSide })
-  );
-  coolPanel.position.set(-10, 5, -8);
-  coolPanel.lookAt(0, 0, 0);
-  const groundBounce = new THREE.Mesh(
-    new THREE.PlaneGeometry(28, 28),
-    new THREE.MeshBasicMaterial({ color: 0x5d5345, side: THREE.DoubleSide })
-  );
-  groundBounce.position.set(0, -8, 0);
-  groundBounce.rotation.x = -Math.PI * 0.5;
-  envScene.add(ceiling, warmPanel, coolPanel, groundBounce);
-  return envScene;
-}
 
 export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, isSoftwareGl = false }) {
   let currentMood = 'day';
 
-  // Self-contained Studio PMREM Environment Map for realistic bronze, iron, marble & glazed tile speculars
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = createProceduralEnvScene(THREE);
-  const envTex = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environment = envTex;
-  envScene.traverse((obj) => {
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) obj.material.dispose();
+  const skyRig = createPoeticSkyRig({
+    THREE,
+    scene,
+    renderer,
+    cloudSeed: 8.24,
+    paletteOverrides: GREAT_WALL_SKY_OVERRIDES,
   });
-  pmrem.dispose();
 
-  // Gradient Frontier Sky Dome with Directional Solar / Frontier Full-Moon Halo (`残阳 / 边关明月`)
-  const skyUniforms = {
-    uTopColor: { value: new THREE.Color(MOOD_PRESETS.day.skyTop) },
-    uHorizonColor: { value: new THREE.Color(MOOD_PRESETS.day.skyHorizon) },
-    uSunDir: { value: new THREE.Vector3(...MOOD_PRESETS.day.sunPos).normalize() },
-    uSunGlowColor: { value: new THREE.Color(MOOD_PRESETS.day.sunGlowColor) },
-    uSunDiscStrength: { value: MOOD_PRESETS.day.sunDiscStrength },
-  };
-  const skyMat = new THREE.ShaderMaterial({
-    uniforms: skyUniforms,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    vertexShader: `
-      varying vec3 vWorldPos;
-      void main() {
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorldPos = wp.xyz;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uTopColor;
-      uniform vec3 uHorizonColor;
-      uniform vec3 uSunDir;
-      uniform vec3 uSunGlowColor;
-      uniform float uSunDiscStrength;
-      varying vec3 vWorldPos;
-      void main() {
-        vec3 dir = normalize(vWorldPos);
-        float h = clamp(dir.y * 1.45, 0.0, 1.0);
-        vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.62));
-
-        float cosTheta = max(dot(dir, uSunDir), 0.0);
-        float halo = pow(cosTheta, 10.0) * 0.24 + pow(cosTheta, 64.0) * 0.36;
-        float disc = smoothstep(0.9991, 0.99965, cosTheta) * 0.85;
-        col += uSunGlowColor * (halo + disc) * uSunDiscStrength;
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
-  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1400, 32, 20), skyMat);
-  scene.add(skyDome);
-
-  // Subtle Northern Frontier Starfield (visible at Dusk & Night)
-  const starCount = 580;
-  const starPos = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const theta = ((i * 1.6180339) % 1) * Math.PI * 2;
-    const phi = Math.acos(0.14 + ((i * 0.37123) % 0.84));
-    const r = 1180;
-    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    starPos[i * 3 + 1] = r * Math.cos(phi);
-    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const starMat = new THREE.PointsMaterial({
-    color: 0xeaf2ff,
-    size: 4.5,
-    sizeAttenuation: true,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: false,
-    fog: false,
-  });
-  const stars = new THREE.Points(starGeo, starMat);
-  scene.add(stars);
-
-  // 3-Point Mountain Lighting Rig (Warm Sun Key + Cool Sky Hemisphere + Subtle Mountain Rim)
-  const sunLight = new THREE.DirectionalLight(0xfff0d4, 2.35);
+  const sunLight = new THREE.DirectionalLight(0xfff2da, 2.35);
   sunLight.position.set(145, 130, 120);
   if (!isSoftwareGl) {
     sunLight.castShadow = true;
@@ -207,14 +147,13 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
   }
   scene.add(sunLight);
 
-  const hemiLight = new THREE.HemisphereLight(0x9ac2ea, 0x5c5344, 0.95);
+  const hemiLight = new THREE.HemisphereLight(0xa0c8ec, 0x5c5344, 0.98);
   scene.add(hemiLight);
 
-  const rimLight = new THREE.DirectionalLight(0xb7d4f2, 0.45);
+  const rimLight = new THREE.DirectionalLight(0xbdd8f2, 0.48);
   rimLight.position.set(-140, 85, -135);
   scene.add(rimLight);
 
-  // Warm local Pass Gatehouse + Northern Barbican Courtyard Lantern PointLights (active at dusk/night)
   const passLight = new THREE.PointLight(0xffa43c, 0, 52, 1.4);
   passLight.position.set(0, 16.2, 7.5);
   scene.add(passLight);
@@ -230,14 +169,14 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
     const p = MOOD_PRESETS[moodId] || MOOD_PRESETS.day;
     currentMood = MOOD_PRESETS[moodId] ? moodId : 'day';
 
-    skyUniforms.uTopColor.value.setHex(p.skyTop);
-    skyUniforms.uHorizonColor.value.setHex(p.skyHorizon);
-    skyUniforms.uSunDir.value.set(...p.sunPos).normalize();
-    skyUniforms.uSunGlowColor.value.setHex(p.sunGlowColor);
-    skyUniforms.uSunDiscStrength.value = p.sunDiscStrength;
-
     fog.color.setHex(p.fogColor);
     fog.density = p.fogDensity;
+
+    skyRig.applySkyMood({
+      moodId: currentMood,
+      sunPos: p.sunPos,
+      fogHex: p.fogColor,
+    });
 
     sunLight.color.setHex(p.sunColor);
     sunLight.intensity = p.sunIntensity;
@@ -250,16 +189,20 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
     rimLight.color.setHex(p.rimColor);
     rimLight.intensity = p.rimIntensity;
 
-    passLight.intensity = currentMood === 'night' ? 24 : currentMood === 'dusk' ? 12 : 0;
-    barbicanLight.intensity = currentMood === 'night' ? 20 : currentMood === 'dusk' ? 10 : 0;
+    passLight.intensity =
+      currentMood === 'night' ? 24 : currentMood === 'dusk' ? 12 : currentMood === 'dawn' ? 6 : 0;
+    barbicanLight.intensity =
+      currentMood === 'night' ? 20 : currentMood === 'dusk' ? 10 : currentMood === 'dawn' ? 5 : 0;
+
     renderer.toneMappingExposure = p.exposure;
-    starMat.opacity = p.starsOpacity;
 
     if (materials) {
       if (materials.lanternGlow) materials.lanternGlow.emissiveIntensity = p.lanternEmissive;
       if (materials.latticeWindow) materials.latticeWindow.emissiveIntensity = p.windowEmissive;
       if (materials.cloudMist) materials.cloudMist.opacity = p.cloudOpacity;
     }
+
+    return currentMood;
   }
 
   applyMood('day');
@@ -268,16 +211,11 @@ export function createGreatWallAtmosphere({ THREE, scene, renderer, materials, i
     getMood: () => currentMood,
     setMood: (m) => applyMood(m),
     cycleMood() {
-      const idx = (MOOD_ORDER.indexOf(currentMood) + 1) % MOOD_ORDER.length;
-      applyMood(MOOD_ORDER[idx]);
-      return currentMood;
+      const idx = (DEFAULT_MOOD_ORDER.indexOf(currentMood) + 1) % DEFAULT_MOOD_ORDER.length;
+      return applyMood(DEFAULT_MOOD_ORDER[idx]);
     },
     dispose() {
-      envTex.dispose();
-      skyMat.dispose();
-      skyDome.geometry.dispose();
-      starGeo.dispose();
-      starMat.dispose();
+      skyRig.dispose();
     },
   };
 }

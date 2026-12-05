@@ -1,161 +1,126 @@
 /**
- * Forbidden City Physical Lighting Rig & Beijing Atmospheric Sky Controller
+ * Forbidden City Physical Lighting Rig & Beijing Four-Mood Poetic Sky Controller
+ * (`北京紫禁城 · 四时宫阙天光云影与动态环境反射系统`)
  *
- * Three curated moods inspired by imperial architectural photography:
- *   1. `day`   (明朗朝晖) — Crisp Beijing autumn daylight with pale celadon-cream sky & warm sun
- *   2. `dusk`  (紫禁夕照) — Low raking golden-hour sunlight casting dramatic shadows across Taihedian
- *   3. `night` (宫灯夜色) — Silver-indigo moonlight + warm real PointLight palace lanterns under the eaves
- *
- * Generates live equirectangular sky DataTexture + PMREMGenerator `scene.environment`
- * so yellow glazed tiles, gilded bronze, and Golden Water reflections respond authentically.
+ * Moods (`day` -> `dusk` -> `night` -> `dawn`):
+ *   - `day`   (朝晖 · 明朗朝晖): Crisp Beijing autumn azure-celadon sky & golden sunlight over yellow glazed roofs
+ *   - `dusk`  (夕照 · 紫禁夕照): Poetic twilight Prussian-cerulean vault + gilded apricot-rose `流霞` clouds + raking sunset
+ *   - `night` (夜色 · 宫灯夜色): Velvety midnight sapphire sky, Milky Way & warm imperial palace lanterns along the axis
+ *   - `dawn`  (晓雾 · 金水晓雾): Misty pearl-celadon & pale lotus-rose morning haze rising over the Golden Water Bridges
  */
 
-const VALID_MOODS = ['day', 'dusk', 'night'];
+import { createPoeticSkyRig, DEFAULT_MOOD_ORDER } from '../story_and_archive/poetic_atmosphere.js';
 
-function clamp(v, lo, hi) {
-  return Math.max(lo, Math.min(hi, v));
-}
-
-function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
-
-function smoothstep(t) {
-  const x = clamp(t, 0, 1);
-  return x * x * (3 - 2 * x);
-}
-
-function hexToRgb01(hex) {
-  return [
-    ((hex >> 16) & 0xff) / 255,
-    ((hex >> 8) & 0xff) / 255,
-    (hex & 0xff) / 255,
-  ];
-}
+const FORBIDDEN_CITY_SKY_OVERRIDES = {
+  dawn: {
+    zenithHex: 0x31587d,
+    midCoolHex: 0x789cb4,
+    midWarmHex: 0xb298a6,
+    horizonCoolHex: 0xd2dde0,
+    horizonWarmHex: 0xf4cab0,
+    cloudCoverage: 0.48,
+    cloudOpacity: 0.58,
+    horizonMistHeight: 0.135,
+  },
+  day: {
+    zenithHex: 0x2f689e,
+    midCoolHex: 0x76a8cb,
+    midWarmHex: 0x8eb8d2,
+    horizonCoolHex: 0xdde4e0,
+    horizonWarmHex: 0xeae7df,
+    cloudCoverage: 0.42,
+    cloudOpacity: 0.48,
+    horizonMistHeight: 0.105,
+  },
+  dusk: {
+    zenithHex: 0x1f3a60,
+    midCoolHex: 0x4b6e8e,
+    midWarmHex: 0x916d80,
+    horizonCoolHex: 0xb0c0c8,
+    horizonWarmHex: 0xf0b480,
+    cloudLitHex: 0xffd7a0,
+    cloudMidHex: 0xe3967e,
+    cloudShadowHex: 0x566685,
+    cloudCoverage: 0.55,
+    cloudOpacity: 0.78,
+    horizonMistHeight: 0.12,
+  },
+  night: {
+    zenithHex: 0x071022,
+    midCoolHex: 0x12243f,
+    midWarmHex: 0x193050,
+    horizonCoolHex: 0x1f344f,
+    horizonWarmHex: 0x27405e,
+    horizonMistHeight: 0.105,
+  },
+};
 
 export const PALACE_MOOD_PRESETS = Object.freeze({
+  dawn: {
+    exposure: 1.05,
+    fogColor: 0xd4dee0,
+    fogNear: 280,
+    fogFar: 1220,
+    sunPos: [260, 72, 145],
+    sunColor: 0xffe2bf,
+    sunIntensity: 2.25,
+    hemiSky: 0xa8c6dc,
+    hemiGround: 0x8e8274,
+    hemiIntensity: 0.92,
+    rimPos: [-200, 120, -165],
+    rimColor: 0xd0e2f0,
+    rimIntensity: 0.52,
+    lanternIntensity: 48,
+  },
   day: {
-    exposure: 1.06,
-    envIntensity: 0.85,
-    skyZenith: hexToRgb01(0x8fa9be),
-    skyMid: hexToRgb01(0xc8d4db),
-    skyHorizon: hexToRgb01(0xe3dfd6),
-    skyNadir: hexToRgb01(0xc4bdb0),
-    sunGlow: 0.08,
-    fogColor: 0xe3dfd6,
-    fogNear: 320,
-    fogFar: 1350,
+    exposure: 1.05,
+    fogColor: 0xdde3df,
+    fogNear: 330,
+    fogFar: 1380,
     sunPos: [210, 250, 220],
     sunColor: 0xfff5e4,
-    sunIntensity: 2.85,
-    hemiSky: 0xdbe6f0,
-    hemiGround: 0xc2b29d,
-    hemiIntensity: 0.92,
+    sunIntensity: 2.82,
+    hemiSky: 0xcbe0f0,
+    hemiGround: 0xb5a590,
+    hemiIntensity: 0.94,
     rimPos: [-190, 140, -180],
-    rimColor: 0xd5e0ec,
+    rimColor: 0xd5e4f0,
     rimIntensity: 0.52,
     lanternIntensity: 0,
   },
   dusk: {
-    exposure: 1.08,
-    envIntensity: 0.78,
-    skyZenith: hexToRgb01(0x4c5870),
-    skyMid: hexToRgb01(0xb88668),
-    skyHorizon: hexToRgb01(0xdfb28b),
-    skyNadir: hexToRgb01(0x6d584b),
-    sunGlow: 0.22,
-    fogColor: 0xdfb28b,
-    fogNear: 280,
-    fogFar: 1200,
-    sunPos: [-340, 88, 175],
-    sunColor: 0xffb974,
-    sunIntensity: 3.15,
-    hemiSky: 0xe6b692,
-    hemiGround: 0x7c5a46,
-    hemiIntensity: 0.78,
+    exposure: 1.05,
+    fogColor: 0xbcc0c8,
+    fogNear: 290,
+    fogFar: 1240,
+    sunPos: [-340, 82, 175],
+    sunColor: 0xffc07a,
+    sunIntensity: 2.95,
+    hemiSky: 0x7f9ec0,
+    hemiGround: 0x6a584e,
+    hemiIntensity: 0.84,
     rimPos: [220, 120, -160],
-    rimColor: 0x9bb0cc,
-    rimIntensity: 0.45,
-    lanternIntensity: 90,
+    rimColor: 0x90b0d4,
+    rimIntensity: 0.52,
+    lanternIntensity: 95,
   },
   night: {
     exposure: 1.12,
-    envIntensity: 0.55,
-    skyZenith: hexToRgb01(0x0f1522),
-    skyMid: hexToRgb01(0x1b2436),
-    skyHorizon: hexToRgb01(0x283042),
-    skyNadir: hexToRgb01(0x12151e),
-    sunGlow: 0.05,
-    fogColor: 0x283042,
-    fogNear: 240,
-    fogFar: 1100,
-    sunPos: [-180, 240, 190],
-    sunColor: 0xb8cae8,
-    sunIntensity: 0.82,
-    hemiSky: 0x3b4d6e,
-    hemiGround: 0x26211e,
-    hemiIntensity: 0.55,
+    fogColor: 0x18283e,
+    fogNear: 250,
+    fogFar: 1120,
+    sunPos: [-180, 235, 190],
+    sunColor: 0xa6c4ec,
+    sunIntensity: 0.86,
+    hemiSky: 0x385278,
+    hemiGround: 0x221f1d,
+    hemiIntensity: 0.58,
     rimPos: [180, 120, -180],
-    rimColor: 0x6f84a8,
-    rimIntensity: 0.35,
+    rimColor: 0x6f94c4,
+    rimIntensity: 0.40,
     lanternIntensity: 320,
   },
 });
-
-function createSkyBuffer(THREE, w = 256, h = 128) {
-  const bytes = new Uint8Array(w * h * 4);
-  const tex = new THREE.DataTexture(bytes, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
-  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-  tex.mapping = THREE.EquirectangularReflectionMapping;
-  tex.minFilter = THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = false;
-  return { tex, bytes, w, h };
-}
-
-function paintSky(skyObj, state, sunDir) {
-  const { tex, bytes, w, h } = skyObj;
-  const [zr, zg, zb] = state.skyZenith;
-  const [mr, mg, mb] = state.skyMid;
-  const [hr, hg, hb] = state.skyHorizon;
-  const [nr, ng, nb] = state.skyNadir;
-  const glow = state.sunGlow;
-
-  for (let y = 0; y < h; y++) {
-    const v = (y + 0.5) / h;
-    const lat = (v - 0.5) * Math.PI;
-    const dirY = Math.sin(lat);
-    const cosLat = Math.cos(lat);
-
-    let br, bg, bb;
-    if (dirY >= 0) {
-      const tLow = smoothstep(dirY / 0.25);
-      const tHigh = smoothstep((dirY - 0.16) / 0.72);
-      br = lerp(lerp(hr, mr, tLow), zr, tHigh);
-      bg = lerp(lerp(hg, mg, tLow), zg, tHigh);
-      bb = lerp(lerp(hb, mb, tLow), zb, tHigh);
-    } else {
-      const tDown = smoothstep(-dirY / 0.32);
-      br = lerp(hr, nr, tDown);
-      bg = lerp(hg, ng, tDown);
-      bb = lerp(hb, nb, tDown);
-    }
-
-    for (let x = 0; x < w; x++) {
-      const lon = ((x + 0.5) / w - 0.5) * Math.PI * 2;
-      const dx = cosLat * Math.cos(lon);
-      const dz = cosLat * Math.sin(lon);
-      const dot = Math.max(0, dx * sunDir[0] + dirY * sunDir[1] + dz * sunDir[2]);
-      const halo = Math.pow(dot, 6) * glow * (dirY >= -0.05 ? 1 : 0);
-      const o = (y * w + x) * 4;
-      bytes[o] = clamp(Math.round((br + halo) * 255), 0, 255);
-      bytes[o + 1] = clamp(Math.round((bg + halo * 0.85) * 255), 0, 255);
-      bytes[o + 2] = clamp(Math.round((bb + halo * 0.6) * 255), 0, 255);
-      bytes[o + 3] = 255;
-    }
-  }
-  tex.needsUpdate = true;
-}
 
 export function createPalaceAtmosphere({ THREE, scene, renderer, isSoftwareGl = false }) {
   const group = new THREE.Group();
@@ -167,19 +132,13 @@ export function createPalaceAtmosphere({ THREE, scene, renderer, isSoftwareGl = 
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   }
 
-  const skyObj = createSkyBuffer(THREE, 256, 128);
-  const cubeRT =
-    renderer && typeof THREE.WebGLCubeRenderTarget === 'function'
-      ? new THREE.WebGLCubeRenderTarget(128)
-      : null;
-  scene.background = cubeRT ? cubeRT.texture : skyObj.tex;
-
-  let pmrem = null;
-  let currentEnvRT = null;
-  if (renderer && typeof THREE.PMREMGenerator === 'function') {
-    pmrem = new THREE.PMREMGenerator(renderer);
-    pmrem.compileEquirectangularShader?.();
-  }
+  const skyRig = createPoeticSkyRig({
+    THREE,
+    scene,
+    renderer,
+    cloudSeed: 1.42,
+    paletteOverrides: FORBIDDEN_CITY_SKY_OVERRIDES,
+  });
 
   scene.fog = new THREE.Fog(
     PALACE_MOOD_PRESETS.day.fogColor,
@@ -222,7 +181,7 @@ export function createPalaceAtmosphere({ THREE, scene, renderer, isSoftwareGl = 
   rimLight.position.set(...PALACE_MOOD_PRESETS.day.rimPos);
   group.add(rimLight);
 
-  // Real Palace Lantern PointLights along the Imperial Axis (active at Dusk & Night)
+  // Real Palace Lantern PointLights along the Imperial Axis (active at Dawn, Dusk & Night)
   const lanternCoords = [
     [0, 18, 16],     // Taihedian Forecourt
     [-22, 16, 12],   // Taihedian West Eave
@@ -241,9 +200,21 @@ export function createPalaceAtmosphere({ THREE, scene, renderer, isSoftwareGl = 
   let currentMood = 'day';
 
   function applyMood(moodName) {
-    const key = VALID_MOODS.includes(moodName) ? moodName : 'day';
+    const key = DEFAULT_MOOD_ORDER.includes(moodName) ? moodName : 'day';
     currentMood = key;
     const p = PALACE_MOOD_PRESETS[key];
+
+    if (scene.fog) {
+      scene.fog.color.setHex(p.fogColor);
+      scene.fog.near = p.fogNear;
+      scene.fog.far = p.fogFar;
+    }
+
+    skyRig.applySkyMood({
+      moodId: currentMood,
+      sunPos: p.sunPos,
+      fogHex: p.fogColor,
+    });
 
     sunLight.position.set(...p.sunPos);
     sunLight.color.setHex(p.sunColor);
@@ -261,38 +232,10 @@ export function createPalaceAtmosphere({ THREE, scene, renderer, isSoftwareGl = 
       pt.intensity = p.lanternIntensity;
     }
 
-    if (scene.fog) {
-      scene.fog.color.setHex(p.fogColor);
-      scene.fog.near = p.fogNear;
-      scene.fog.far = p.fogFar;
-    }
-
     if (renderer) {
       renderer.toneMappingExposure = p.exposure;
     }
 
-    const sLen = Math.hypot(...p.sunPos) || 1;
-    paintSky(skyObj, p, [p.sunPos[0] / sLen, p.sunPos[1] / sLen, p.sunPos[2] / sLen]);
-    if (cubeRT && renderer) {
-      try {
-        cubeRT.fromEquirectangularTexture(renderer, skyObj.tex);
-      } catch {
-        scene.background = skyObj.tex;
-      }
-    }
-    if (pmrem) {
-      try {
-        const nextRT = pmrem.fromEquirectangular(skyObj.tex);
-        currentEnvRT?.dispose();
-        currentEnvRT = nextRT;
-        scene.environment = nextRT.texture;
-        if ('environmentIntensity' in scene) {
-          scene.environmentIntensity = p.envIntensity;
-        }
-      } catch {
-        // Fallback if WebGL context lost
-      }
-    }
     return currentMood;
   }
 
@@ -302,14 +245,11 @@ export function createPalaceAtmosphere({ THREE, scene, renderer, isSoftwareGl = 
     setMood: applyMood,
     getMood: () => currentMood,
     cycleMood: () => {
-      const idx = VALID_MOODS.indexOf(currentMood);
-      return applyMood(VALID_MOODS[(idx + 1) % VALID_MOODS.length]);
+      const idx = (DEFAULT_MOOD_ORDER.indexOf(currentMood) + 1) % DEFAULT_MOOD_ORDER.length;
+      return applyMood(DEFAULT_MOOD_ORDER[idx]);
     },
     dispose() {
-      skyObj.tex.dispose();
-      cubeRT?.dispose();
-      currentEnvRT?.dispose();
-      pmrem?.dispose();
+      skyRig.dispose();
     },
   };
 }

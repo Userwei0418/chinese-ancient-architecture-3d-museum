@@ -85,6 +85,18 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/mogao-caves.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/chengyang-bridge' || pathname === '/chengyang-bridge/' || pathname === '/wind-rain-bridge' || pathname === '/wind-rain-bridge/' || pathname === '/fengyuqiao' || pathname === '/fengyuqiao/') {
             req.url = `/chengyang-bridge.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/jinci-temple' || pathname === '/jinci-temple/' || pathname === '/jinci' || pathname === '/jinci/' || pathname === '/shengmudian' || pathname === '/shengmudian/') {
+            req.url = `/jinci-temple.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/hongcun-village' || pathname === '/hongcun-village/' || pathname === '/hongcun' || pathname === '/hongcun/' || pathname === '/yuezhai' || pathname === '/yuezhai/') {
+            req.url = `/hongcun-village.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/dujiangyan' || pathname === '/dujiangyan/' || pathname === '/erwangmiao' || pathname === '/erwangmiao/' || pathname === '/anlanqiao' || pathname === '/anlanqiao/') {
+            req.url = `/dujiangyan.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/chenjiaci' || pathname === '/chenjiaci/' || pathname === '/chen-clan-academy' || pathname === '/chen-clan-academy/' || pathname === '/chenshishuyuan' || pathname === '/chenshishuyuan/' || pathname === '/lingnan' || pathname === '/lingnan/') {
+            req.url = `/chenjiaci.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/tengwang-pavilion' || pathname === '/tengwang-pavilion/' || pathname === '/tengwangge' || pathname === '/tengwangge/' || pathname === '/tengwang' || pathname === '/tengwang/' || pathname === '/nanchang' || pathname === '/nanchang/') {
+            req.url = `/tengwang-pavilion.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/dali-pagodas' || pathname === '/dali-pagodas/' || pathname === '/chongshengsi' || pathname === '/chongshengsi/' || pathname === '/santa' || pathname === '/santa/' || pathname === '/dali' || pathname === '/dali/') {
+            req.url = `/dali-pagodas.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -166,6 +178,12 @@ export default defineConfig({
         suzhouGarden: resolve(rootDir, 'suzhou-garden.html'),
         mogaoCaves: resolve(rootDir, 'mogao-caves.html'),
         chengyangBridge: resolve(rootDir, 'chengyang-bridge.html'),
+        jinciTemple: resolve(rootDir, 'jinci-temple.html'),
+        hongcunVillage: resolve(rootDir, 'hongcun-village.html'),
+        dujiangyan: resolve(rootDir, 'dujiangyan.html'),
+        chenjiaci: resolve(rootDir, 'chenjiaci.html'),
+        tengwangPavilion: resolve(rootDir, 'tengwang-pavilion.html'),
+        daliPagodas: resolve(rootDir, 'dali-pagodas.html'),
       },
     },
   },
