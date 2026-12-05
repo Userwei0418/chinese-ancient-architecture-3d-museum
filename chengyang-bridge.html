@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>程阳永济风雨桥 1912–1924 · 中国古建筑三维展馆</title>
+    <meta
+      name="description"
+      content="三维交互探索广西三江侗族木构建筑瑰宝程阳永济风雨桥（1912–1924）：近览五座青石菱形分水墩、不用一钉一铆的三层老杉伸臂挑梁、穿斗彩绘长廊、鹅颈美人靠、五座重檐桥楼宝亭与侗寨九重鼓楼。"
+    />
+    <meta property="og:title" content="程阳永济风雨桥 1912–1924 · 中国古建筑三维展馆" />
+    <meta
+      property="og:description"
+      content="横跨桂北林溪碧水，西接九重檐杉木鼓楼与晒秋吊脚楼群，东倚三江茶山与自转竹筒水车。三维交互重现中国古代伸臂木构廊桥巅峰。"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./story_and_archive/story_archive.css" />
+    <link rel="stylesheet" href="./forbidden_city/styles.css" />
+    <style>
+      #boot-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background-color: #121212;
+        color: #f5f5f5;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #boot-veil.is-fading {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boot-veil-eyebrow {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: #a3a3a3;
+      }
+      .boot-veil-title {
+        font-family: var(--fc-font-serif, serif);
+        font-size: clamp(22px, 2.8vw, 30px);
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        color: #f5f5f5;
+      }
+      .boot-veil-rule {
+        width: 48px;
+        height: 1px;
+        background-color: #737373;
+        margin-top: 4px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/",
+          "museum/": "./"
+        }
+      }
+    </script>
+  </head>
+  <body class="fc-exhibition-body">
+    <main id="stage-viewport" aria-label="程阳永济风雨桥 1912–1924 三维建筑展厅">
+      <canvas id="world-canvas"></canvas>
+      <div id="vignette-layer" aria-hidden="true"></div>
+    </main>
+
+    <div id="museum-ui-root">
+      <div id="museum-brand-plaque" class="m2-brand-mark">
+        <span class="m2-brand-title" id="cy-brand-title">三江 · 程阳永济风雨桥</span>
+        <span class="m2-brand-subtitle" id="cy-brand-sub">1912–1924 侗族伸臂木构廊桥与鼓楼寨落三维展</span>
+      </div>
+
+      <nav id="museum-header" class="museum-header" aria-label="展厅切换与视图控制">
+        <a
+          href="./forbidden-city.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至北京紫禁城三维展厅"
+        >
+          <span>紫禁城</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./temple-of-heaven.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至北京天坛三维展厅"
+        >
+          <span>天坛</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./yingxian-pagoda.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至山西应县木塔三维展厅"
+        >
+          <span>应县木塔</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./hanging-temple.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至山西恒山悬空寺三维展厅"
+        >
+          <span>悬空寺</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./potala-palace.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至拉萨布达拉宫三维展厅"
+        >
+          <span>布达拉宫</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./yellow-crane-tower.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至武汉黄鹤楼三维展厅"
+        >
+          <span>黄鹤楼</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./great-wall.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至万里长城三维展厅"
+        >
+          <span>长城</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./fujian-tulou.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至福建永定土楼三维展厅"
+        >
+          <span>土楼</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./suzhou-garden.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至苏州拙政园三维展厅"
+        >
+          <span>拙政园</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./mogao-caves.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至敦煌莫高窟三维展厅"
+        >
+          <span>莫高窟</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <span class="museum-header-btn museum-route-link is-current" aria-current="page">
+          风雨桥
+        </span>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <button
+          type="button"
+          id="cy-btn-zen"
+          class="museum-header-btn museum-header-btn--icon"
+          aria-label="纯净视角"
+          title="纯净视角"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+            <circle cx="12" cy="12" r="2.5" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <button type="button" id="btn-zen-exit" aria-label="恢复展厅界面" title="恢复展厅界面">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+        <circle cx="12" cy="12" r="2.5" />
+      </svg>
+    </button>
+
+    <div id="boot-veil" role="status" aria-live="polite">
+      <span class="boot-veil-eyebrow">广西三江 · 林溪河畔 · 1912–1924</span>
+      <span class="boot-veil-title">三江 · 程阳永济风雨桥</span>
+      <span class="boot-veil-rule" aria-hidden="true"></span>
+    </div>
+
+    <script type="module" src="./chengyang_bridge/app.js"></script>
+  </body>
+</html>

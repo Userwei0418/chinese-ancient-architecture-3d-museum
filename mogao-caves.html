@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>敦煌莫高窟 366–695 · 中国古建筑三维展馆</title>
+    <meta
+      name="description"
+      content="三维交互探索丝绸之路世界文化遗产敦煌莫高窟（前秦建元二年 366 / 唐延载二年 695）：近览第96窟九层楼依崖重檐大阁、35.5米石胎泥塑弥勒大佛、第16/17窟藏经洞三层楼、北宋木构窟檐与鸣沙山胡杨绿洲。"
+    />
+    <meta property="og:title" content="敦煌莫高窟 366–695 · 中国古建筑三维展馆" />
+    <meta
+      property="og:description"
+      content="西依五色鸣沙断崖，东临宕泉金秋胡杨。三维交互重现敦煌莫高窟九层楼、北大像、藏经洞三层楼、宋代木构窟檐与千佛藻井壁画。"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./story_and_archive/story_archive.css" />
+    <link rel="stylesheet" href="./forbidden_city/styles.css" />
+    <style>
+      #boot-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background-color: #121212;
+        color: #f5f5f5;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #boot-veil.is-fading {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boot-veil-eyebrow {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: #a3a3a3;
+      }
+      .boot-veil-title {
+        font-family: var(--fc-font-serif, serif);
+        font-size: clamp(22px, 2.8vw, 30px);
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        color: #f5f5f5;
+      }
+      .boot-veil-rule {
+        width: 48px;
+        height: 1px;
+        background-color: #737373;
+        margin-top: 4px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/",
+          "museum/": "./"
+        }
+      }
+    </script>
+  </head>
+  <body class="fc-exhibition-body">
+    <main id="stage-viewport" aria-label="敦煌莫高窟 366–695 三维建筑展厅">
+      <canvas id="world-canvas"></canvas>
+      <div id="vignette-layer" aria-hidden="true"></div>
+    </main>
+
+    <div id="museum-ui-root">
+      <div id="museum-brand-plaque" class="m2-brand-mark">
+        <span class="m2-brand-title" id="mg-brand-title">敦煌莫高窟 · 九层楼</span>
+        <span class="m2-brand-subtitle" id="mg-brand-sub">366–695 丝路千佛断崖与依崖大木构三维展</span>
+      </div>
+
+      <nav id="museum-header" class="museum-header" aria-label="展厅切换与视图控制">
+        <a
+          href="./forbidden-city.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至北京紫禁城三维展厅"
+        >
+          <span>紫禁城</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./temple-of-heaven.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至北京天坛三维展厅"
+        >
+          <span>天坛</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./yingxian-pagoda.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至山西应县木塔三维展厅"
+        >
+          <span>应县木塔</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./hanging-temple.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至山西恒山悬空寺三维展厅"
+        >
+          <span>悬空寺</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./potala-palace.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至拉萨布达拉宫三维展厅"
+        >
+          <span>布达拉宫</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./yellow-crane-tower.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至武汉黄鹤楼三维展厅"
+        >
+          <span>黄鹤楼</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./great-wall.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至万里长城三维展厅"
+        >
+          <span>长城</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./fujian-tulou.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至福建永定土楼三维展厅"
+        >
+          <span>土楼</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./suzhou-garden.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至苏州拙政园三维展厅"
+        >
+          <span>拙政园</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <span class="museum-header-btn museum-route-link is-current" aria-current="page">
+          莫高窟
+        </span>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <a
+          href="./chengyang-bridge.html"
+          class="museum-header-btn museum-route-link"
+          title="切换至广西三江程阳永济风雨桥三维展厅"
+        >
+          <span>风雨桥</span>
+        </a>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <button
+          type="button"
+          id="mg-btn-zen"
+          class="museum-header-btn museum-header-btn--icon"
+          aria-label="纯净视角"
+          title="纯净视角"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+            <circle cx="12" cy="12" r="2.5" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <button type="button" id="btn-zen-exit" aria-label="恢复展厅界面" title="恢复展厅界面">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+        <circle cx="12" cy="12" r="2.5" />
+      </svg>
+    </button>
+
+    <div id="boot-veil" role="status" aria-live="polite">
+      <span class="boot-veil-eyebrow">甘肃敦煌 · 前秦建元二年 366 / 唐延载二年 695</span>
+      <span class="boot-veil-title">敦煌莫高窟 · 九层楼</span>
+      <span class="boot-veil-rule" aria-hidden="true"></span>
+    </div>
+
+    <script type="module" src="./mogao_caves/app.js"></script>
+  </body>
+</html>

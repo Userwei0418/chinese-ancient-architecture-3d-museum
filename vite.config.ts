@@ -81,6 +81,10 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/fujian-tulou.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/suzhou-garden' || pathname === '/suzhou-garden/' || pathname === '/zhuozhengyuan' || pathname === '/zhuozhengyuan/' || pathname === '/suzhou' || pathname === '/suzhou/') {
             req.url = `/suzhou-garden.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/mogao-caves' || pathname === '/mogao-caves/' || pathname === '/mogao' || pathname === '/mogao/' || pathname === '/mogaoku' || pathname === '/mogaoku/') {
+            req.url = `/mogao-caves.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/chengyang-bridge' || pathname === '/chengyang-bridge/' || pathname === '/wind-rain-bridge' || pathname === '/wind-rain-bridge/' || pathname === '/fengyuqiao' || pathname === '/fengyuqiao/') {
+            req.url = `/chengyang-bridge.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -160,6 +164,8 @@ export default defineConfig({
         greatWall: resolve(rootDir, 'great-wall.html'),
         fujianTulou: resolve(rootDir, 'fujian-tulou.html'),
         suzhouGarden: resolve(rootDir, 'suzhou-garden.html'),
+        mogaoCaves: resolve(rootDir, 'mogao-caves.html'),
+        chengyangBridge: resolve(rootDir, 'chengyang-bridge.html'),
       },
     },
   },
