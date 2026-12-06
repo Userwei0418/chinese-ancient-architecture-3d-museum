@@ -30,6 +30,8 @@
  *   - `walkwayBlocks === 0`: Central bridge walkthrough (`|Z| <= 1.25`, `X ∈ [-34, +34]`) is 100% clear.
  */
 
+import { createSharedWeepingWillow } from '../shared_assets/botanical_kit.js';
+
 export const WATER_Y = -1.20;
 export const DECK_Y = 4.80;
 export const PIER_TOP_Y = 3.10;
@@ -1110,34 +1112,14 @@ function createAncientBanyanTree(THREE, materials, scale = 1.0) {
   return g;
 }
 
-function createRiversideWeepingWillow(THREE, materials, scale = 1.0) {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 3.8, 8), materials.treeTrunk);
-  trunk.position.y = 1.85;
-  trunk.rotation.z = 0.14;
-  g.add(trunk);
-
-  const willowMat = materials.foliageCanopy.clone();
-  willowMat.color.setHex(0x568944);
-
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 8), willowMat);
-  dome.scale.set(1.15, 0.72, 1.15);
-  dome.position.set(0.35, 4.4, 0);
-  g.add(dome);
-
-  // Drooping willow frond curtains (`垂柳丝绦`)
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    const r = 1.45 + (i % 2) * 0.45;
-    const strand = new THREE.Mesh(new THREE.ConeGeometry(0.28, 2.85, 6), willowMat);
-    strand.rotation.x = Math.PI;
-    strand.position.set(0.35 + Math.cos(a) * r, 3.05, Math.sin(a) * r);
-    g.add(strand);
-  }
-
-  g.scale.setScalar(scale);
-  enableShadows(g);
-  return g;
+function createRiversideWeepingWillow(THREE, materials, scale = 1.0, seed = 0) {
+  const { group } = createSharedWeepingWillow(THREE, materials, {
+    scale: scale * 1.42,
+    leanX: 0.72,
+    leanZ: (seed % 2 === 0 ? 1 : -1) * 0.16,
+    seed,
+  });
+  return group;
 }
 
 function createGoldenOsmanthusTree(THREE, materials, scale = 1.0) {
@@ -1390,8 +1372,9 @@ export function buildLinxiKarstValley(THREE, materials) {
     [35.4, 11.5, 1.08],
     [35.2, -33.0, 0.98],
   ];
-  for (const [wx, wz, wScale] of willowCoords) {
-    const willow = createRiversideWeepingWillow(THREE, materials, wScale);
+  for (let wi = 0; wi < willowCoords.length; wi++) {
+    const [wx, wz, wScale] = willowCoords[wi];
+    const willow = createRiversideWeepingWillow(THREE, materials, wScale, wi * 1.37 + 0.5);
     willow.position.set(wx, chengyangTerrainHeightAt(wx, wz) - 0.1, wz);
     willow.rotation.y = wx < 0 ? 0 : Math.PI;
     group.add(willow);

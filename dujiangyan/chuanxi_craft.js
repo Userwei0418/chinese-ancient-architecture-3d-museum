@@ -5,6 +5,11 @@
  * battered trapezoidal masonry bastions, and Li Bing `竹笼杩槎` hydraulic units.
  */
 
+import {
+  createWillowCurtainGeometry as createSharedWillowCurtainGeometry,
+  createSharedWeepingWillow,
+} from '../shared_assets/botanical_kit.js';
+
 export const WATER_Y = -0.35;
 export const RIVER_BED_Y = -2.85;
 export const PLAIN_Y = 0.40;
@@ -444,25 +449,8 @@ export function createCurvedSprayCardGeometry(THREE, w = 1.6, h = 1.4, arch = 0.
   return geo;
 }
 
-export function createWillowCurtainGeometry(
-  THREE,
-  { widthTop = 0.82, flare = 0.40, dropH = 2.55, archOut = 0.40 } = {}
-) {
-  const geo = new THREE.PlaneGeometry(widthTop, dropH, 5, 8);
-  geo.translate(0, -dropH * 0.5, 0);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    const y = pos.getY(i);
-    const t = Math.max(0, Math.min(1, -y / dropH));
-    const nx = x / (widthTop * 0.5);
-    x *= 1.0 + flare * t;
-    const z = archOut * Math.sin(t * Math.PI * 0.66) - 0.10 * nx * nx;
-    pos.setXYZ(i, x, y, z);
-  }
-  geo.computeVertexNormals();
-  geo.computeBoundingSphere();
-  return geo;
+export function createWillowCurtainGeometry(THREE, opts = {}) {
+  return createSharedWillowCurtainGeometry(THREE, opts);
 }
 
 export function createWeepingWillowTree(
@@ -470,141 +458,14 @@ export function createWeepingWillowTree(
   materials,
   { scale = 1.0, leanX = 0.2, leanZ = 0.2, seed = 0 } = {}
 ) {
-  const g = new THREE.Group();
-  g.name = 'weeping_willow';
-
-  for (let r = 0; r < 4; r++) {
-    const ra = (r / 4) * Math.PI * 2 + 0.4 + seed;
-    g.add(
-      new THREE.Mesh(
-        createTaperedLimbGeometry(
-          THREE,
-          [
-            new THREE.Vector3(Math.cos(ra) * 0.08, 0.52, Math.sin(ra) * 0.08),
-            new THREE.Vector3(Math.cos(ra) * 0.28, 0.15, Math.sin(ra) * 0.28),
-            new THREE.Vector3(Math.cos(ra) * 0.45, 0.01, Math.sin(ra) * 0.45),
-          ],
-          0.09,
-          0.03,
-          6,
-          6
-        ),
-        materials.treeBark
-      )
-    );
-  }
-
-  const topX = leanX * 0.36;
-  const topZ = leanZ * 0.36;
-  g.add(
-    new THREE.Mesh(
-      createTaperedLimbGeometry(
-        THREE,
-        [
-          new THREE.Vector3(0, 0, 0),
-          new THREE.Vector3(topX * 0.4 + 0.05, 0.95, topZ * 0.4 - 0.04),
-          new THREE.Vector3(topX * 0.8 - 0.04, 1.90, topZ * 0.8 + 0.05),
-          new THREE.Vector3(topX, 2.72, topZ),
-        ],
-        0.22,
-        0.11,
-        12,
-        8,
-        0.14
-      ),
-      materials.treeBark
-    )
-  );
-
-  for (let b = 0; b < 6; b++) {
-    const a = (b / 6) * Math.PI * 2 + seed * 0.5;
-    const reach = 1.15 + (b % 3) * 0.16;
-    const peakY = 3.68 + (b % 3) * 0.22;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
-    g.add(
-      new THREE.Mesh(
-        createTaperedLimbGeometry(
-          THREE,
-          [
-            new THREE.Vector3(topX * 0.92, 2.52, topZ * 0.92),
-            new THREE.Vector3(topX + ca * reach * 0.5, peakY - 0.2, topZ + sa * reach * 0.5),
-            new THREE.Vector3(topX + ca * reach, peakY, topZ + sa * reach),
-          ],
-          0.092,
-          0.024,
-          9,
-          7
-        ),
-        materials.treeBark
-      )
-    );
-    for (const dAng of [-0.24, 0.24]) {
-      const wa = a + dAng;
-      g.add(
-        new THREE.Mesh(
-          createTaperedLimbGeometry(
-            THREE,
-            [
-              new THREE.Vector3(topX + ca * reach * 0.6, peakY - 0.1, topZ + sa * reach * 0.6),
-              new THREE.Vector3(
-                topX + Math.cos(wa) * (reach + 0.32),
-                peakY - 0.48,
-                topZ + Math.sin(wa) * (reach + 0.32)
-              ),
-            ],
-            0.030,
-            0.009,
-            6,
-            5
-          ),
-          materials.bambooRaft
-        )
-      );
-    }
-  }
-
-  const innerSway = new THREE.Group();
-  innerSway.position.set(topX, 3.74, topZ);
-  const outerSway = new THREE.Group();
-  outerSway.position.set(topX, 3.74, topZ);
-  g.add(innerSway, outerSway);
-
-  const crownGeo = createCurvedSprayCardGeometry(THREE, 1.5, 1.25, 0.24);
-  const curtainLong = createWillowCurtainGeometry(THREE, { widthTop: 0.85, flare: 0.42, dropH: 2.65, archOut: 0.42 });
-  const curtainMed = createWillowCurtainGeometry(THREE, { widthTop: 0.78, flare: 0.35, dropH: 2.08, archOut: 0.32 });
-
-  for (let c = 0; c < 16; c++) {
-    const ca = (c / 16) * Math.PI * 2 + seed;
-    const rad = c < 5 ? 0.32 : 0.82 + (c % 3) * 0.16;
-    const sp = new THREE.Mesh(crownGeo, materials.willowCrownSpray);
-    sp.position.set(Math.cos(ca) * rad, (c < 5 ? 0.45 : 0.12) + (c % 3) * 0.1, Math.sin(ca) * rad);
-    sp.rotation.y = -ca + Math.PI * 0.5;
-    sp.rotation.x = c < 5 ? 0.65 : 0.38;
-    innerSway.add(sp);
-  }
-
-  for (let i = 0; i < 24; i++) {
-    const isOuter = i >= 10;
-    const idx = isOuter ? i - 10 : i;
-    const tot = isOuter ? 14 : 10;
-    const a = (idx / tot) * Math.PI * 2 + (isOuter ? 0.22 : 0) + seed * 0.7;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
-    const rad = isOuter ? 1.12 + (i % 3) * 0.14 : 0.66 + (i % 2) * 0.12;
-    const mesh = new THREE.Mesh(isOuter && i % 3 !== 0 ? curtainLong : curtainMed, materials.willowCurtain);
-    mesh.position.set(ca * rad, isOuter ? 0.08 : 0.22, sa * rad);
-    mesh.rotation.y = Math.atan2(ca, sa) + ((i % 3) - 1) * 0.25;
-    (isOuter ? outerSway : innerSway).add(mesh);
-  }
-
-  g.scale.setScalar(scale);
-  g.userData.swayTargets = [
-    { node: innerSway, amp: 0.025, speed: 0.92, phase: seed * 1.6 },
-    { node: outerSway, amp: 0.046, speed: 1.16, phase: seed * 1.6 + 0.65 },
-  ];
-  enableShadows(g);
-  return g;
+  const { group } = createSharedWeepingWillow(THREE, materials, {
+    scale,
+    leanX,
+    leanZ,
+    seed,
+  });
+  group.name = 'weeping_willow';
+  return group;
 }
 
 export function createAncientSichuanTree(

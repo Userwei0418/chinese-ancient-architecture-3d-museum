@@ -13,6 +13,7 @@ import {
   buildDongDrumTowerVillage,
   buildBridgeLanternsAndMist,
 } from './bridge_builders.js';
+import { animateBotanicalSway } from '../shared_assets/botanical_kit.js';
 
 export class ChengyangBridgeController {
   constructor({ THREE, scene, materials, textures }) {
@@ -91,10 +92,14 @@ export class ChengyangBridgeController {
       ww.rotor.rotation.z += ww.speed * dt;
     }
 
-    // 3. Subtle river-breeze sway on Ancient Banyan Trees (`古榕微风轻拂`)
+    // 3. Subtle river-breeze sway on Ancient Banyan Trees & Shared Waterside Weeping Willows (`古榕与临水垂柳轻拂`)
     for (let i = 0; i < this.swayGroups.length; i++) {
       const tree = this.swayGroups[i];
-      tree.rotation.z = Math.sin(t * 0.7 + i * 1.3) * 0.008;
+      if (tree.userData && tree.userData.swayTargets) {
+        animateBotanicalSway(tree.userData.swayTargets, t);
+      } else {
+        tree.rotation.z = Math.sin(t * 0.7 + i * 1.3) * 0.008;
+      }
     }
 
     // 4. Gentle pendulum sway on 44 Dong Brocade Bridge Lanterns (`廊桥宫灯摇曳`)

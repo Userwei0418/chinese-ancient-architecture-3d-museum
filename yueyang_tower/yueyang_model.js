@@ -12,6 +12,7 @@ import {
   buildStage6FlankingPavilionsAndEastAxis,
   buildStage7SailboatsGullsAndLanterns,
 } from './yueyang_builders.js';
+import { animateBotanicalSway } from '../shared_assets/botanical_kit.js';
 
 const STAGE_DEFS = [
   { id: 'stage1', threshold: 0.0, riseOffset: 0.0 },
@@ -95,12 +96,8 @@ export class YueyangController {
       this.materials.waterTimeUniform.value = t;
     }
 
-    // 2. Gentle Dongting Lake breeze swaying lakeside willows & ancient camphors
-    for (let i = 0; i < this.swayTargets.length; i++) {
-      const sw = this.swayTargets[i];
-      sw.mesh.rotation.z = Math.sin(t * sw.speed + sw.phase) * sw.amp;
-      sw.mesh.rotation.x = Math.cos(t * (sw.speed * 0.78) + sw.phase) * (sw.amp * 0.65);
-    }
+    // 2. Gentle Dongting Lake breeze swaying two-tier willow curtains, camphor canopies & bamboo groves
+    animateBotanicalSway(this.swayTargets, t);
 
     if (this.currentStep < 9.02) return;
 

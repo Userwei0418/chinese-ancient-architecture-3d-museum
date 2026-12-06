@@ -178,7 +178,7 @@ export const ARCHITECTURAL_REGIONS = [
     beaconColor: '#98bfd8',
     beaconRing: 'rgba(152, 191, 216, 0.40)',
     lonLat: [100.15, 25.71],
-    labelSide: 'right',
+    labelSide: 'left',
     summaryZh: '苍山洱海之间十六级唐代梭形密檐方塔、宋代八角微倾双塔、白族三滴水金翅鸟照壁与雨铜观音殿',
   },
   {
@@ -200,6 +200,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'forbidden-city',
     regionId: 'jingpai',
+    provinceId: 'beijing',
     shortNameZh: '紫禁城',
     titleZh: '紫禁城 · 故宫',
     eraZh: '明永乐 1406–1420',
@@ -214,6 +215,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'temple-of-heaven',
     regionId: 'jingpai',
+    provinceId: 'beijing',
     shortNameZh: '天坛',
     titleZh: '北京天坛 · 祈年殿',
     eraZh: '明永乐十八年 1420',
@@ -228,6 +230,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'great-wall',
     regionId: 'jingpai',
+    provinceId: 'beijing',
     shortNameZh: '长城',
     titleZh: '万里长城',
     eraZh: '明代边防巨构',
@@ -242,6 +245,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'yingxian-pagoda',
     regionId: 'jinpai',
+    provinceId: 'shanxi',
     shortNameZh: '应县木塔',
     titleZh: '应县木塔 · 佛宫寺释迦塔',
     eraZh: '辽清宁二年 1056',
@@ -256,6 +260,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'hanging-temple',
     regionId: 'jinpai',
+    provinceId: 'shanxi',
     shortNameZh: '悬空寺',
     titleZh: '恒山 · 悬空寺',
     eraZh: '北魏太和十五年 491',
@@ -270,6 +275,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'jinci-temple',
     regionId: 'jinpai',
+    provinceId: 'shanxi',
     shortNameZh: '晋祠',
     titleZh: '太原 · 晋祠圣母殿与鱼沼飞梁',
     eraZh: '北宋至明 984–1606',
@@ -284,6 +290,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'mogao-caves',
     regionId: 'silu',
+    provinceId: 'gansu',
     shortNameZh: '莫高窟',
     titleZh: '敦煌莫高窟 · 九层楼',
     eraZh: '前秦至唐 366–695',
@@ -298,6 +305,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'potala-palace',
     regionId: 'xueyu',
+    provinceId: 'xizang',
     shortNameZh: '布达拉宫',
     titleZh: '布达拉宫',
     eraZh: '吐蕃至清 631 / 1645',
@@ -312,6 +320,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'yellow-crane-tower',
     regionId: 'jingchu',
+    provinceId: 'hubei',
     shortNameZh: '黄鹤楼',
     titleZh: '黄鹤楼',
     eraZh: '三国吴黄武二年 223 / 1985',
@@ -326,6 +335,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'suzhou-garden',
     regionId: 'supai',
+    provinceId: 'jiangsu',
     shortNameZh: '拙政园',
     titleZh: '苏州园林 · 拙政园',
     eraZh: '明正德四年 1509',
@@ -340,6 +350,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'hongcun-village',
     regionId: 'huipai',
+    provinceId: 'anhui',
     shortNameZh: '宏村',
     titleZh: '徽州 · 宏村月沼与承志堂',
     eraZh: '明永乐至清咸丰 1403–1855',
@@ -354,6 +365,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'fujian-tulou',
     regionId: 'minke',
+    provinceId: 'fujian',
     shortNameZh: '土楼',
     titleZh: '福建土楼 · 承启楼',
     eraZh: '清康熙四十八年 1709',
@@ -368,6 +380,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'chengyang-bridge',
     regionId: 'dongxiang',
+    provinceId: 'guangxi-zhuang',
     shortNameZh: '风雨桥',
     titleZh: '三江 · 程阳永济风雨桥',
     eraZh: '民国 1912–1924',
@@ -382,6 +395,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'dujiangyan',
     regionId: 'chuanshu',
+    provinceId: 'sichuan',
     shortNameZh: '都江堰',
     titleZh: '四川 · 都江堰与二王庙安澜桥',
     eraZh: '前256–清',
@@ -396,6 +410,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'chenjiaci',
     regionId: 'lingnan',
+    provinceId: 'guangdong',
     shortNameZh: '陈家祠',
     titleZh: '广州 · 陈家祠（陈氏书院）',
     eraZh: '清光绪 1888–1894',
@@ -410,6 +425,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'tengwang-pavilion',
     regionId: 'ganpai',
+    provinceId: 'jiangxi',
     shortNameZh: '滕王阁',
     titleZh: '南昌 · 滕王阁',
     eraZh: '唐永徽四年 653 / 宋式',
@@ -424,6 +440,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'dali-pagodas',
     regionId: 'dianxi',
+    provinceId: 'yunnan',
     shortNameZh: '崇圣三塔',
     titleZh: '大理 · 崇圣寺三塔',
     eraZh: '唐南诏至宋 824–1147',
@@ -438,6 +455,7 @@ export const EXHIBITION_HALLS = [
   {
     id: 'yueyang-tower',
     regionId: 'huxiang',
+    provinceId: 'hunan',
     shortNameZh: '岳阳楼',
     titleZh: '岳阳 · 岳阳楼',
     eraZh: '东汉 215 / 清 1880',
@@ -450,6 +468,251 @@ export const EXHIBITION_HALLS = [
     lonLat: [113.094, 29.383],
   },
 ];
+
+/**
+ * Curated provincial geographical & architectural notes for all 34 Chinese provincial divisions
+ * Displayed when clicking any province to inspect its zoomed detail view.
+ */
+export const PROVINCE_DETAILS = {
+  beijing: {
+    fullNameZh: '北京市',
+    capitalZh: '北京',
+    capitalLonLat: [116.407, 39.904],
+    heritageNoteZh: '元明清三朝都城，集皇城中轴宫阙、坛庙礼制、皇家园林与燕山关隘长城于一体。',
+    featuresZh: ['官式大木作', '中轴礼制', '汉白玉须弥座', '重檐庑殿与攒尖顶'],
+  },
+  tianjin: {
+    fullNameZh: '天津市',
+    capitalZh: '天津',
+    capitalLonLat: [117.201, 39.085],
+    heritageNoteZh: '九河下梢漕运枢纽，蓟州独乐寺观音阁为中国现存最古老辽代木构高层楼阁之一。',
+    featuresZh: ['辽代木构楼阁', '蓟州独乐寺', '运河商埠合院'],
+  },
+  hebei: {
+    fullNameZh: '河北省',
+    capitalZh: '石家庄',
+    capitalLonLat: [114.515, 38.042],
+    heritageNoteZh: '燕赵古建重镇，留存赵州安济敞肩石拱桥、正定隆兴寺宋构与承德避暑山庄外八庙。',
+    featuresZh: ['赵州敞肩石拱桥', '宋代正定隆兴寺', '塞外皇家行宫'],
+  },
+  shanxi: {
+    fullNameZh: '山西省',
+    capitalZh: '太原',
+    capitalLonLat: [112.549, 37.871],
+    heritageNoteZh: '中国地面古建筑遗存最丰厚省份，唐辽宋金木构占全国七成以上，素有「古建博物馆」之称。',
+    featuresZh: ['唐辽宋早期木构', '纯木无钉斗栱体系', '悬崖栈道寺观', '宋代祠苑飞梁'],
+  },
+  'nei-mongol': {
+    fullNameZh: '内蒙古自治区',
+    capitalZh: '呼和浩特',
+    capitalLonLat: [111.749, 40.842],
+    heritageNoteZh: '农牧交错地带，汇聚辽代华严经白塔、大召与五当召汉藏合璧寺庙及草原穹庐营造。',
+    featuresZh: ['辽代砖塔', '蒙藏合璧召庙', '草原穹庐木构'],
+  },
+  liaoning: {
+    fullNameZh: '辽宁省',
+    capitalZh: '沈阳',
+    capitalLonLat: [123.431, 41.806],
+    heritageNoteZh: '辽西义县奉国寺大雄殿为辽代巨构典范，沈阳故宫融合满汉蒙三族宫殿营造法式。',
+    featuresZh: ['沈阳故宫大政殿', '辽代奉国寺', '关东砖石民居'],
+  },
+  jilin: {
+    fullNameZh: '吉林省',
+    capitalZh: '长春',
+    capitalLonLat: [125.324, 43.817],
+    heritageNoteZh: '高句丽王城石筑遗址、渤海国遗存与长白山木刻楞井干式民居并存。',
+    featuresZh: ['长白山井干木屋', '高句丽石筑城址', '满族口袋房'],
+  },
+  heilongjiang: {
+    fullNameZh: '黑龙江省',
+    capitalZh: '哈尔滨',
+    capitalLonLat: [126.535, 45.803],
+    heritageNoteZh: '渤海上京龙泉府都城遗址见证盛唐规制，近世中东铁路沿线亦留存木刻楞与折衷主义建筑。',
+    featuresZh: ['渤海上京遗址', '寒地木刻楞建筑', '传统砖雕院落'],
+  },
+  shanghai: {
+    fullNameZh: '上海市',
+    capitalZh: '上海',
+    capitalLonLat: [121.474, 31.230],
+    heritageNoteZh: '江南水乡与海派营造交汇之地，豫园曲廊叠石与石库门里弄共同书写吴越风华。',
+    featuresZh: ['明代豫园叠山', '江南水乡廊桥', '海派石库门合院'],
+  },
+  jiangsu: {
+    fullNameZh: '江苏省',
+    capitalZh: '南京',
+    capitalLonLat: [118.797, 32.060],
+    heritageNoteZh: '苏派园林与香山帮木作发源地，苏州古典园林以「咫尺之内再造乾坤」冠绝天下。',
+    featuresZh: ['香山帮精细木作', '叠山理水借景', '粉墙黛瓦花窗', '曲廊画舫亭榭'],
+  },
+  zhejiang: {
+    fullNameZh: '浙江省',
+    capitalZh: '杭州',
+    capitalLonLat: [120.155, 30.274],
+    heritageNoteZh: '越地营造精于穿斗抬梁与雕梁画栋，宁波保国寺北宋木构、东阳木雕与泰顺廊桥久负盛名。',
+    featuresZh: ['北宋宁波保国寺', '泰顺编梁木拱桥', '浙东台门民居'],
+  },
+  anhui: {
+    fullNameZh: '安徽省',
+    capitalZh: '合肥',
+    capitalLonLat: [117.227, 31.821],
+    heritageNoteZh: '皖南徽州村落依山理水，粉墙黛瓦、层叠马头墙、四水归堂天井与砖木石三雕独树一帜。',
+    featuresZh: ['五叠马头封火山墙', '仿生水圳村落规划', '砖木石徽州三雕'],
+  },
+  fujian: {
+    fullNameZh: '福建省',
+    capitalZh: '福州',
+    capitalLonLat: [119.296, 26.075],
+    heritageNoteZh: '山海交错孕育永定南靖夯土圆楼、闽南红砖燕尾脊古厝与泉州开元寺宋代石塔。',
+    featuresZh: ['生土版筑防御圆楼', '燕尾双翘屋脊', '穿斗减柱木构'],
+  },
+  jiangxi: {
+    fullNameZh: '江西省',
+    capitalZh: '南昌',
+    capitalLonLat: [115.858, 28.682],
+    heritageNoteZh: '赣江文脉荟萃，南昌滕王阁尽展宋式江天高阁风仪，赣派天井大屋与流坑古村底蕴深厚。',
+    featuresZh: ['宋式城垣高台楼阁', '十字抱厦勾连搭', '赣派天井砖雕门楼'],
+  },
+  shandong: {
+    fullNameZh: '山东省',
+    capitalZh: '济南',
+    capitalLonLat: [117.120, 36.651],
+    heritageNoteZh: '齐鲁礼制建筑重镇，曲阜三孔宫殿群、泰山岱庙天贶殿与胶东海草房各具风骨。',
+    featuresZh: ['曲阜孔庙大成殿', '泰山岱庙宋构', '齐鲁合院与海草房'],
+  },
+  henan: {
+    fullNameZh: '河南省',
+    capitalZh: '郑州',
+    capitalLonLat: [113.625, 34.747],
+    heritageNoteZh: '中原华夏礼制源头，登封嵩岳寺北魏十二边形砖塔、少林初祖庵与开封铁塔辉映千载。',
+    featuresZh: ['北魏嵩岳寺砖塔', '宋《营造法式》祖源', '中原青砖灰瓦合院'],
+  },
+  hubei: {
+    fullNameZh: '湖北省',
+    capitalZh: '武汉',
+    capitalLonLat: [114.305, 30.593],
+    heritageNoteZh: '九省通衢荆楚名胜，武昌蛇山黄鹤楼飞檐翼角凌空，武当山明代道教金殿依山就势。',
+    featuresZh: ['荆楚五层攒尖名楼', '武当山明代官式宫观', '楚风高台重檐'],
+  },
+  hunan: {
+    fullNameZh: '湖南省',
+    capitalZh: '长沙',
+    capitalLonLat: [112.939, 28.228],
+    heritageNoteZh: '潇湘洞庭人文渊薮，岳阳楼以四柱通天纯木结构与中国现存唯一如意斗拱将军盔顶称雄江南。',
+    featuresZh: ['纯木如意斗拱盔顶', '巴陵西门城垣高台', '湘西吊脚楼与岳麓书院'],
+  },
+  guangdong: {
+    fullNameZh: '广东省',
+    capitalZh: '广州',
+    capitalLonLat: [113.264, 23.129],
+    heritageNoteZh: '岭南广府、潮汕与客家营造交融，陈家祠集「三雕二塑一铸一画」之大成，镬耳山墙与满洲窗极具辨识度。',
+    featuresZh: ['水磨青砖与蚝壳墙', '镬耳封火山墙', '石湾陶塑鳌鱼瓦脊', '满洲窗与趟栊门'],
+  },
+  'guangxi-zhuang': {
+    fullNameZh: '广西壮族自治区',
+    capitalZh: '南宁',
+    capitalLonLat: [108.366, 22.817],
+    heritageNoteZh: '桂北三江侗寨穿斗木构精巧绝伦，程阳永济风雨桥全木榫卯无钉，与重檐鼓楼共映山水。',
+    featuresZh: ['杉木悬臂伸臂梁桥', '侗族重檐宝塔桥亭', '桂北干栏穿斗木构'],
+  },
+  hainan: {
+    fullNameZh: '海南省',
+    capitalZh: '海口',
+    capitalLonLat: [110.199, 20.044],
+    heritageNoteZh: '琼州海岛营造兼顾防风散热，火山岩古村落、五公祠木构与南洋骑楼风貌独具。',
+    featuresZh: ['火山岩传统古村', '琼北穿斗祠阁', '防风透气海岛骑楼'],
+  },
+  chongqing: {
+    fullNameZh: '重庆市',
+    capitalZh: '重庆',
+    capitalLonLat: [106.551, 29.563],
+    heritageNoteZh: '巴渝山地立体营造典范，临江吊脚楼、石宝寨十二层依崖木塔与大足石刻惊艳巴蜀。',
+    featuresZh: ['巴渝依崖吊脚楼', '石宝寨穿斗高阁', '山地梯坎古镇格局'],
+  },
+  sichuan: {
+    fullNameZh: '四川省',
+    capitalZh: '成都',
+    capitalLonLat: [104.066, 30.572],
+    heritageNoteZh: '天府川蜀水工与山地祠阁交辉，都江堰两千余载无坝引水、安澜竹索桥与川西大弯弓飞檐独步天下。',
+    featuresZh: ['鱼嘴飞沙堰无坝水工', '十缆竹索安澜桥', '川西大弯弓翘角飞檐'],
+  },
+  guizhou: {
+    fullNameZh: '贵州省',
+    capitalZh: '贵阳',
+    capitalLonLat: [106.630, 26.647],
+    heritageNoteZh: '黔山秀水间苗侗木构密布，肇兴侗寨鼓楼群、镇远青龙洞贴崖古建与西江干栏吊脚楼蔚为大观。',
+    featuresZh: ['贴崖古建青龙洞', '侗寨鼓楼与花桥', '苗族山地干栏木屋'],
+  },
+  yunnan: {
+    fullNameZh: '云南省',
+    capitalZh: '昆明',
+    capitalLonLat: [102.833, 24.880],
+    heritageNoteZh: '南诏大理佛国遗风与多民族民居共生，崇圣寺唐宋三塔、白族「三坊一照壁」与纳西木府璀璨多彩。',
+    featuresZh: ['唐宋密檐砖塔群', '白族三滴水金翅鸟照壁', '彩绘飞檐与木雕格扇'],
+  },
+  xizang: {
+    fullNameZh: '西藏自治区',
+    capitalZh: '拉萨',
+    capitalLonLat: [91.117, 29.647],
+    heritageNoteZh: '雪域高原宗堡与藏传佛寺建筑巅峰，布达拉宫依红山垒砌收分石墙、边玛草女儿墙与鎏金铜瓦金顶。',
+    featuresZh: ['依山收分堡垒石墙', '白宫红宫层叠格局', '汉藏合璧鎏金歇山顶'],
+  },
+  shaanxi: {
+    fullNameZh: '陕西省',
+    capitalZh: '西安',
+    capitalLonLat: [108.940, 34.342],
+    heritageNoteZh: '周秦汉唐十三朝故都，西安大雁塔、小雁塔、明城墙与关中窄院窑洞尽显盛唐雄浑气象。',
+    featuresZh: ['盛唐方形楼阁砖塔', '长安城垣与钟鼓楼', '关中窄院与陕北窑洞'],
+  },
+  gansu: {
+    fullNameZh: '甘肃省',
+    capitalZh: '兰州',
+    capitalLonLat: [103.834, 36.061],
+    heritageNoteZh: '河西走廊丝路咽喉，敦煌莫高窟鸣沙山断崖石窟与依崖九层木构窟檐、嘉峪关雄关跨越千年。',
+    featuresZh: ['断崖蜂窝石窟群', '依山九层重檐窟檐', '河西夯土雄关长城'],
+  },
+  qinghai: {
+    fullNameZh: '青海省',
+    capitalZh: '西宁',
+    capitalLonLat: [101.778, 36.617],
+    heritageNoteZh: '三江源与河湟谷地文化交汇，塔尔寺鎏金殿宇与河湟庄廓院兼具汉藏回土营造智慧。',
+    featuresZh: ['塔尔寺大金瓦殿', '河湟高墙庄廓院', '高原藏式碉房'],
+  },
+  'ningxia-hui': {
+    fullNameZh: '宁夏回族自治区',
+    capitalZh: '银川',
+    capitalLonLat: [106.231, 38.487],
+    heritageNoteZh: '贺兰山下塞上江南，承天寺西夏古塔、海宝塔十字折角砖塔与明长城夯土关堡并立。',
+    featuresZh: ['海宝塔十字折角砖塔', '西夏陵夯土遗址', '塞北边墙关堡'],
+  },
+  'xinjiang-uygur': {
+    fullNameZh: '新疆维吾尔自治区',
+    capitalZh: '乌鲁木齐',
+    capitalLonLat: [87.617, 43.826],
+    heritageNoteZh: '丝绸之路西域门户，交河高昌生土城址、吐鲁番苏公塔砖砌几何花纹与喀什阿以旺民居异彩纷呈。',
+    featuresZh: ['交河生土崖刻城址', '砖砌几何穹窿宣礼塔', '天山绿洲阿以旺庭院'],
+  },
+  taiwan: {
+    fullNameZh: '台湾省',
+    capitalZh: '台北',
+    capitalLonLat: [121.565, 25.033],
+    heritageNoteZh: '承袭闽南与客家传统营造脉络，台北龙山寺、鹿港古街与板桥林本源园邸保留精美剪黏交趾陶。',
+    featuresZh: ['闽南燕尾脊与剪黏', '大木穿斗藻井', '三合院护龙古厝'],
+  },
+  'hong-kong': {
+    fullNameZh: '香港特别行政区',
+    capitalZh: '香港',
+    capitalLonLat: [114.169, 22.319],
+    heritageNoteZh: '新界屏山邓氏宗祠、吉庆围与大夫第保存纯正广府青砖围村与岭南灰塑木雕工艺。',
+    featuresZh: ['广府宗祠与围村', '青砖镬耳与灰塑', '中西合璧历史骑楼'],
+  },
+  macau: {
+    fullNameZh: '澳门特别行政区',
+    capitalZh: '澳门',
+    capitalLonLat: [113.544, 22.199],
+    heritageNoteZh: '妈阁庙依崖中式亭阁、郑家大屋岭南砖木合院与南欧立面共同构成东西交融的历史城区。',
+    featuresZh: ['妈阁庙依崖亭殿', '岭南青砖大屋', '中西交融历史街区'],
+  },
+};
 
 export function detectCurrentHallId(pathname = window.location.pathname) {
   const clean = (pathname || '/').replace(/\/+$/, '') || '/';

@@ -17,6 +17,8 @@
  *   - CrispPlaques (`「程阳永济桥」`, `「万代福荫」`, `「程阳大寨鼓楼」`, `「永济桥碑记」`, `「程阳八寨」`)
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function makeCanvas(w, h) {
   if (typeof document !== 'undefined' && document.createElement) {
     const c = document.createElement('canvas');
@@ -1094,6 +1096,9 @@ export function createChengyangBridgeMaterials(THREE, renderer) {
   });
 
   // 18. Subtropical Banyan, Weeping Willow, Osmanthus & Bamboo Foliage
+  const sharedBotanical = createSharedBotanicalMaterials(THREE, renderer);
+  Object.assign(materials, sharedBotanical.materials);
+
   materials.foliageCanopy = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     roughness: 0.82,
@@ -1132,6 +1137,7 @@ export function createChengyangBridgeMaterials(THREE, renderer) {
       waterRipple: waterRippleTex,
     },
     dispose() {
+      sharedBotanical.dispose();
       for (const t of textures) {
         if (t && typeof t.dispose === 'function') t.dispose();
       }
