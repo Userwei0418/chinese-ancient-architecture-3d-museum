@@ -12,11 +12,17 @@ import {
 import {
   enableShadows,
   createBatteredSquareFrustumGeometry,
+  createSlopedStaircase,
   createTangHall,
   createPagodaStory,
   createPagodaRoofAndFinial,
   createTangStoneBalustrade,
+  createImperialSteleShrine,
+  createQujiangArchBridge,
+  createTangTempleBellAssembly,
+  createTangCeremonialDrumAssembly,
   createTangBronzeCenser,
+  createTangStoneLampPillar,
   createXuanzangBronzeMonument,
   createTangLantern,
   createWildGooseFlock,
@@ -63,7 +69,7 @@ export function dayanHeightAt(x, z) {
 
 /**
  * Stage 1: Guanzhong Site, Distant Qinling Silhouette, Chang'an Courtyard Paving,
- * Qujiang Reflecting Pool & Shared-Kit Ancient Tang Scholar Trees, Willows & Bamboo
+ * Qujiang Reflecting Lotus Pool & Triple-Arch Stone Bridge, Stone Tree Curbs & Shared Botanical Kit
  */
 export function buildGuanzhongSiteAndTrees(THREE, materials) {
   const group = new THREE.Group();
@@ -116,33 +122,86 @@ export function buildGuanzhongSiteAndTrees(THREE, materials) {
   plaza.receiveShadow = true;
   group.add(plaza);
 
-  // Raised Imperial Axial Processional Walkway (`中轴青石御道`, running from South Square to North Hall)
-  const axisWalk = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.12, 146), materials.bluestone);
+  // Raised Imperial Axial Processional Walkway (`中轴青石御道`) with flanking stone curb borders (`牙石`)
+  const axisWalk = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.12, 146), materials.bluestone);
   axisWalk.position.set(0, 0.06, 8);
   axisWalk.receiveShadow = true;
   group.add(axisWalk);
+  for (const sx of [-4.86, 4.86]) {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 146), materials.bluestoneDark);
+    curb.position.set(sx, 0.09, 8);
+    curb.receiveShadow = true;
+    group.add(curb);
+  }
 
-  // 3. Southern Qujiang Reflecting Lotus Canal (`曲江引水池`, framing the South Forecourt at `Z = +78`)
-  const poolBasin = new THREE.Mesh(new THREE.BoxGeometry(82, 0.24, 11.5), materials.bluestoneDark);
-  poolBasin.position.set(0, -0.18, 79);
-  const poolWater = new THREE.Mesh(new THREE.PlaneGeometry(79, 9.6), materials.qujiangWater);
+  // 3. Southern Qujiang Reflecting Lotus Canal (`曲江引水池`, framing the South Forecourt at `Z = +79`)
+  const poolBasin = new THREE.Mesh(new THREE.BoxGeometry(84, 0.28, 12.6), materials.bluestoneDark);
+  poolBasin.position.set(0, -0.20, 79);
+  const poolWater = new THREE.Mesh(new THREE.PlaneGeometry(80.6, 10.6), materials.qujiangWater);
   poolWater.rotation.x = -Math.PI * 0.5;
   poolWater.position.set(0, 0.08, 79);
   group.add(poolBasin, poolWater);
 
-  // Triple-span Stone Arch Bridge across the Qujiang Reflecting Pool (`曲江青石三孔平桥`)
-  const bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.38, 12.6), materials.bluestone);
-  bridgeDeck.position.set(0, 0.34, 79);
-  group.add(bridgeDeck);
-  group.add(
-    createTangStoneBalustrade(THREE, materials, { startX: -5.1, startZ: 73.2, endX: -5.1, endZ: 84.8, y: 0.52 }),
-    createTangStoneBalustrade(THREE, materials, { startX: 5.1, startZ: 73.2, endX: 5.1, endZ: 84.8, y: 0.52 })
-  );
+  // Stepped Bluestone Canal Coping Banks (`青石驳岸`)
+  for (const sz of [73.4, 84.6]) {
+    const bank = new THREE.Mesh(new THREE.BoxGeometry(84.2, 0.34, 0.85), materials.bluestone);
+    bank.position.set(0, 0.14, sz);
+    bank.receiveShadow = true;
+    group.add(bank);
+  }
+  for (const sx of [-41.8, 41.8]) {
+    const endBank = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.34, 12.2), materials.bluestone);
+    endBank.position.set(sx, 0.14, 79);
+    endBank.receiveShadow = true;
+    group.add(endBank);
+  }
 
-  // 4. Shared Procedural Botanical Kit (`shared_assets/botanical_kit.js`):
-  //    - Ancient Tang Scholar Trees (`千年古槐`) in the Pagoda Courtyard & Forecourt
-  //    - Qujiang Weeping Willows (`曲江翠柳`) leaning gracefully over the southern canal
-  //    - Monastery Bamboo Groves (`慈恩修竹`) flanking Xuanzang Sanzang Courtyard
+  // Floating Qujiang Lotus Leaves & Tang Pink Lotus Blossoms (`曲江荷叶莲花`, InstancedMesh)
+  const padMats = [];
+  const flowerMats = [];
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 68; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const lx = side * (7.2 + hash2(i, 3.7) * 31.0);
+    const lz = 74.6 + hash2(i, 9.1) * 8.8;
+    const sc = 0.42 + hash2(i, 14.3) * 0.48;
+    dummy.position.set(lx, 0.105, lz);
+    dummy.rotation.set(-Math.PI * 0.5, 0, hash2(i, 5.2) * Math.PI * 2);
+    dummy.scale.set(sc, sc, 1);
+    dummy.updateMatrix();
+    padMats.push(dummy.matrix.clone());
+
+    if (hash2(i, 22.1) > 0.62) {
+      dummy.position.set(lx + 0.12, 0.24, lz - 0.08);
+      dummy.rotation.set(0, hash2(i, 7.8) * Math.PI * 2, 0);
+      dummy.scale.setScalar(0.55 + hash2(i, 11.4) * 0.45);
+      dummy.updateMatrix();
+      flowerMats.push(dummy.matrix.clone());
+    }
+  }
+  const padGeo = new THREE.CircleGeometry(0.55, 10, 0.15, Math.PI * 1.85);
+  const padInst = new THREE.InstancedMesh(padGeo, materials.lotusLeaf, padMats.length);
+  padMats.forEach((m, i) => padInst.setMatrixAt(i, m));
+  padInst.instanceMatrix.needsUpdate = true;
+  padInst.computeBoundingSphere();
+  group.add(padInst);
+
+  if (flowerMats.length) {
+    const flGeo = new THREE.ConeGeometry(0.18, 0.28, 7);
+    flGeo.rotateX(Math.PI);
+    const flInst = new THREE.InstancedMesh(flGeo, materials.lotusFlower, flowerMats.length);
+    flowerMats.forEach((m, i) => flInst.setMatrixAt(i, m));
+    flInst.instanceMatrix.needsUpdate = true;
+    flInst.computeBoundingSphere();
+    group.add(flInst);
+  }
+
+  // True Triple-Arch Tang Bluestone Bridge across the Qujiang Canal (`曲江三孔青石拱桥`)
+  const bridge = createQujiangArchBridge(THREE, materials, { width: 10.6, length: 14.4 });
+  bridge.position.set(0, 0.04, 79);
+  group.add(bridge);
+
+  // 4. Shared Procedural Botanical Kit (`shared_assets/botanical_kit.js`) + Carved Bluestone Tree Curbs (`青石树池`)
   const scholarTreeCoords = [
     [-25.5, 16.5, 1.18],
     [25.5, 16.5, 1.22],
@@ -155,24 +214,34 @@ export function buildGuanzhongSiteAndTrees(THREE, materials) {
     [-24.0, 62.0, 1.18],
     [24.0, 62.0, 1.20],
   ];
+  const curbRingGeo = new THREE.CylinderGeometry(2.15, 2.30, 0.42, 8);
+  const soilGeo = new THREE.CylinderGeometry(1.88, 1.88, 0.44, 8);
   scholarTreeCoords.forEach(([tx, tz, sc], idx) => {
+    const curb = new THREE.Mesh(curbRingGeo, materials.bluestone);
+    curb.position.set(tx, 0.21, tz);
+    curb.receiveShadow = true;
+    curb.castShadow = true;
+    const soil = new THREE.Mesh(soilGeo, materials.bluestoneDark);
+    soil.position.set(tx, 0.22, tz);
+    group.add(curb, soil);
+
     const tree = createSharedBroadleafTree(THREE, materials, {
       scale: sc,
       seed: idx * 1.43 + 0.7,
     });
-    tree.group.position.set(tx, 0.04, tz);
+    tree.group.position.set(tx, 0.28, tz);
     group.add(tree.group);
     swayTargets.push(...tree.swayTargets);
   });
 
-  // Qujiang Waterside Weeping Willows (`曲江翠柳`) using shared museum willow kit
+  // Qujiang Waterside Weeping Willows (`曲江翠柳`)
   const willowCoords = [
-    [-33.0, 73.0, 1.48, 0.25, 0.78],
-    [-16.5, 73.2, 1.36, -0.18, 0.82],
-    [16.5, 73.2, 1.40, 0.18, 0.82],
-    [33.0, 73.0, 1.52, -0.25, 0.78],
-    [-39.5, 84.5, 1.38, 0.22, -0.75],
-    [39.5, 84.5, 1.42, -0.22, -0.75],
+    [-33.0, 72.5, 1.48, 0.25, 0.78],
+    [-16.5, 72.6, 1.36, -0.18, 0.82],
+    [16.5, 72.6, 1.40, 0.18, 0.82],
+    [33.0, 72.5, 1.52, -0.25, 0.78],
+    [-39.5, 85.4, 1.38, 0.22, -0.75],
+    [39.5, 85.4, 1.42, -0.22, -0.75],
   ];
   willowCoords.forEach(([wx, wz, sc, lx, lz], idx) => {
     const w = createSharedWeepingWillow(THREE, materials, {
@@ -211,8 +280,9 @@ export function buildGuanzhongSiteAndTrees(THREE, materials) {
 }
 
 /**
- * Stage 2: Monumental 4.2m Square Brick Plinth (`方形大砖台`), Four Axial Stone Staircases,
- * Tang Perimeter Balustrades & Twin Imperial `大唐三藏圣教序` Stele Shrines
+ * Stage 2: Monumental 4.2m Square Brick Plinth (`方形大砖台 + 须弥座压顶 + 排水螭首`),
+ * Four Sloped Axial Stone Staircases (`四面青石大踏道` with South `丹陛石`),
+ * Tang Perimeter Balustrades & Sculpted Twin Imperial `大唐三藏圣教序` Stele Shrines
  */
 export function buildPagodaPlinthAndSteles(THREE, materials) {
   const group = new THREE.Group();
@@ -223,63 +293,96 @@ export function buildPagodaPlinthAndSteles(THREE, materials) {
   const plinthMesh = new THREE.Mesh(plinthGeo, materials.plinthBrick);
   group.add(plinthMesh);
 
-  // Bluestone Xumi base apron & top terrace coping cornice (`台基青石压顶`)
-  const baseSkirt = new THREE.Mesh(new THREE.BoxGeometry(48.6, 0.45, 48.6), materials.bluestoneDark);
-  baseSkirt.position.y = 0.225;
-  const topCoping = new THREE.Mesh(new THREE.BoxGeometry(46.2, 0.28, 46.2), materials.bluestone);
-  topCoping.position.y = PLINTH_H - 0.06;
-  group.add(baseSkirt, topCoping);
+  // Multi-tier Bluestone `须弥座` Base Apron (`圭脚`), Mid-Band & Stepped Coping Cornice (`台基青石压顶`)
+  const baseApron = new THREE.Mesh(new THREE.BoxGeometry(49.2, 0.34, 49.2), materials.bluestoneDark);
+  baseApron.position.y = 0.17;
+  const baseBevel = new THREE.Mesh(new THREE.BoxGeometry(48.3, 0.28, 48.3), materials.bluestone);
+  baseBevel.position.y = 0.48;
+  const topFrieze = new THREE.Mesh(new THREE.BoxGeometry(46.0, 0.26, 46.0), materials.bluestoneDark);
+  topFrieze.position.y = PLINTH_H - 0.30;
+  const topCoping = new THREE.Mesh(new THREE.BoxGeometry(46.7, 0.26, 46.7), materials.bluestone);
+  topCoping.position.y = PLINTH_H - 0.05;
+  group.add(baseApron, baseBevel, topFrieze, topCoping);
 
-  // Inner raised Pagoda Footing Pad (`塔身青石承台`)
-  const innerPad = new THREE.Mesh(new THREE.BoxGeometry(28.4, 0.32, 28.4), materials.bluestone);
-  innerPad.position.y = PLINTH_H + 0.14;
-  group.add(innerPad);
-
-  // 2. Four Axial Stone Staircases (`四面青石大踏道`) ascending from `Y = 0` to `Y = 4.2 m`
-  const stairW = 7.4;
-  const stairRun = 7.6;
-  const stepCount = 16;
+  // Rhythmic Brick Retaining Pilasters (`砖台壁柱`) + Carved Bluestone Drainage Gargoyle Spouts (`排水石螭首`)
+  const dummy = new THREE.Object3D();
+  const buttressMats = [];
+  const spoutMats = [];
+  const plinthTilt = Math.atan(1.0 / PLINTH_H);
 
   for (let side = 0; side < 4; side++) {
-    const sg = new THREE.Group();
-    sg.rotation.y = side * Math.PI * 0.5;
-    for (let s = 0; s < stepCount; s++) {
-      const f = (s + 0.5) / stepCount;
-      const sh = PLINTH_H * (1 - s / stepCount);
-      const step = new THREE.Mesh(
-        new THREE.BoxGeometry(stairW, sh, stairRun / stepCount + 0.12),
-        materials.bluestone
-      );
-      step.position.set(0, sh * 0.5, 22.8 + f * stairRun);
-      sg.add(step);
-    }
-    // Stepped stone cheek balustrades (`踏道垂带与石栏`)
-    for (const sx of [-1, 1]) {
-      const cheek = new THREE.Mesh(
-        new THREE.BoxGeometry(0.56, PLINTH_H * 0.58, stairRun + 0.6),
-        materials.bluestone
-      );
-      cheek.position.set(sx * (stairW * 0.5 + 0.32), PLINTH_H * 0.28, 22.8 + stairRun * 0.5);
-      sg.add(cheek);
+    const rotY = side * Math.PI * 0.5;
+    const cosR = Math.cos(rotY);
+    const sinR = Math.sin(rotY);
+    for (let k = -4; k <= 4; k++) {
+      if (Math.abs(k) <= 1) continue; // clear of central staircase
+      const lx = k * 4.8;
+      const lz = 23.3;
+      const wx = lx * cosR + lz * sinR;
+      const wz = -lx * sinR + lz * cosR;
+      dummy.position.set(wx, PLINTH_H * 0.5, wz);
+      dummy.rotation.set(0, rotY, 0);
+      dummy.rotateX(-plinthTilt);
+      dummy.scale.set(0.54, PLINTH_H - 0.85, 0.34);
+      dummy.updateMatrix();
+      buttressMats.push(dummy.matrix.clone());
 
-      const postBot = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.35, 0.58), materials.bluestone);
-      postBot.position.set(sx * (stairW * 0.5 + 0.32), 0.68, 22.8 + stairRun + 0.15);
-      sg.add(postBot);
+      // Stone drainage gargoyle spout near top cornice
+      const slz = 23.58;
+      dummy.position.set(lx * cosR + slz * sinR, PLINTH_H - 0.22, -lx * sinR + slz * cosR);
+      dummy.rotation.set(0, rotY, 0);
+      dummy.scale.set(0.24, 0.20, 0.82);
+      dummy.updateMatrix();
+      spoutMats.push(dummy.matrix.clone());
     }
-    group.add(sg);
+  }
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  const buttInst = new THREE.InstancedMesh(unitBox, materials.pagodaBrickTrim, buttressMats.length);
+  buttressMats.forEach((m, i) => buttInst.setMatrixAt(i, m));
+  buttInst.instanceMatrix.needsUpdate = true;
+  buttInst.computeBoundingSphere();
+
+  const spoutInst = new THREE.InstancedMesh(unitBox, materials.bluestone, spoutMats.length);
+  spoutMats.forEach((m, i) => spoutInst.setMatrixAt(i, m));
+  spoutInst.instanceMatrix.needsUpdate = true;
+  spoutInst.computeBoundingSphere();
+  group.add(buttInst, spoutInst);
+
+  // Two-Tier Inner Pagoda Footing Pad (`塔身双层青石承台`)
+  const innerPad1 = new THREE.Mesh(new THREE.BoxGeometry(29.8, 0.22, 29.8), materials.bluestoneDark);
+  innerPad1.position.y = PLINTH_H + 0.10;
+  const innerPad2 = new THREE.Mesh(new THREE.BoxGeometry(28.2, 0.24, 28.2), materials.bluestone);
+  innerPad2.position.y = PLINTH_H + 0.26;
+  group.add(innerPad1, innerPad2);
+
+  // 2. Four True Sloped Axial Stone Staircases (`四面青石大踏道 + 南面丹陛石`) ascending from `Y = 0` to `Y = 4.2 m`
+  const stairW = 7.4;
+  const stairRun = 8.2;
+  for (let side = 0; side < 4; side++) {
+    const sg = createSlopedStaircase(THREE, materials, {
+      width: stairW,
+      height: PLINTH_H + 0.08,
+      run: stairRun,
+      steps: 18,
+      hasDanbi: side === 0, // Imperial Tang relief ramp on South axial staircase
+      hasRail: true,
+    });
+    const wrap = new THREE.Group();
+    wrap.rotation.y = side * Math.PI * 0.5;
+    sg.position.set(0, 0, 22.85);
+    wrap.add(sg);
+    group.add(wrap);
   }
 
-  // 3. Tang Stone Perimeter Balustrades around the 45.6m Terrace Top (`砖台四周寻杖勾栏`)
-  const edge = 22.4;
-  const gap = stairW * 0.5 + 0.7;
-  // South & North sides (split by central stair gap)
+  // 3. Tang Stone Perimeter Balustrades around the 45.6m Terrace Top (`砖台四周莲瓣望柱勾栏`)
+  const edge = 22.55;
+  const gap = stairW * 0.5 + 0.68;
   for (const sz of [-1, 1]) {
     group.add(
       createTangStoneBalustrade(THREE, materials, { startX: -edge, startZ: sz * edge, endX: -gap, endZ: sz * edge, y: PLINTH_H + 0.08 }),
       createTangStoneBalustrade(THREE, materials, { startX: gap, startZ: sz * edge, endX: edge, endZ: sz * edge, y: PLINTH_H + 0.08 })
     );
   }
-  // East & West sides
   for (const sx of [-1, 1]) {
     group.add(
       createTangStoneBalustrade(THREE, materials, { startX: sx * edge, startZ: -edge, endX: sx * edge, endZ: -gap, y: PLINTH_H + 0.08 }),
@@ -287,34 +390,14 @@ export function buildPagodaPlinthAndSteles(THREE, materials) {
     );
   }
 
-  // 4. Twin Imperial Stele Shrines (`大唐三藏圣教序 / 序记` 褚遂良双碑亭龛) flanking the 1F South Archway
+  // 4. Sculpted Twin Imperial Stele Pavilion Shrines (`大唐三藏圣教序 / 序记` 褚遂良双碑亭龛)
   for (const side of [-1, 1]) {
-    const shrine = new THREE.Group();
-    shrine.position.set(side * 6.8, PLINTH_H + 0.28, 13.55);
-
-    // Brick niche canopy (`砖雕碑龛`)
-    const nicheBack = new THREE.Mesh(new THREE.BoxGeometry(2.65, 4.15, 0.95), materials.pagodaBrickTrim);
-    nicheBack.position.set(0, 2.08, -0.35);
-    const nicheRoof = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.36, 1.45), materials.tangTile);
-    nicheRoof.position.set(0, 4.28, -0.15);
-    shrine.add(nicheBack, nicheRoof);
-
-    // Carved stone tortoise/lotus pedestal (`碑趺`)
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.56, 0.85), materials.bluestone);
-    base.position.set(0, 0.28, 0.02);
-
-    // Polished Chu Suiliang Imperial Calligraphic Stele (`楷书石碑`)
-    const stele = new THREE.Mesh(
-      new THREE.BoxGeometry(1.38, 2.86, 0.28),
+    const shrine = createImperialSteleShrine(
+      THREE,
+      materials,
       side > 0 ? materials.steleOrderEast : materials.steleOrderWest
     );
-    stele.position.set(0, 1.98, 0.14);
-
-    // Intertwined dragon-crest stele crown (`螭首碑额`)
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.34, 10), materials.bluestoneDark);
-    crown.rotation.x = Math.PI * 0.5;
-    crown.position.set(0, 3.46, 0.12);
-    shrine.add(base, stele, crown);
+    shrine.position.set(side * 6.9, PLINTH_H + 0.34, 13.75);
     group.add(shrine);
   }
 
@@ -323,13 +406,12 @@ export function buildPagodaPlinthAndSteles(THREE, materials) {
 }
 
 /**
- * Exact Historical 7-Story Tapered Proportions of Xi'an Giant Wild Goose Pagoda (Total 64.52 m)
- * Story heights & widths follow real architectural survey ratios (`底宽 25.5m`, `7层塔身收分明显`):
+ * Exact Historical 7-Story Tapered Proportions & Authentic 9-9-7-7-5-5-5 Bay Progression (Total 64.52 m)
  */
 const PAGODA_STORIES = [
   // Lower 3 stories (Stage 3): Y = 4.20 -> 32.50 m
   { storyNum: 1, baseY: 4.20, widthBottom: 25.50, widthTop: 23.40, height: 11.40, bays: 9, hasCarvedLintels: true },
-  { storyNum: 2, baseY: 15.60, widthBottom: 22.80, widthTop: 21.10, height: 8.80, bays: 7, hasCarvedLintels: false },
+  { storyNum: 2, baseY: 15.60, widthBottom: 22.80, widthTop: 21.10, height: 8.80, bays: 9, hasCarvedLintels: false },
   { storyNum: 3, baseY: 24.40, widthBottom: 20.50, widthTop: 19.00, height: 8.10, bays: 7, hasCarvedLintels: false },
   // Upper 4 stories (Stage 4): Y = 32.50 -> 55.20 m
   { storyNum: 4, baseY: 32.50, widthBottom: 18.40, widthTop: 17.05, height: 6.50, bays: 7, hasCarvedLintels: false },
@@ -355,7 +437,7 @@ export function buildPagodaLowerStories(THREE, materials) {
 }
 
 /**
- * Stage 4: Pagoda Upper 4 Stories (`四至七层`), 4-Slope Pyramid Roof & Gilded Lotus Finial (`Y = 32.5 m -> 64.52 m`)
+ * Stage 4: Pagoda Upper 4 Stories (`四至七层`), Concave 4-Slope Pyramid Roof & Masterwork Finial (`Y = 32.5 m -> 64.52 m`)
  */
 export function buildPagodaUpperStoriesAndFinial(THREE, materials) {
   const group = new THREE.Group();
@@ -370,7 +452,7 @@ export function buildPagodaUpperStoriesAndFinial(THREE, materials) {
 
   const roofAndFinial = createPagodaRoofAndFinial(THREE, materials, {
     baseY: 55.20,
-    width: 14.90,
+    width: 14.95,
   });
   group.add(roofAndFinial);
 
@@ -397,6 +479,8 @@ export function buildSouthHallAndBellDrumTowers(THREE, materials) {
     plaqueMat: materials.plaqueDaxiong,
     hasFrontStairs: true,
     hasBackStairs: true,
+    hasDanbi: true,
+    hasBalustrade: true,
   });
   daxiongHall.position.set(0, 0, 36.5);
   group.add(daxiongHall);
@@ -407,20 +491,18 @@ export function buildSouthHallAndBellDrumTowers(THREE, materials) {
     spanZ: 8.6,
     baysX: 3,
     baysZ: 3,
-    colH: 4.2,
+    colH: 4.3,
     platformH: 2.2,
     isDoubleEave: true,
     plaqueMat: materials.plaqueBell,
     hasFrontStairs: false,
+    hasBalustrade: true,
     openGround: true,
   });
   bellTower.position.set(-26.5, 0, 39.5);
-  // Suspended Tang Bronze Temple Bell (`铁铸大梵钟`) visible inside the open lower bay!
-  const greatBell = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.96, 1.95, 14), materials.patinaBronze);
-  greatBell.position.set(-26.5, 4.15, 39.5);
-  const bellCrown = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), materials.patinaBronze);
-  bellCrown.position.set(-26.5, 5.12, 39.5);
-  group.add(bellTower, greatBell, bellCrown);
+  const bellAssembly = createTangTempleBellAssembly(THREE, materials);
+  bellAssembly.position.set(-26.5, 2.36, 39.5);
+  group.add(bellTower, bellAssembly);
 
   // 3. East Drum Tower (`鼓楼 · 慈恩暮鼓`, `X = +26.5, Z = +39.5`)
   const drumTower = createTangHall(THREE, materials, {
@@ -428,22 +510,18 @@ export function buildSouthHallAndBellDrumTowers(THREE, materials) {
     spanZ: 8.6,
     baysX: 3,
     baysZ: 3,
-    colH: 4.2,
+    colH: 4.3,
     platformH: 2.2,
     isDoubleEave: true,
     plaqueMat: materials.plaqueDrum,
     hasFrontStairs: false,
+    hasBalustrade: true,
     openGround: true,
   });
   drumTower.position.set(26.5, 0, 39.5);
-  // Crimson Tang Ceremonial Temple Drum on timber stand (`朱漆大法鼓`)
-  const greatDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.35, 16), materials.tangCrimson);
-  greatDrum.rotation.z = Math.PI * 0.5;
-  greatDrum.position.set(26.5, 3.85, 39.5);
-  const drumHead = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 1.40, 16), materials.tangPlasterWall);
-  drumHead.rotation.z = Math.PI * 0.5;
-  drumHead.position.set(26.5, 3.85, 39.5);
-  group.add(drumTower, greatDrum, drumHead);
+  const drumAssembly = createTangCeremonialDrumAssembly(THREE, materials);
+  drumAssembly.position.set(26.5, 2.36, 39.5);
+  group.add(drumTower, drumAssembly);
 
   // 4. Da Ci'en Temple South Gatehouse (`大慈恩寺山门`, `Z = +57.5`)
   const gateHall = createTangHall(THREE, materials, {
@@ -468,7 +546,7 @@ export function buildSouthHallAndBellDrumTowers(THREE, materials) {
 
 /**
  * Stage 6: Xuanzang Sanzang Courtyard (`大遍觉堂`), East & West `雁塔题名` Cloister Corridors
- * & Vermilion-Ochre Monastery Perimeter Walls (`红墙青瓦`)
+ * & Pitched-Tile Vermilion-Ochre Monastery Perimeter Walls (`红墙青瓦`)
  */
 export function buildSanzangCourtAndCloisters(THREE, materials) {
   const group = new THREE.Group();
@@ -486,58 +564,127 @@ export function buildSanzangCourtAndCloisters(THREE, materials) {
     plaqueMat: materials.plaqueSanzang,
     hasFrontStairs: true,
     hasBackStairs: false,
+    hasDanbi: true,
+    hasBalustrade: true,
   });
   sanzangHall.position.set(0, 0, -40.5);
   group.add(sanzangHall);
 
   // 2. East & West Tang Cloister Corridors (`东西雁塔题名碑廊`, `X = ±33.5`, `Z = -26 -> +26`)
   const corrLen = 52.0;
-  const corrW = 4.6;
-  const corrH = 3.6;
-  const colGeo = new THREE.CylinderGeometry(0.16, 0.18, corrH, 8);
+  const corrW = 4.8;
+  const corrH = 3.7;
+  const colGeo = new THREE.CylinderGeometry(0.16, 0.19, corrH, 10);
+  const baseGeo = new THREE.CylinderGeometry(0.26, 0.32, 0.20, 10);
   const colMats = [];
+  const baseMats = [];
   const steleMats = [];
+  const stelePedMats = [];
+  const steleCrownMats = [];
+  const ribMats = [];
+  const wadangMats = [];
   const dummy = new THREE.Object3D();
 
   for (const side of [-1, 1]) {
     const cx = side * 33.5;
 
-    // Platform & outer vermilion-ochre monastery wall (`红墙`)
-    const base = new THREE.Mesh(new THREE.BoxGeometry(corrW + 0.6, 0.55, corrLen + 0.8), materials.bluestone);
-    base.position.set(cx, 0.275, 0);
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.55, corrH + 0.2, corrLen), materials.monasteryWallOchre);
-    backWall.position.set(cx + side * (corrW * 0.5 - 0.15), 0.55 + corrH * 0.5, 0);
-    group.add(base, backWall);
+    // Stepped bluestone platform + stone base curb + vermilion-ochre monastery wall (`红墙`)
+    const base = new THREE.Mesh(new THREE.BoxGeometry(corrW + 0.8, 0.56, corrLen + 1.0), materials.bluestone);
+    base.position.set(cx, 0.28, 0);
+    const wallDado = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.65, corrLen), materials.bluestoneDark);
+    wallDado.position.set(cx + side * (corrW * 0.5 - 0.15), 0.56 + 0.325, 0);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.56, corrH + 0.2, corrLen), materials.monasteryWallOchre);
+    backWall.position.set(cx + side * (corrW * 0.5 - 0.15), 0.56 + corrH * 0.5, 0);
+    // Horizontal crimson architrave beam (`廊檐额枋`) & timber `美人靠` low railing
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, corrLen + 0.4), materials.tangCrimson);
+    lintel.position.set(cx - side * (corrW * 0.5 - 0.35), 0.56 + corrH - 0.12, 0);
+    const benchRail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, corrLen - 0.8), materials.tangTimberDark);
+    benchRail.position.set(cx - side * (corrW * 0.5 - 0.35), 0.56 + 0.62, 0);
+    group.add(base, wallDado, backWall, lintel, benchRail);
 
-    // Pitched Tang grey-tile corridor roof (`两坡青瓦廊顶`)
-    const roofW = corrW + 1.9;
-    const roofL = new THREE.Mesh(new THREE.BoxGeometry(roofW * 0.55, 0.24, corrLen + 1.4), materials.tangTile);
-    roofL.position.set(cx - roofW * 0.24, 0.55 + corrH + 0.68, 0);
+    // Pitched Tang grey-tile corridor roof (`两坡青瓦廊顶`) with ridge cap & gable end walls
+    const roofW = corrW + 2.1;
+    const roofSlopeW = roofW * 0.56;
+    const roofY = 0.56 + corrH + 0.68;
+    const roofL = new THREE.Mesh(new THREE.BoxGeometry(roofSlopeW, 0.22, corrLen + 1.8), materials.tangTile);
+    roofL.position.set(cx - roofW * 0.24, roofY, 0);
     roofL.rotation.z = 0.34;
-    const roofR = new THREE.Mesh(new THREE.BoxGeometry(roofW * 0.55, 0.24, corrLen + 1.4), materials.tangTile);
-    roofR.position.set(cx + roofW * 0.24, 0.55 + corrH + 0.68, 0);
+    const roofR = new THREE.Mesh(new THREE.BoxGeometry(roofSlopeW, 0.22, corrLen + 1.8), materials.tangTile);
+    roofR.position.set(cx + roofW * 0.24, roofY, 0);
     roofR.rotation.z = -0.34;
-    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, corrLen + 1.6), materials.tangRidgeGrey);
-    ridge.position.set(cx, 0.55 + corrH + 1.25, 0);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.34, corrLen + 2.0), materials.tangRidgeGrey);
+    ridge.position.set(cx, 0.56 + corrH + 1.28, 0);
     group.add(roofL, roofR, ridge);
 
-    // Batched corridor crimson columns & `雁塔题名` Tang Jinshi Steles (`进士题名碑`)
+    // End gable cap beams (`山墙封顶`)
+    for (const endZ of [-corrLen * 0.5 - 0.85, corrLen * 0.5 + 0.85]) {
+      const capL = new THREE.Mesh(new THREE.BoxGeometry(roofSlopeW + 0.14, 0.30, 0.24), materials.tangRidgeGrey);
+      capL.position.set(cx - roofW * 0.24, roofY + 0.06, endZ);
+      capL.rotation.z = 0.34;
+      const capR = new THREE.Mesh(new THREE.BoxGeometry(roofSlopeW + 0.14, 0.30, 0.24), materials.tangRidgeGrey);
+      capR.position.set(cx + roofW * 0.24, roofY + 0.06, endZ);
+      capR.rotation.z = -0.34;
+      group.add(capL, capR);
+    }
+
+    // 3D Corridor Roof Tile Ribs & Inner Courtyard `莲花瓦当` Discs
+    const ribCount = 58;
+    for (let r = 0; r <= ribCount; r++) {
+      const rz = -corrLen * 0.5 - 0.7 + (r / ribCount) * (corrLen + 1.4);
+      for (const sDir of [-1, 1]) {
+        dummy.position.set(cx + sDir * roofW * 0.24, roofY + 0.13, rz);
+        dummy.rotation.set(0, Math.PI * 0.5, -sDir * 0.34);
+        dummy.scale.set(1, 1, roofSlopeW);
+        dummy.updateMatrix();
+        ribMats.push(dummy.matrix.clone());
+      }
+      // Inner courtyard-facing `瓦当` eave disc
+      const innerSign = -side;
+      dummy.position.set(cx + innerSign * (roofW * 0.51), roofY - 0.56, rz);
+      dummy.rotation.set(0, innerSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      wadangMats.push(dummy.matrix.clone());
+    }
+
+    // Batched corridor crimson columns, stone bases & `雁塔题名碑` Tang Jinshi Steles
     const bays = 12;
     for (let i = 0; i <= bays; i++) {
       const z = -corrLen * 0.5 + (i / bays) * corrLen;
-      dummy.position.set(cx - side * (corrW * 0.5 - 0.35), 0.55 + corrH * 0.5, z);
+      const colX = cx - side * (corrW * 0.5 - 0.35);
+      dummy.position.set(colX, 0.56 + corrH * 0.5, z);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
       colMats.push(dummy.matrix.clone());
 
-      // Place engraved Tang `雁塔题名碑` in alternate bays
+      dummy.position.set(colX, 0.56 + 0.10, z);
+      dummy.updateMatrix();
+      baseMats.push(dummy.matrix.clone());
+
+      // Engraved Tang `雁塔题名碑` with carved stone base & semicircular crown in alternate bays
       if (i < bays && i % 2 === 1) {
-        dummy.position.set(cx + side * 0.65, 0.55 + 1.25, z + (corrLen / bays) * 0.5);
-        dummy.rotation.set(0, side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5, 0);
+        const sx = cx + side * 0.78;
+        const sz = z + (corrLen / bays) * 0.5;
+        const sRot = side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+
+        dummy.position.set(sx, 0.56 + 0.20, sz);
+        dummy.rotation.set(0, sRot, 0);
+        dummy.scale.set(1.25, 0.40, 0.56);
+        dummy.updateMatrix();
+        stelePedMats.push(dummy.matrix.clone());
+
+        dummy.position.set(sx, 0.56 + 1.45, sz);
+        dummy.rotation.set(0, sRot, 0);
         dummy.scale.set(1.0, 1.0, 1.0);
         dummy.updateMatrix();
         steleMats.push(dummy.matrix.clone());
+
+        dummy.position.set(sx, 0.56 + 2.58, sz);
+        dummy.rotation.set(Math.PI * 0.5, 0, sRot);
+        dummy.scale.set(0.52, 0.28, 0.52);
+        dummy.updateMatrix();
+        steleCrownMats.push(dummy.matrix.clone());
       }
     }
   }
@@ -546,32 +693,95 @@ export function buildSanzangCourtAndCloisters(THREE, materials) {
   colMats.forEach((m, i) => colInst.setMatrixAt(i, m));
   colInst.instanceMatrix.needsUpdate = true;
   colInst.computeBoundingSphere();
-  group.add(colInst);
 
-  const steleGeo = new THREE.BoxGeometry(1.05, 2.25, 0.24);
+  const baseInst = new THREE.InstancedMesh(baseGeo, materials.bluestone, baseMats.length);
+  baseMats.forEach((m, i) => baseInst.setMatrixAt(i, m));
+  baseInst.instanceMatrix.needsUpdate = true;
+  baseInst.computeBoundingSphere();
+
+  const steleGeo = new THREE.BoxGeometry(1.06, 2.20, 0.22);
   const steleInst = new THREE.InstancedMesh(steleGeo, materials.steleOrderEast, steleMats.length);
   steleMats.forEach((m, i) => steleInst.setMatrixAt(i, m));
   steleInst.instanceMatrix.needsUpdate = true;
   steleInst.computeBoundingSphere();
-  group.add(steleInst);
 
-  // 3. Vermilion-Ochre Monastery Enclosure Walls (`红墙青瓦院墙`) wrapping the entire Jin-Chang Ward precinct
-  const addWallSeg = (x, z, w, d, h = 4.1) => {
+  const pedInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), materials.bluestone, stelePedMats.length);
+  stelePedMats.forEach((m, i) => pedInst.setMatrixAt(i, m));
+  pedInst.instanceMatrix.needsUpdate = true;
+  pedInst.computeBoundingSphere();
+
+  const crownInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 12), materials.bluestoneDark, steleCrownMats.length);
+  steleCrownMats.forEach((m, i) => crownInst.setMatrixAt(i, m));
+  crownInst.instanceMatrix.needsUpdate = true;
+  crownInst.computeBoundingSphere();
+
+  const cRibGeo = new THREE.CylinderGeometry(0.052, 0.052, 1.0, 5);
+  cRibGeo.rotateX(Math.PI * 0.5);
+  const cRibInst = new THREE.InstancedMesh(cRibGeo, materials.tangTileRib, ribMats.length);
+  ribMats.forEach((m, i) => cRibInst.setMatrixAt(i, m));
+  cRibInst.instanceMatrix.needsUpdate = true;
+  cRibInst.computeBoundingSphere();
+
+  const cWdGeo = new THREE.CylinderGeometry(0.085, 0.085, 0.06, 8);
+  cWdGeo.rotateX(Math.PI * 0.5);
+  const cWdInst = new THREE.InstancedMesh(cWdGeo, materials.tangWadang, wadangMats.length);
+  wadangMats.forEach((m, i) => cWdInst.setMatrixAt(i, m));
+  cWdInst.instanceMatrix.needsUpdate = true;
+  cWdInst.computeBoundingSphere();
+
+  group.add(colInst, baseInst, steleInst, pedInst, crownInst, cRibInst, cWdInst);
+
+  // 3. Vermilion-Ochre Monastery Enclosure Walls (`红墙青瓦两坡瓦顶院墙 + 青石勒脚 + 壁柱`)
+  const addWallSeg = (x, z, w, d, h = 4.15) => {
+    const isEastWest = w > d;
+    // Bluestone lower wall plinth (`青石勒脚`)
+    const dado = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, 0.68, d + 0.16), materials.bluestoneDark);
+    dado.position.set(x, 0.34, z);
+    // Main vermilion-ochre monastery wall
     const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), materials.monasteryWallOchre);
     wall.position.set(x, h * 0.5, z);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.45, 0.36, d + 0.45), materials.tangTile);
-    cap.position.set(x, h + 0.16, z);
-    group.add(wall, cap);
+    // White lime under-eave frieze band (`白灰抹角`)
+    const frieze = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.24, d + 0.08), materials.tangPlasterWall);
+    frieze.position.set(x, h - 0.18, z);
+
+    // True double-pitched Tang grey-tile wall coping (`两坡青瓦墙帽 + 正脊`)
+    const capSpan = (isEastWest ? d : w) + 0.72;
+    const capLen = (isEastWest ? w : d) + 0.24;
+    const capGroup = new THREE.Group();
+    capGroup.position.set(x, h + 0.20, z);
+    if (!isEastWest) capGroup.rotation.y = Math.PI * 0.5;
+
+    const slopeA = new THREE.Mesh(new THREE.BoxGeometry(capLen, 0.14, capSpan * 0.58), materials.tangTile);
+    slopeA.position.set(0, 0.08, capSpan * 0.24);
+    slopeA.rotation.x = 0.36;
+    const slopeB = new THREE.Mesh(new THREE.BoxGeometry(capLen, 0.14, capSpan * 0.58), materials.tangTile);
+    slopeB.position.set(0, 0.08, -capSpan * 0.24);
+    slopeB.rotation.x = -0.36;
+    const ridgeTop = new THREE.Mesh(new THREE.BoxGeometry(capLen + 0.1, 0.22, 0.22), materials.tangRidgeGrey);
+    ridgeTop.position.set(0, 0.28, 0);
+    capGroup.add(slopeA, slopeB, ridgeTop);
+
+    // Rhythmic wall buttress pilasters (`壁柱`) every ~6.5m
+    const len = isEastWest ? w : d;
+    const piers = Math.max(2, Math.floor(len / 6.5));
+    for (let i = 0; i <= piers; i++) {
+      const t = -len * 0.5 + (i / piers) * len;
+      const p = new THREE.Mesh(
+        new THREE.BoxGeometry(isEastWest ? 0.42 : w + 0.24, h - 0.1, isEastWest ? d + 0.24 : 0.42),
+        materials.monasteryWallOchre
+      );
+      p.position.set(isEastWest ? x + t : x, h * 0.5, isEastWest ? z : z + t);
+      group.add(p);
+    }
+
+    group.add(dado, wall, frieze, capGroup);
   };
 
-  // North back wall (`Z = -56`)
   addWallSeg(0, -56, 73, 0.85);
-  // East & West side walls continuing south to the Main Gatehouse (`Z = -56 -> +57.5`)
   addWallSeg(-36.2, -41, 0.85, 31);
   addWallSeg(36.2, -41, 0.85, 31);
   addWallSeg(-36.2, 41.5, 0.85, 33);
   addWallSeg(36.2, 41.5, 0.85, 33);
-  // Front South flank walls connecting to Gatehouse (`Z = +57.5`)
   addWallSeg(-22.5, 57.5, 28, 0.85);
   addWallSeg(22.5, 57.5, 28, 0.85);
 
@@ -580,8 +790,8 @@ export function buildSanzangCourtAndCloisters(THREE, materials) {
 }
 
 /**
- * Stage 7: Master Xuanzang Bronze Monument, Bronze Tripod Incense Censers,
- * Glowing Tang Palace Lanterns, Stone Sutra Lamp Pillars, Mist Veils & Circling Wild Geese
+ * Stage 7: Sculpted Master Xuanzang Bronze Monument, Tripod Bronze Incense Censers,
+ * Carved Hexagonal Stone Lamp Pillars, Hexagonal Tang Palace Lanterns, Mist Veils & Wild Geese
  */
 export function buildTangAtmosphereProps(THREE, materials) {
   const group = new THREE.Group();
@@ -591,12 +801,12 @@ export function buildTangAtmosphereProps(THREE, materials) {
   const smokeGroups = [];
   const mistPlanes = [];
 
-  // 1. Master Xuanzang Bronze Monument on the Southern Forecourt Axis (`玄奘法师立像`, `Z = +68`)
+  // 1. Sculpted Master Xuanzang Bronze Monument on the Southern Forecourt Axis (`玄奘法师立像`, `Z = +68`)
   const xuanzang = createXuanzangBronzeMonument(THREE, materials);
   xuanzang.position.set(0, 0.08, 68.0);
   group.add(xuanzang);
 
-  // 2. Two Tang Bronze Tripod Incense Censers (`青铜大香炉`) in Pagoda South Forecourt & Daxiong Forecourt
+  // 2. Two Sculpted Tang Bronze Tripod Incense Censers (`兽足双耳青铜大香炉`)
   const censer1 = createTangBronzeCenser(THREE, materials);
   censer1.group.position.set(0, 0.08, 49.2);
   const censer2 = createTangBronzeCenser(THREE, materials);
@@ -604,33 +814,26 @@ export function buildTangAtmosphereProps(THREE, materials) {
   group.add(censer1.group, censer2.group);
   smokeGroups.push({ group: censer1.smokeGroup, phase: 0.0 }, { group: censer2.smokeGroup, phase: 2.1 });
 
-  // 3. Four Carved Tang Stone Lamp Pillars (`盛唐石灯幢`) framing the axial plaza
+  // 3. Four Carved Tang Hexagonal Stone Lamp Pillars (`盛唐六角镂空石灯幢`) framing the axial plaza
   for (const [lx, lz] of [
     [-7.8, 28.0],
     [7.8, 28.0],
     [-7.8, 50.5],
     [7.8, 50.5],
   ]) {
-    const lamp = new THREE.Group();
+    const lamp = createTangStoneLampPillar(THREE, materials);
     lamp.position.set(lx, 0.08, lz);
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.75, 8), materials.bluestone);
-    shaft.position.y = 1.38;
-    const lanternBox = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.68, 6), materials.latticeWindow);
-    lanternBox.position.y = 3.05;
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.76, 0.56, 6), materials.bluestone);
-    cap.position.y = 3.64;
-    lamp.add(shaft, lanternBox, cap);
     group.add(lamp);
   }
 
-  // 4. Glowing Tang Crimson Palace Lanterns along Cloisters & Halls
+  // 4. Glowing Hexagonal Tang Crimson Palace Lanterns along Cloisters & Halls
   const lanternCoords = [];
   for (let i = 0; i < 6; i++) {
     const z = -20 + i * 8;
-    lanternCoords.push([-31.4, 4.05, z], [31.4, 4.05, z]);
+    lanternCoords.push([-31.4, 4.15, z], [31.4, 4.15, z]);
   }
   for (const x of [-9.5, -4.8, 4.8, 9.5]) {
-    lanternCoords.push([x, 7.1, 43.2], [x, 7.1, 29.8], [x, 6.2, -34.2]);
+    lanternCoords.push([x, 7.25, 43.4], [x, 7.25, 29.6], [x, 6.35, -34.2]);
   }
   lanternCoords.forEach(([x, y, z], idx) => {
     const l = createTangLantern(THREE, materials, 1.0);
@@ -654,7 +857,7 @@ export function buildTangAtmosphereProps(THREE, materials) {
     mistPlanes.push({ mesh: plane, baseX: ms.x, phase: ms.phase });
   }
 
-  // 6. Flock of 14 Orbiting Flapping Wild Geese (`大雁群飞绕塔`)
+  // 6. Flock of 14 Orbiting Sculpted Flapping Wild Geese (`大雁群飞绕塔`)
   const geese = createWildGooseFlock(THREE, materials, 14);
   group.add(geese.group);
 

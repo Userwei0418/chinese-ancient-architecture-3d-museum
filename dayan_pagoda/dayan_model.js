@@ -102,7 +102,7 @@ export class DayanController {
     for (let i = 0; i < this.smokeGroups.length; i++) {
       const sg = this.smokeGroups[i];
       sg.group.rotation.y = t * 0.22 + sg.phase;
-      sg.group.position.y = 2.05 + Math.sin(t * 0.85 + sg.phase) * 0.16;
+      sg.group.position.y = 2.18 + Math.sin(t * 0.85 + sg.phase) * 0.16;
     }
 
     // 5. Slow Guanzhong valley mist drift
