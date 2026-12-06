@@ -103,6 +103,8 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/giant-wild-goose-pagoda.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/qufu-confucius-temple' || pathname === '/qufu-confucius-temple/' || pathname === '/qufu' || pathname === '/qufu/' || pathname === '/kongmiao' || pathname === '/kongmiao/' || pathname === '/dachengdian' || pathname === '/dachengdian/') {
             req.url = `/qufu-confucius-temple.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/shenyang-palace' || pathname === '/shenyang-palace/' || pathname === '/shenyang' || pathname === '/shenyang/' || pathname === '/dazhengdian' || pathname === '/dazhengdian/' || pathname === '/shengjing' || pathname === '/shengjing/') {
+            req.url = `/shenyang-palace.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -193,6 +195,7 @@ export default defineConfig({
         yueyangTower: resolve(rootDir, 'yueyang-tower.html'),
         giantWildGoosePagoda: resolve(rootDir, 'giant-wild-goose-pagoda.html'),
         qufuConfuciusTemple: resolve(rootDir, 'qufu-confucius-temple.html'),
+        shenyangPalace: resolve(rootDir, 'shenyang-palace.html'),
       },
     },
   },

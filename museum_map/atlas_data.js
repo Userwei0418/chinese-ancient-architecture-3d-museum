@@ -1,5 +1,5 @@
 /**
- * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十六大地域流派与二十座三维展馆`)
+ * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十七大地域流派与二十一座三维展馆`)
  * 100% Pure Chinese Copy · Exact GPS Coordinates · Veil Title Card Metadata for Seamless Black-Screen Transitions
  */
 
@@ -217,6 +217,19 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [116.99, 35.60],
     labelSide: 'right',
     summaryZh: '曲阜孔庙九进院落前殿后寝礼制中轴、十根高浮雕深镂空盘龙石柱、重檐明黄琉璃庑殿顶与杏坛攒尖亭',
+  },
+  {
+    id: 'guandong',
+    labelZh: '关东',
+    fullTitleZh: '关东满汉蒙合璧宫殿营造',
+    provinces: ['liaoning', 'jilin', 'heilongjiang'],
+    fill: '#3c3040',
+    activeFill: '#514157',
+    beaconColor: '#e9c050',
+    beaconRing: 'rgba(233, 192, 80, 0.42)',
+    lonLat: [123.43, 41.80],
+    labelSide: 'right',
+    summaryZh: '沈阳故宫八角重檐黄瓦绿剪边大政殿、殿前二金龙盘柱、八字雁行十王亭八旗阵与高台三层凤凰楼',
   },
 ];
 
@@ -520,6 +533,21 @@ export const EXHIBITION_HALLS = [
     href: './qufu-confucius-temple.html',
     aliases: ['/qufu-confucius-temple.html', '/qufu-confucius-temple', '/qufu', '/kongmiao', '/dachengdian'],
     lonLat: [116.990, 35.601],
+  },
+  {
+    id: 'shenyang-palace',
+    regionId: 'guandong',
+    provinceId: 'liaoning',
+    shortNameZh: '沈阳故宫',
+    titleZh: '沈阳 · 沈阳故宫（大政殿与十王亭）',
+    eraZh: '后金天命十年 1625',
+    locationZh: '辽宁沈阳 · 盛京皇城东路',
+    veilEyebrowZh: '辽宁沈阳 · 盛京皇城东路 · 后金天命十年 1625',
+    veilTitleZh: '沈阳 · 沈阳故宫（大政殿与十王亭）',
+    essenceZh: '满汉蒙合璧八角重檐黄瓦绿剪边大政殿、殿前二金龙盘柱、八条鎏金铁索宝顶、八字雁行十王亭与高台三层凤凰楼',
+    href: './shenyang-palace.html',
+    aliases: ['/shenyang-palace.html', '/shenyang-palace', '/shenyang', '/dazhengdian', '/shengjing'],
+    lonLat: [123.455, 41.796],
   },
 ];
 
