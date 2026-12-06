@@ -1,5 +1,5 @@
 /**
- * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 二十二大地域流派与二十六座三维展馆`)
+ * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 二十三大地域流派与二十七座三维展馆`)
  * 100% Pure Chinese Copy · Exact GPS Coordinates · Veil Title Card Metadata for Seamless Black-Screen Transitions
  */
 
@@ -12,7 +12,7 @@ export const ARCHITECTURAL_REGIONS = [
     id: 'jingpai',
     labelZh: '京派',
     fullTitleZh: '京派与塞北官式营造',
-    provinces: ['beijing', 'hebei', 'tianjin'],
+    provinces: ['beijing', 'tianjin'],
     fill: '#4c2d1e',
     activeFill: '#643a26',
     beaconColor: '#cc3d2e',
@@ -293,6 +293,19 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [110.29, 40.82],
     labelSide: 'right',
     summaryZh: '阴山大青山吉忽伦图山谷、依山错落雪白平顶收分六大独宫、洞阔尔黄庙满汉蒙藏「广觉寺」御匾、北巅苏波尔盖舍利白塔与东岭蒙古敖包',
+  },
+  {
+    id: 'yanzhao',
+    labelZh: '燕赵',
+    fullTitleZh: '燕赵石拱巨构与冀南古建营造',
+    provinces: ['hebei'],
+    fill: '#3a4248',
+    activeFill: '#4d5860',
+    beaconColor: '#d8b46c',
+    beaconRing: 'rgba(216, 180, 108, 0.42)',
+    lonLat: [114.85, 38.05],
+    labelSide: 'right',
+    summaryZh: '世界现存最早单孔坦弧敞肩石拱桥赵州安济桥、二十八道并列纵联石券、蛟龙浮雕石栏与洨河古渡祠院',
   },
 ];
 
@@ -686,6 +699,21 @@ export const EXHIBITION_HALLS = [
     href: './wudangzhao-monastery.html',
     aliases: ['/wudangzhao-monastery.html', '/wudangzhao-monastery', '/wudang-monastery', '/wudangzhao', '/guangjuesi', '/baotou', '/neimenggu'],
     lonLat: [110.289, 40.822],
+  },
+  {
+    id: 'zhaozhou-bridge',
+    regionId: 'yanzhao',
+    provinceId: 'hebei',
+    shortNameZh: '赵州安济桥',
+    titleZh: '赵县 · 赵州安济桥（隋代敞肩石拱桥）',
+    eraZh: '隋开皇至大业 595–605',
+    locationZh: '河北石家庄 · 赵县城南洨河',
+    veilEyebrowZh: '河北赵县 · 洨河古驿 · 隋开皇至大业 595–605',
+    veilTitleZh: '赵县 · 赵州安济桥（隋代敞肩石拱桥）',
+    essenceZh: '净跨 37.02 米单孔坦弧主拱、二十八道并列纵联收分石券、世界首创敞肩双伏四小拱、锻铁腰铁与车辙桥面、蛟龙浮雕石栏、御碑亭《安济桥铭》与天下第一桥石坊李春祠',
+    href: './zhaozhou-bridge.html',
+    aliases: ['/zhaozhou-bridge.html', '/zhaozhou-bridge', '/zhaozhouqiao', '/zhaozhou', '/anjiqiao', '/anjibridge'],
+    lonLat: [114.769, 37.722],
   },
 ];
 

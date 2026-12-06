@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>河北赵县 · 赵州安济桥 595–605 · 隋代敞肩石拱桥与洨河古渡 · 中国古建筑三维展馆</title>
+    <meta
+      name="description"
+      content="三维交互探索燕赵石构桥梁巅峰——河北赵县赵州安济桥（隋开皇至大业 595–605，大匠李春营造）：近览 37.02 米单孔坦弧主拱、二十八道并列纵联收分石券、世界首创敞肩双伏四小拱、锻铁腰铁与千年车辙青石桥面、四十二块蛟龙浮雕栏板、南岸御碑亭《安济桥铭》与北岸「天下第一桥」石坊及李春祠院。"
+    />
+    <meta property="og:title" content="河北赵县 · 赵州安济桥 595–605 · 隋代敞肩石拱桥与洨河古渡 · 中国古建筑三维展馆" />
+    <meta
+      property="og:description"
+      content="初月出云，长虹饮涧。三维交互重现隋代李春营造赵州安济桥单孔坦弧敞肩石拱奇迹、南北岸御碑亭石坊李春祠与洨河古渡画卷。"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./story_and_archive/story_archive.css" />
+    <link rel="stylesheet" href="./forbidden_city/styles.css" />
+    <link rel="stylesheet" href="./museum_map/atlas_styles.css" />
+    <style>
+      #boot-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background-color: #121212;
+        color: #f5f5f5;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #boot-veil.is-fading {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boot-veil-eyebrow {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: #a3a3a3;
+      }
+      .boot-veil-title {
+        font-family: var(--fc-font-serif, serif);
+        font-size: clamp(22px, 2.8vw, 30px);
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        color: #f5f5f5;
+      }
+      .boot-veil-rule {
+        width: 48px;
+        height: 1px;
+        background-color: #737373;
+        margin-top: 4px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/",
+          "museum/": "./"
+        }
+      }
+    </script>
+  </head>
+  <body class="fc-exhibition-body">
+    <main id="stage-viewport" aria-label="河北赵县赵州安济桥隋代敞肩石拱桥与洨河古渡三维建筑展厅">
+      <canvas id="world-canvas"></canvas>
+      <div id="vignette-layer" aria-hidden="true"></div>
+    </main>
+
+    <div id="museum-ui-root">
+      <div id="museum-brand-plaque" class="m2-brand-mark">
+        <span class="m2-brand-title" id="zz-brand-title">赵县 · 赵州安济桥</span>
+        <span class="m2-brand-subtitle" id="zz-brand-sub">隋开皇至大业 595–605 匠师李春营建 · 单孔坦弧敞肩石拱桥与洨河古渡三维展</span>
+      </div>
+
+      <nav id="museum-header" class="museum-header" aria-label="展厅切换与视图控制">
+        <span class="museum-header-btn museum-route-link is-current" aria-current="page">
+          赵州安济桥
+        </span>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="museum-header-btn museum-atlas-trigger"
+          data-atlas-open
+          title="展开华夏古建营造舆图，从地图选择地点黑幕转场跳转（快捷键 M）"
+          aria-label="展开华夏古建营造舆图"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+            <line x1="9" y1="3" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+          <span>营造舆图</span>
+          <span class="museum-atlas-keyhint" aria-hidden="true">M</span>
+        </button>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <button
+          type="button"
+          id="zz-btn-zen"
+          class="museum-header-btn museum-header-btn--icon"
+          aria-label="纯净视角"
+          title="纯净视角"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+            <circle cx="12" cy="12" r="2.5" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <button type="button" id="btn-zen-exit" aria-label="恢复展厅界面" title="恢复展厅界面">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+        <circle cx="12" cy="12" r="2.5" />
+      </svg>
+    </button>
+
+    <div id="boot-veil" role="status" aria-live="polite">
+      <span class="boot-veil-eyebrow">河北赵县 · 洨河古驿 · 隋开皇至大业 595–605</span>
+      <span class="boot-veil-title">赵县 · 赵州安济桥</span>
+      <span class="boot-veil-rule" aria-hidden="true"></span>
+    </div>
+
+    <script type="module" src="./zhaozhou_bridge/app.js"></script>
+    <script type="module" src="./museum_map/atlas_nav.js"></script>
+  </body>
+</html>

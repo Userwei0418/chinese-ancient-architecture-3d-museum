@@ -115,6 +115,8 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/taer-monastery.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/wudangzhao-monastery' || pathname === '/wudangzhao-monastery/' || pathname === '/wudang-monastery' || pathname === '/wudang-monastery/' || pathname === '/wudangzhao' || pathname === '/wudangzhao/' || pathname === '/guangjuesi' || pathname === '/guangjuesi/' || pathname === '/baotou' || pathname === '/baotou/' || pathname === '/neimenggu' || pathname === '/neimenggu/') {
             req.url = `/wudangzhao-monastery.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/zhaozhou-bridge' || pathname === '/zhaozhou-bridge/' || pathname === '/zhaozhouqiao' || pathname === '/zhaozhouqiao/' || pathname === '/zhaozhou' || pathname === '/zhaozhou/' || pathname === '/anjiqiao' || pathname === '/anjiqiao/' || pathname === '/anjibridge' || pathname === '/anjibridge/') {
+            req.url = `/zhaozhou-bridge.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -211,6 +213,7 @@ export default defineConfig({
         eminMinaret: resolve(rootDir, 'emin-minaret.html'),
         taerMonastery: resolve(rootDir, 'taer-monastery.html'),
         wudangzhaoMonastery: resolve(rootDir, 'wudangzhao-monastery.html'),
+        zhaozhouBridge: resolve(rootDir, 'zhaozhou-bridge.html'),
       },
     },
   },
