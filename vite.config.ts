@@ -109,6 +109,10 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/shaolin-temple.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/leifeng-pagoda' || pathname === '/leifeng-pagoda/' || pathname === '/leifengta' || pathname === '/leifengta/' || pathname === '/leifeng' || pathname === '/leifeng/' || pathname === '/xihu' || pathname === '/xihu/' || pathname === '/hangzhou' || pathname === '/hangzhou/') {
             req.url = `/leifeng-pagoda.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/emin-minaret' || pathname === '/emin-minaret/' || pathname === '/sugongta' || pathname === '/sugongta/' || pathname === '/eminta' || pathname === '/eminta/' || pathname === '/turpan' || pathname === '/turpan/') {
+            req.url = `/emin-minaret.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/taer-monastery' || pathname === '/taer-monastery/' || pathname === '/taersi' || pathname === '/taersi/' || pathname === '/kumbum' || pathname === '/kumbum/' || pathname === '/dajinwadian' || pathname === '/dajinwadian/' || pathname === '/qinghai' || pathname === '/qinghai/') {
+            req.url = `/taer-monastery.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -202,6 +206,8 @@ export default defineConfig({
         shenyangPalace: resolve(rootDir, 'shenyang-palace.html'),
         shaolinTemple: resolve(rootDir, 'shaolin-temple.html'),
         leifengPagoda: resolve(rootDir, 'leifeng-pagoda.html'),
+        eminMinaret: resolve(rootDir, 'emin-minaret.html'),
+        taerMonastery: resolve(rootDir, 'taer-monastery.html'),
       },
     },
   },

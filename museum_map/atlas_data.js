@@ -1,5 +1,5 @@
 /**
- * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十九大地域流派与二十三座三维展馆`)
+ * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 二十一大地域流派与二十五座三维展馆`)
  * 100% Pure Chinese Copy · Exact GPS Coordinates · Veil Title Card Metadata for Seamless Black-Screen Transitions
  */
 
@@ -254,6 +254,32 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [120.15, 29.55],
     labelSide: 'right',
     summaryZh: '西湖夕照山五层八面重檐青铜飞檐佛塔、宋代古塔残砖地宫遗址、康熙龟趺御碑亭与桃柳长桥水榭',
+  },
+  {
+    id: 'xiyu',
+    labelZh: '西域',
+    fullTitleZh: '西域丝路砖雕宣礼塔与生土绿洲营造',
+    provinces: ['xinjiang-uygur'],
+    fill: '#5c3c24',
+    activeFill: '#784e2f',
+    beaconColor: '#e8a855',
+    beaconRing: 'rgba(232, 168, 85, 0.44)',
+    lonLat: [89.19, 42.94],
+    labelSide: 'right',
+    summaryZh: '火焰山麓坎儿井绿洲、37 米纯砖无木十五种几何花纹苏公塔、汉维双语石碑、九连穹顶礼拜大殿、阿以旺柱廊与蜂窝葡萄荫房',
+  },
+  {
+    id: 'hehuang',
+    labelZh: '河湟',
+    fullTitleZh: '河湟汉藏合璧佛寺营造',
+    provinces: ['qinghai'],
+    fill: '#2b4744',
+    activeFill: '#3b615d',
+    beaconColor: '#f2c85b',
+    beaconRing: 'rgba(242, 200, 91, 0.44)',
+    lonLat: [97.2, 35.6],
+    labelSide: 'right',
+    summaryZh: '莲花山八瓣山坳、如来八宝如意塔长阵、孔雀绿琉璃雕砖墙与三层鎏金铜瓦歇山顶大金瓦殿、千僧大经堂边玛草红墙与转动转经廊',
   },
 ];
 
@@ -602,6 +628,36 @@ export const EXHIBITION_HALLS = [
     href: './leifeng-pagoda.html',
     aliases: ['/leifeng-pagoda.html', '/leifeng-pagoda', '/leifengta', '/leifeng', '/xihu', '/hangzhou'],
     lonLat: [120.149, 30.231],
+  },
+  {
+    id: 'emin-minaret',
+    regionId: 'xiyu',
+    provinceId: 'xinjiang-uygur',
+    shortNameZh: '苏公塔',
+    titleZh: '吐鲁番 · 苏公塔（额敏塔）与绿洲礼拜寺',
+    eraZh: '清乾隆四十二年 1777',
+    locationZh: '新疆吐鲁番 · 高昌区木纳尔村',
+    veilEyebrowZh: '新疆吐鲁番 · 木纳尔村 · 清乾隆四十二年 1777',
+    veilTitleZh: '吐鲁番 · 苏公塔（额敏塔）与绿洲礼拜寺',
+    essenceZh: '通高 37 米十五种砖雕几何花纹收分塔身、孔雀蓝琉璃尖拱门楼、汉维双语石碑、二十四柱阿以旺与九连穹顶大殿、葡萄荫房与火焰山坎儿井',
+    href: './emin-minaret.html',
+    aliases: ['/emin-minaret.html', '/emin-minaret', '/sugongta', '/eminta', '/turpan'],
+    lonLat: [89.205, 42.936],
+  },
+  {
+    id: 'taer-monastery',
+    regionId: 'hehuang',
+    provinceId: 'qinghai',
+    shortNameZh: '塔尔寺',
+    titleZh: '西宁 · 塔尔寺（大金瓦殿与八宝如意塔）',
+    eraZh: '明嘉靖至清乾隆 1560–1776',
+    locationZh: '青海西宁 · 湟中莲花山',
+    veilEyebrowZh: '青海西宁 · 莲花山 · 明嘉靖至清乾隆 1560–1776',
+    veilTitleZh: '西宁 · 塔尔寺（大金瓦殿与八宝如意塔）',
+    essenceZh: '八瓣莲花山坳与山涧拱桥、八宝如意塔雪白长阵、绿琉璃砖墙与三层鎏金铜瓦歇山顶大金瓦殿、大经堂二十四尊转动转经筒与小金瓦殿',
+    href: './taer-monastery.html',
+    aliases: ['/taer-monastery.html', '/taer-monastery', '/taersi', '/kumbum', '/dajinwadian', '/qinghai'],
+    lonLat: [101.571, 36.490],
   },
 ];
 
