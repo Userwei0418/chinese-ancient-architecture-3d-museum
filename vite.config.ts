@@ -107,6 +107,8 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/shenyang-palace.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/shaolin-temple' || pathname === '/shaolin-temple/' || pathname === '/shaolin' || pathname === '/shaolin/' || pathname === '/shaolinsi' || pathname === '/shaolinsi/' || pathname === '/songshan' || pathname === '/songshan/') {
             req.url = `/shaolin-temple.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/leifeng-pagoda' || pathname === '/leifeng-pagoda/' || pathname === '/leifengta' || pathname === '/leifengta/' || pathname === '/leifeng' || pathname === '/leifeng/' || pathname === '/xihu' || pathname === '/xihu/' || pathname === '/hangzhou' || pathname === '/hangzhou/') {
+            req.url = `/leifeng-pagoda.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -199,6 +201,7 @@ export default defineConfig({
         qufuConfuciusTemple: resolve(rootDir, 'qufu-confucius-temple.html'),
         shenyangPalace: resolve(rootDir, 'shenyang-palace.html'),
         shaolinTemple: resolve(rootDir, 'shaolin-temple.html'),
+        leifengPagoda: resolve(rootDir, 'leifeng-pagoda.html'),
       },
     },
   },

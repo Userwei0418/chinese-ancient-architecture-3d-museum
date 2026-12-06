@@ -1,11 +1,10 @@
 /**
- * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十七大地域流派与二十一座三维展馆`)
+ * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十九大地域流派与二十三座三维展馆`)
  * 100% Pure Chinese Copy · Exact GPS Coordinates · Veil Title Card Metadata for Seamless Black-Screen Transitions
  */
 
 export const PASSIVE_PROVINCE_TINTS = {
   'ningxia-hui': '#46321d',
-  'zhejiang': '#353e3d',
 };
 
 export const ARCHITECTURAL_REGIONS = [
@@ -242,6 +241,19 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [113.05, 34.45],
     labelSide: 'left',
     summaryZh: '嵩山少室山麓常住院七进中轴伽蓝、青灰筒瓦黄绿剪边歇山殿宇、历代碑林与二百余座唐宋金元明清高僧塔林',
+  },
+  {
+    id: 'wuyue',
+    labelZh: '吴越',
+    fullTitleZh: '吴越山水佛塔与江南亭榭营造',
+    provinces: ['zhejiang'],
+    fill: '#3c4338',
+    activeFill: '#515a4a',
+    beaconColor: '#e2a854',
+    beaconRing: 'rgba(226, 168, 84, 0.42)',
+    lonLat: [120.15, 29.55],
+    labelSide: 'right',
+    summaryZh: '西湖夕照山五层八面重檐青铜飞檐佛塔、宋代古塔残砖地宫遗址、康熙龟趺御碑亭与桃柳长桥水榭',
   },
 ];
 
@@ -576,6 +588,21 @@ export const EXHIBITION_HALLS = [
     aliases: ['/shaolin-temple.html', '/shaolin-temple', '/shaolin', '/shaolinsi', '/songshan'],
     lonLat: [112.936, 34.507],
   },
+  {
+    id: 'leifeng-pagoda',
+    regionId: 'wuyue',
+    provinceId: 'zhejiang',
+    shortNameZh: '雷峰塔',
+    titleZh: '杭州 · 雷峰塔与西湖夕照',
+    eraZh: '北宋 977 / 五重铜构',
+    locationZh: '浙江杭州 · 西湖南岸夕照山',
+    veilEyebrowZh: '浙江杭州 · 西湖南岸夕照山 · 北宋太平兴国二年 977',
+    veilTitleZh: '杭州 · 雷峰塔与西湖夕照',
+    essenceZh: '夕照山两层八角须弥台基与宋塔残砖地宫遗址、五层八面重檐青铜飞檐筒瓦、鎏金九重相轮塔刹、康熙御碑亭与长桥水榭',
+    href: './leifeng-pagoda.html',
+    aliases: ['/leifeng-pagoda.html', '/leifeng-pagoda', '/leifengta', '/leifeng', '/xihu', '/hangzhou'],
+    lonLat: [120.149, 30.231],
+  },
 ];
 
 /**
@@ -657,8 +684,8 @@ export const PROVINCE_DETAILS = {
     fullNameZh: '浙江省',
     capitalZh: '杭州',
     capitalLonLat: [120.155, 30.274],
-    heritageNoteZh: '越地营造精于穿斗抬梁与雕梁画栋，宁波保国寺北宋木构、东阳木雕与泰顺廊桥久负盛名。',
-    featuresZh: ['北宋宁波保国寺', '泰顺编梁木拱桥', '浙东台门民居'],
+    heritageNoteZh: '吴越山水营造之冠，杭州西湖雷峰塔以「古今双塔叠合」五重铜构飞檐辉映南屏，更有宁波保国寺北宋木构与泰顺木拱廊桥。',
+    featuresZh: ['西湖雷峰塔五重铜构', '北宋宁波保国寺', '泰顺编梁木拱桥', '浙东台门与江南水榭'],
   },
   anhui: {
     fullNameZh: '安徽省',
