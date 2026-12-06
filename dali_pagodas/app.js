@@ -103,8 +103,8 @@ function initDaliPagodasExhibition() {
   const camera = new THREE.PerspectiveCamera(
     DALI_HERO_CAMERA.fov,
     window.innerWidth / Math.max(1, window.innerHeight),
-    0.5,
-    3200
+    1.2,
+    1600
   );
   camera.position.set(...DALI_HERO_CAMERA.position);
 

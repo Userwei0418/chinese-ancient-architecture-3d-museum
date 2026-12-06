@@ -1,18 +1,19 @@
 /**
  * Dali Three Pagodas of Chongsheng Temple (`云南大理 · 崇圣寺三塔 · 唐南诏丰佑 824–859 / 宋大理国`)
- * Progressive 7-Stage Construction Controller & Real-Time Poetic Kinematics
+ * Progressive 7-Stage Construction Controller & Real-Time Poetic Kinematics (v2)
  */
 
 import { buildAllDaliStages, WATER_Y } from './dali_builders.js';
+import { animateBotanicalSway } from '../shared_assets/botanical_kit.js';
 
 const STAGE_THRESHOLDS = [
-  { start: 0.0, full: 0.9 }, // Stage 1: Cangshan Snow Peaks, Erhai Lake & Reflection Pool
-  { start: 1.0, full: 2.3 }, // Stage 2: Forecourt, Bai `"三滴水"` Garuda Screen Wall, Paifang & Gate Hall
-  { start: 2.4, full: 3.8 }, // Stage 3: Central Terrace, `"永镇山川"` Stele & Lower 8 Tiers of Qianxun Pagoda
+  { start: 0.0, full: 0.9 }, // Stage 1: Cangshan Snow Massif, Erhai Lake, Reflection Pool & Botanicals
+  { start: 1.0, full: 2.3 }, // Stage 2: Forecourt, Bai `"三滴水"` Garuda Screen Wall, Paifang, Gate Hall & Lions
+  { start: 2.4, full: 3.8 }, // Stage 3: Central Terrace, `"永镇山川"` Bixi Stele & Lower 8 Tiers of Qianxun Pagoda
   { start: 4.0, full: 5.4 }, // Stage 4: Upper Tiers 9–16 & Gilded Garuda Spire of Qianxun Pagoda
   { start: 5.6, full: 7.0 }, // Stage 5: North & South 10-Tier Song Octagonal Leaning Twin Pagodas
   { start: 7.2, full: 8.5 }, // Stage 6: Jianji Bell Pavilion, Bai Painted Side Halls & Rain-Copper Guanyin Hall
-  { start: 8.6, full: 9.8 }, // Stage 7: Erhai Sailboats, Egrets, Koi, Cangshan Jade-Belt Clouds & 28 Lanterns
+  { start: 8.6, full: 9.8 }, // Stage 7: Erhai Sailboats, Egrets, Koi, Feathered Jade-Belt Clouds & Stone Lanterns
 ];
 
 function smooth01(t) {
@@ -80,9 +81,9 @@ export class DaliPagodasController {
       wb.pivot.rotation.x = Math.cos(t * 1.85 + wb.phase) * 0.045;
     }
 
-    // 3. Gentle mountain wind in ancient Yunnan pines
-    for (const tr of this.animated.treeSwingers) {
-      tr.obj.rotation.z = Math.sin(t * 0.85 + tr.phase) * 0.012;
+    // 3. Shared zero-sphere botanical breeze sway (ancient cypress, camellias, willows, broadleaf)
+    if (this.animated.botanicalSwayTargets && this.animated.botanicalSwayTargets.length) {
+      animateBotanicalSway(this.animated.botanicalSwayTargets, t);
     }
 
     if (!this.stages[6].visible) return;
@@ -91,8 +92,8 @@ export class DaliPagodasController {
     for (const sb of this.animated.sailboats) {
       const waveZ = Math.sin(t * 0.045 * sb.speed + sb.phase) * sb.rangeZ;
       sb.mesh.position.z = sb.baseZ + waveZ;
-      sb.mesh.position.y = WATER_Y + Math.sin(t * 1.45 + sb.phase) * 0.06;
-      sb.mesh.rotation.z = Math.sin(t * 1.15 + sb.phase) * 0.025;
+      sb.mesh.position.y = WATER_Y + Math.sin(t * 1.45 + sb.phase) * 0.05;
+      sb.mesh.rotation.z = Math.sin(t * 1.15 + sb.phase) * 0.024;
       const velSign = Math.cos(t * 0.045 * sb.speed + sb.phase) >= 0 ? 1 : -1;
       sb.mesh.rotation.y = velSign > 0 ? 0 : Math.PI;
     }
@@ -117,13 +118,13 @@ export class DaliPagodasController {
       const ka = t * kf.speed + kf.phase;
       const kx = 40.0 + Math.cos(ka) * kf.rx;
       const kz = 22.0 + Math.sin(ka) * kf.rz;
-      kf.mesh.position.set(kx, WATER_Y - 0.06, kz);
+      kf.mesh.position.set(kx, WATER_Y - 0.04, kz);
       kf.mesh.rotation.y = Math.atan2(-Math.sin(ka) * kf.rx, Math.cos(ka) * kf.rz);
     }
 
-    // 7. Drifting Cangshan Jade-Belt Cloud Ribbons (`苍山玉带云`)
+    // 7. Drifting Feathered Cangshan Jade-Belt Cloud Ribbons (`苍山玉带云`)
     for (const cr of this.animated.cloudRibbons) {
-      cr.mesh.position.z = cr.baseZ + Math.sin(t * 0.12 + cr.phase) * 8.5;
+      cr.mesh.position.z = cr.baseZ + Math.sin(t * 0.11 + cr.phase) * 9.0;
     }
   }
 }

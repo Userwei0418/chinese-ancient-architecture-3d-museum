@@ -180,14 +180,15 @@ export function createDaliAtmosphere({
   if (!isSoftwareGl) {
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
-    sunLight.shadow.camera.near = 20;
-    sunLight.shadow.camera.far = 420;
-    sunLight.shadow.camera.left = -95;
-    sunLight.shadow.camera.right = 95;
-    sunLight.shadow.camera.top = 95;
-    sunLight.shadow.camera.bottom = -95;
-    sunLight.shadow.bias = -0.0005;
-    sunLight.shadow.normalBias = 0.025;
+    sunLight.shadow.camera.near = 60;
+    sunLight.shadow.camera.far = 320;
+    sunLight.shadow.camera.left = -92;
+    sunLight.shadow.camera.right = 92;
+    sunLight.shadow.camera.top = 92;
+    sunLight.shadow.camera.bottom = -92;
+    sunLight.shadow.bias = -0.00035;
+    sunLight.shadow.normalBias = 0.085;
+    sunLight.shadow.radius = 2.4;
   }
   scene.add(sunLight);
 
