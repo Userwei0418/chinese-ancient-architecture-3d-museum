@@ -101,6 +101,8 @@ function staticAssetsAndImportmapPlugin(): Plugin {
             req.url = `/yueyang-tower.html${search ? `?${search}` : ''}`;
           } else if (pathname === '/giant-wild-goose-pagoda' || pathname === '/giant-wild-goose-pagoda/' || pathname === '/dayanta' || pathname === '/dayanta/' || pathname === '/dayan-pagoda' || pathname === '/dayan-pagoda/' || pathname === '/xian' || pathname === '/xian/') {
             req.url = `/giant-wild-goose-pagoda.html${search ? `?${search}` : ''}`;
+          } else if (pathname === '/qufu-confucius-temple' || pathname === '/qufu-confucius-temple/' || pathname === '/qufu' || pathname === '/qufu/' || pathname === '/kongmiao' || pathname === '/kongmiao/' || pathname === '/dachengdian' || pathname === '/dachengdian/') {
+            req.url = `/qufu-confucius-temple.html${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -190,6 +192,7 @@ export default defineConfig({
         daliPagodas: resolve(rootDir, 'dali-pagodas.html'),
         yueyangTower: resolve(rootDir, 'yueyang-tower.html'),
         giantWildGoosePagoda: resolve(rootDir, 'giant-wild-goose-pagoda.html'),
+        qufuConfuciusTemple: resolve(rootDir, 'qufu-confucius-temple.html'),
       },
     },
   },

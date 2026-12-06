@@ -1,12 +1,11 @@
 /**
- * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十五大地域流派与十九座三维展馆`)
+ * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十六大地域流派与二十座三维展馆`)
  * 100% Pure Chinese Copy · Exact GPS Coordinates · Veil Title Card Metadata for Seamless Black-Screen Transitions
  */
 
 export const PASSIVE_PROVINCE_TINTS = {
   'ningxia-hui': '#46321d',
   'zhejiang': '#353e3d',
-  'shandong': '#353835',
   'henan': '#3b3228',
 };
 
@@ -205,6 +204,19 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [108.96, 34.22],
     labelSide: 'left',
     summaryZh: '盛唐长安晋昌坊大慈恩寺中轴伽蓝、七层棱锥收分方形楼阁砖塔、菱角牙子叠涩出檐与重檐庑殿堂宇',
+  },
+  {
+    id: 'qilu',
+    labelZh: '齐鲁',
+    fullTitleZh: '齐鲁礼制文庙与宫殿营造',
+    provinces: ['shandong'],
+    fill: '#5c461f',
+    activeFill: '#785c29',
+    beaconColor: '#f0c44d',
+    beaconRing: 'rgba(240, 196, 77, 0.42)',
+    lonLat: [116.99, 35.60],
+    labelSide: 'right',
+    summaryZh: '曲阜孔庙九进院落前殿后寝礼制中轴、十根高浮雕深镂空盘龙石柱、重檐明黄琉璃庑殿顶与杏坛攒尖亭',
   },
 ];
 
@@ -493,6 +505,21 @@ export const EXHIBITION_HALLS = [
     href: './giant-wild-goose-pagoda.html',
     aliases: ['/giant-wild-goose-pagoda.html', '/giant-wild-goose-pagoda', '/dayanta', '/dayan-pagoda', '/xian'],
     lonLat: [108.964, 34.219],
+  },
+  {
+    id: 'qufu-confucius-temple',
+    regionId: 'qilu',
+    provinceId: 'shandong',
+    shortNameZh: '曲阜孔庙',
+    titleZh: '曲阜 · 孔庙大成殿与杏坛',
+    eraZh: '前479 / 明清重檐',
+    locationZh: '山东济宁 · 曲阜阙里故宅',
+    veilEyebrowZh: '山东曲阜 · 阙里至圣文庙 · 前479 / 明清重檐',
+    veilTitleZh: '曲阜 · 孔庙大成殿与杏坛',
+    essenceZh: '东方三大殿之一、前檐十根高浮雕深镂空盘龙石柱、明黄琉璃重檐庑殿顶、杏坛重檐黄瓦攒尖亭与赑屃御碑亭',
+    href: './qufu-confucius-temple.html',
+    aliases: ['/qufu-confucius-temple.html', '/qufu-confucius-temple', '/qufu', '/kongmiao', '/dachengdian'],
+    lonLat: [116.990, 35.601],
   },
 ];
 

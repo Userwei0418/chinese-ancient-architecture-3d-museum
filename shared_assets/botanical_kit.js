@@ -1,24 +1,25 @@
 /**
- * Chinese Ancient Architecture 3D Museum — Shared Botanical & Foliage Kit (`公共园林花木资产库`)
- * Reusable across all 18 regional exhibition halls (`yueyang_tower`, `chengyang_bridge`,
- * `dujiangyan`, `hongcun_village`, `tengwang_pavilion`, `suzhou_garden`, etc.).
+ * Chinese Ancient Architecture 3D Museum — Shared Botanical & Foliage Kit (`公共园林花木资产库 v2`)
+ * Reusable across all regional exhibition halls (`qufu_confucius`, `yueyang_tower`, `dayan_pagoda`,
+ * `chengyang_bridge`, `dujiangyan`, `hongcun_village`, `tengwang_pavilion`, `suzhou_garden`, etc.).
  *
- * Includes:
- *   - 100% Procedural Canvas Alpha-Cutout Textures & PBR Materials:
- *       * `willowCurtain` (`万条垂下绿丝绦` 22-strand cascading lanceolate willow leaf curtain)
- *       * `willowCrownSpray` (`柳冠柔枝散叶簇` airy arching willow crown spray)
- *       * `broadleafSpray` (`古香樟/阔叶乔木散叶簇` layered sunlit broadleaf canopy spray)
- *       * `bambooCulm` (`粉节青竹竿`) & `bambooSpray` (`潇洒个字竹叶枝`)
- *       * `treeBark` (fissured ancient bark + relief bump) & `willowWhip` (supple olive shoot)
- *   - Organic Parametric Geometry Builders:
- *       * `createTaperedLimbGeometry` (fluted root flare & tapered curved trunks/boughs)
- *       * `createWillowCurtainGeometry` (3D parabolic cascading willow frond sheet)
- *       * `createCurvedSprayCardGeometry` (3D arched foliage spray card)
- *   - Museum-Grade Tree & Grove Builders + Grounded Breeze-Sway Animator:
- *       * `createSharedWeepingWillow` (zero solid spheres/cones; 2-tier independent curtain sway)
- *       * `createSharedBroadleafTree` (fluted trunk, tapered forked boughs & feathery alpha-cutout crown)
- *       * `createSharedBambooGrove` (arched segmented culms & feathered ink-wash bamboo leaf sprays)
- *       * `animateBotanicalSway` (smooth grounded breeze kinematics)
+ * Architecture & Zero-Balloon Discipline:
+ *   - ZERO solid `SphereGeometry` / `IcosahedronGeometry` canopy blobs anywhere!
+ *   - True 3-Order Organic Branching Skeleton (`根盘老爪` -> `苍干` -> `一级虬枝` -> `二级分枝` -> `三级细梢`).
+ *   - 3D Volumetric Multi-Plane Foliage & Blossom Clusters (`立体双交叉穹顶花叶团簇`) with
+ *     transferred outward hemispherical vertex normals (eliminates harsh flat-card lighting seams!)
+ *     and per-instance `setColorAt` inner-shade-to-sunlit-tip botanical depth!
+ *
+ * Exported Shared Builders:
+ *   - `createSharedBotanicalMaterials` (bark, ancient spiral cypress bark, willow, broadleaf,
+ *     bamboo, apricot/peach/plum blossom sprays, ancient cypress scale-leaf sprays)
+ *   - `createSharedBlossomTree` (`杏坛春杏 / 碧桃 / 古梅花树`)
+ *   - `createSharedAncientCypress` (`千年古桧柏 / 先师手植桧 / 坛庙苍柏`)
+ *   - `createSharedBroadleafTree` (`古香樟 / 千年古槐 / 阔叶乔木`)
+ *   - `createSharedWeepingWillow` (`万条垂下绿丝绦 · 临水垂柳`)
+ *   - `createSharedBambooGrove` (`湘妃斑竹 / 江南翠竹林`)
+ *   - `createSharedStoneTreeCurb` (`庭院青石/白石树池与沃土台`)
+ *   - `animateBotanicalSway` (smooth grounded breeze kinematics)
  */
 
 function makeCanvas(w, h) {
@@ -74,8 +75,31 @@ function enableShadows(obj, { cast = true, receive = true } = {}) {
   return obj;
 }
 
+/**
+ * Helper to create a single batched `InstancedMesh` with optional per-instance `setColorAt` shading.
+ */
+function emitColoredInstanced(THREE, parent, geo, mat, entries, { cast = true, receive = true } = {}) {
+  if (!entries.length) return null;
+  const im = new THREE.InstancedMesh(geo, mat, entries.length);
+  const col = new THREE.Color();
+  for (let i = 0; i < entries.length; i++) {
+    im.setMatrixAt(i, entries[i].matrix);
+    if (entries[i].color !== undefined) {
+      col.set(entries[i].color);
+      im.setColorAt(i, col);
+    }
+  }
+  im.instanceMatrix.needsUpdate = true;
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.computeBoundingSphere();
+  im.castShadow = cast;
+  im.receiveShadow = receive;
+  parent.add(im);
+  return im;
+}
+
 // ============================================================================
-// 1. PROCEDURAL CANVAS BOTANICAL TEXTURES
+// 1. PROCEDURAL CANVAS BOTANICAL TEXTURES (512px ALPHA-CUTOUT & BARK PBR)
 // ============================================================================
 
 export function buildSharedBarkPair(THREE, renderer, { repeat = [2, 3] } = {}) {
@@ -85,33 +109,93 @@ export function buildSharedBarkPair(THREE, renderer, { repeat = [2, 3] } = {}) {
   const cctx = colC.getContext('2d');
   const bctx = bumpC.getContext('2d');
   if (cctx && bctx) {
-    cctx.fillStyle = '#47372a';
+    cctx.fillStyle = '#4a392c';
     cctx.fillRect(0, 0, S, S);
-    bctx.fillStyle = '#707070';
+    bctx.fillStyle = '#727272';
     bctx.fillRect(0, 0, S, S);
 
-    // Deep vertical ancient-tree bark fissures & weathered moss highlights
-    for (let i = 0; i < 160; i++) {
+    // Deep vertical ancient-tree bark fissures, warm knots & weathered lichen highlights
+    for (let i = 0; i < 185; i++) {
       const gx = hash2(i, 1.9) * S;
-      const w = 1.5 + hash2(i, 7.3) * 4.5;
+      const w = 1.6 + hash2(i, 7.3) * 4.6;
       const isFissure = i % 3 === 0;
-      cctx.strokeStyle = isFissure ? '#231912' : i % 5 === 0 ? '#525d40' : '#65503e';
-      cctx.globalAlpha = isFissure ? 0.42 : 0.22;
+      cctx.strokeStyle = isFissure ? '#221710' : i % 7 === 0 ? '#556142' : '#6c5643';
+      cctx.globalAlpha = isFissure ? 0.46 : 0.24;
       cctx.lineWidth = w;
       cctx.beginPath();
       cctx.moveTo(gx, 0);
-      for (let y = 0; y <= S; y += 36) {
-        cctx.lineTo(gx + Math.sin(y * 0.025 + i * 1.3) * 5.5, y);
+      for (let y = 0; y <= S; y += 32) {
+        cctx.lineTo(gx + Math.sin(y * 0.025 + i * 1.3) * 6.0, y);
       }
       cctx.stroke();
 
-      bctx.strokeStyle = isFissure ? '#1e1e1e' : '#c8c8c8';
-      bctx.globalAlpha = 0.40;
+      bctx.strokeStyle = isFissure ? '#1a1a1a' : '#d2d2d2';
+      bctx.globalAlpha = 0.44;
       bctx.lineWidth = w;
       bctx.beginPath();
       bctx.moveTo(gx, 0);
-      for (let y = 0; y <= S; y += 36) {
-        bctx.lineTo(gx + Math.sin(y * 0.025 + i * 1.3) * 5.5, y);
+      for (let y = 0; y <= S; y += 32) {
+        bctx.lineTo(gx + Math.sin(y * 0.025 + i * 1.3) * 6.0, y);
+      }
+      bctx.stroke();
+    }
+
+    // Horizontal lenticels (`皮孔横纹`, authentic for apricot/cherry/plum & old timber!)
+    for (let k = 0; k < 110; k++) {
+      const lx = hash2(k, 4.7) * S;
+      const ly = hash2(k, 9.3) * S;
+      const lw = 8 + hash2(k, 2.1) * 18;
+      cctx.fillStyle = 'rgba(34, 22, 16, 0.34)';
+      cctx.fillRect(lx, ly, lw, 2.2);
+      bctx.fillStyle = 'rgba(42, 42, 42, 0.38)';
+      bctx.fillRect(lx, ly, lw, 2.4);
+    }
+
+    cctx.globalAlpha = 1.0;
+    bctx.globalAlpha = 1.0;
+  }
+  return {
+    map: finalizeRepeatTex(THREE, colC, renderer, { repeat, isColor: true }),
+    bumpMap: finalizeRepeatTex(THREE, bumpC, renderer, { repeat, isColor: false }),
+  };
+}
+
+/**
+ * Silvery-Weathered Spiral Ancient Temple Cypress Bark (`千年古桧左旋灰白树皮 · PBR + Bump`)
+ */
+export function buildSharedAncientCypressBarkPair(THREE, renderer, { repeat = [2, 3] } = {}) {
+  const S = 512;
+  const colC = makeCanvas(S, S);
+  const bumpC = makeCanvas(S, S);
+  const cctx = colC.getContext('2d');
+  const bctx = bumpC.getContext('2d');
+  if (cctx && bctx) {
+    cctx.fillStyle = '#857d6e';
+    cctx.fillRect(0, 0, S, S);
+    bctx.fillStyle = '#7c7c7c';
+    bctx.fillRect(0, 0, S, S);
+
+    for (let i = 0; i < 190; i++) {
+      const x0 = (i / 190) * S;
+      const w = 1.8 + (i % 4) * 1.1;
+      const isDark = i % 3 === 0;
+      cctx.strokeStyle = isDark ? '#423b32' : i % 3 === 1 ? '#b8b09f' : '#6a6255';
+      cctx.globalAlpha = isDark ? 0.52 : 0.36;
+      cctx.lineWidth = w;
+      cctx.beginPath();
+      cctx.moveTo(x0, 0);
+      for (let y = 0; y <= S; y += 28) {
+        cctx.lineTo((x0 + y * 0.34 + Math.sin(y * 0.04 + i) * 5.5) % S, y);
+      }
+      cctx.stroke();
+
+      bctx.strokeStyle = isDark ? '#202020' : '#d8d8d8';
+      bctx.globalAlpha = 0.45;
+      bctx.lineWidth = w;
+      bctx.beginPath();
+      bctx.moveTo(x0, 0);
+      for (let y = 0; y <= S; y += 28) {
+        bctx.lineTo((x0 + y * 0.34 + Math.sin(y * 0.04 + i) * 5.5) % S, y);
       }
       bctx.stroke();
     }
@@ -122,6 +206,294 @@ export function buildSharedBarkPair(THREE, renderer, { repeat = [2, 3] } = {}) {
     map: finalizeRepeatTex(THREE, colC, renderer, { repeat, isColor: true }),
     bumpMap: finalizeRepeatTex(THREE, bumpC, renderer, { repeat, isColor: false }),
   };
+}
+
+/**
+ * Rich 512px Flowering Blossom Spray Texture (`杏花/桃花/梅花繁花枝簇 · Alpha-Cutout`)
+ * Draws organic crooked dark twigs, crimson calyces (`红萼`), multi-shaded 5-petal flowers,
+ * golden stamen clusters (`金蕊`), unopened pink buds (`花蕾`) & tender spring leaves!
+ */
+export function buildSharedBlossomSprayTexture(
+  THREE,
+  renderer,
+  { species = 'apricot' } = {}
+) {
+  const S = 512;
+  const c = makeCanvas(S, S);
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, S, S);
+
+    const palettes = {
+      apricot: {
+        // Authentic Chinese Apricot Blossom (`杏花白里透粉·红萼金蕊`)
+        petals: ['#fff7f8', '#fdecef', '#f9dce2', '#f4cad4', '#ffeef1'],
+        innerTint: '#df8c9c',
+        calyx: '#992f3b',
+        bud: '#dc7387',
+        stamen: '#f4c85b',
+        leaves: ['#548241', '#699950', '#456f36'],
+      },
+      peach: {
+        // Spring Peach Blossom (`灼灼碧桃`)
+        petals: ['#ffd2df', '#f9b3c8', '#f295b3', '#ffe3ec', '#ec7fa4'],
+        innerTint: '#c94c76',
+        calyx: '#8c243a',
+        bud: '#d64572',
+        stamen: '#f7d066',
+        leaves: ['#477a39', '#5d9148', '#39662d'],
+      },
+      plum: {
+        // Winter Plum Blossom (`傲雪红梅`)
+        petals: ['#e65c78', '#f27991', '#d14361', '#f99bae', '#bf3351'],
+        innerTint: '#8e1b33',
+        calyx: '#6b1c26',
+        bud: '#a8223d',
+        stamen: '#fce086',
+        leaves: ['#436e38', '#528044', '#34592c'],
+      },
+    };
+    const pal = palettes[species] || palettes.apricot;
+
+    // 1. Draw organic forked crooked twigs (`曲折花枝`) radiating from lower-center
+    const twigNodes = [];
+    const mainTwigs = 9;
+    for (let b = 0; b < mainTwigs; b++) {
+      const a0 = -Math.PI * 0.90 + (b / (mainTwigs - 1)) * Math.PI * 0.80 + (hash2(b, 1.3) - 0.5) * 0.14;
+      const len = 148 + hash2(b, 3.7) * 68;
+      const sx = S * 0.5 + (hash2(b, 2.1) - 0.5) * 34;
+      const sy = S * 0.84 + (hash2(b, 5.4) - 0.5) * 20;
+      const mx = sx + Math.cos(a0 + 0.14) * len * 0.52;
+      const my = sy + Math.sin(a0 - 0.10) * len * 0.56;
+      const ex = sx + Math.cos(a0) * len;
+      const ey = sy + Math.sin(a0) * len;
+
+      ctx.strokeStyle = b % 2 === 0 ? '#4b372c' : '#3a2a21';
+      ctx.lineWidth = 3.2 - (b % 3) * 0.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(mx, my, ex, ey);
+      ctx.stroke();
+
+      // Forked sub-twig
+      const subA = a0 + (b % 2 === 0 ? 0.46 : -0.46);
+      const subLen = len * 0.48;
+      const subEx = mx + Math.cos(subA) * subLen;
+      const subEy = my + Math.sin(subA) * subLen;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      ctx.lineTo(subEx, subEy);
+      ctx.stroke();
+
+      // Collect anchor points along both primary & secondary twigs
+      for (let k = 0; k < 12; k++) {
+        const t = 0.14 + (k / 11) * 0.88;
+        const omt = 1 - t;
+        const px = omt * omt * sx + 2 * omt * t * mx + t * t * ex;
+        const py = omt * omt * sy + 2 * omt * t * my + t * t * ey;
+        twigNodes.push({
+          x: px + (hash2(b * 13 + k, 2.9) - 0.5) * 38,
+          y: py + (hash2(b * 17 + k, 7.1) - 0.5) * 38,
+          a: a0,
+          seed: b * 31 + k * 7,
+          edge: t > 0.78,
+        });
+      }
+      for (let k = 0; k < 5; k++) {
+        const t = 0.25 + (k / 4) * 0.75;
+        twigNodes.push({
+          x: mx + (subEx - mx) * t + (hash2(b * 23 + k, 4.3) - 0.5) * 28,
+          y: my + (subEy - my) * t + (hash2(b * 19 + k, 8.9) - 0.5) * 28,
+          a: subA,
+          seed: b * 41 + k * 11,
+          edge: t > 0.72,
+        });
+      }
+    }
+
+    // Helper: draw one richly shaded 5-petal blossom (`五瓣重蕊花朵`)
+    const drawBlossom = (x, y, r, rot, seed, isBackLayer = false) => {
+      // Keep cleanly inside canvas bounds so zero clipped flat edges occur
+      if (x < r + 6 || x > S - r - 6 || y < r + 6 || y > S - r - 6) return;
+
+      // Crimson calyx peeking underneath (`红萼`)
+      ctx.fillStyle = pal.calyx;
+      for (let cIdx = 0; cIdx < 5; cIdx++) {
+        const ca = rot + ((cIdx + 0.5) / 5) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.ellipse(
+          x + Math.cos(ca) * r * 0.56,
+          y + Math.sin(ca) * r * 0.56,
+          r * 0.34,
+          r * 0.16,
+          ca,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+
+      // 5 rounded overlapping petals with soft inner blush shading
+      const petalCol = pal.petals[Math.floor(hash2(seed, 1.7) * pal.petals.length)];
+      for (let p = 0; p < 5; p++) {
+        const pa = rot + (p / 5) * Math.PI * 2;
+        const px = x + Math.cos(pa) * r * 0.68;
+        const py = y + Math.sin(pa) * r * 0.68;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(pa);
+        ctx.fillStyle = isBackLayer ? pal.petals[3] : petalCol;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.64, r * 0.54, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Delicate translucent pink blush near petal base
+        ctx.fillStyle = pal.innerTint;
+        ctx.globalAlpha = isBackLayer ? 0.32 : 0.24;
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.24, 0, r * 0.36, r * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Warm rosy throat & tiny clustered golden anthers (`金蕊`)
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = pal.innerTint;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = pal.stamen;
+      for (let st = 0; st < 6; st++) {
+        const sa = rot + (st / 6) * Math.PI * 2 + 0.3;
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(sa) * r * 0.24, y + Math.sin(sa) * r * 0.24, Math.max(1.2, r * 0.11), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    // 2. Back layer: shaded blossoms & tender pointed spring-green leaves (`嫩芽初叶`)
+    for (let i = 0; i < twigNodes.length; i++) {
+      const n = twigNodes[i];
+      if (i % 6 === 0) {
+        const leafR = 11 + hash2(n.seed, 6.2) * 8;
+        if (n.x > 24 && n.x < S - 24 && n.y > 24 && n.y < S - 24) {
+          ctx.save();
+          ctx.translate(n.x, n.y);
+          ctx.rotate(n.a + (hash2(n.seed, 3.1) - 0.5) * 1.4);
+          ctx.fillStyle = pal.leaves[i % pal.leaves.length];
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(leafR * 0.85, -leafR * 0.45, leafR * 1.85, 0);
+          ctx.quadraticCurveTo(leafR * 0.85, leafR * 0.45, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (i % 3 === 0) {
+        drawBlossom(
+          n.x + (hash2(n.seed, 8.1) - 0.5) * 14,
+          n.y + (hash2(n.seed, 9.4) - 0.5) * 14,
+          9.5 + hash2(n.seed, 2.3) * 4.5,
+          hash2(n.seed, 5.1) * Math.PI * 2,
+          n.seed + 5,
+          true
+        );
+      }
+    }
+
+    // 3. Foreground layer: crisp luminous 5-petal flowers & rosy buds (`含苞红蕾`)
+    for (let i = 0; i < twigNodes.length; i++) {
+      const n = twigNodes[i];
+      if (n.edge && i % 4 === 0) {
+        // Unopened crimson-pink oval bud near twig tips
+        if (n.x > 16 && n.x < S - 16 && n.y > 16 && n.y < S - 16) {
+          ctx.save();
+          ctx.translate(n.x, n.y);
+          ctx.rotate(n.a);
+          ctx.fillStyle = pal.calyx;
+          ctx.beginPath();
+          ctx.ellipse(-3, 0, 5.5, 4.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = pal.bud;
+          ctx.beginPath();
+          ctx.ellipse(3.5, 0, 6.2, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      } else {
+        const r = (n.edge ? 8.2 : 10.6) + hash2(n.seed, 4.1) * 4.8;
+        drawBlossom(n.x, n.y, r, hash2(n.seed, 6.8) * Math.PI * 2, n.seed, false);
+      }
+    }
+  }
+  return finalizeAlphaTex(THREE, c, renderer);
+}
+
+/**
+ * Rich 512px Ancient Temple Cypress Scale-Leaf Cloud Pad Texture (`千年古柏鳞叶云片 · Alpha-Cutout`)
+ */
+export function buildSharedCypressSprayTexture(
+  THREE,
+  renderer,
+  {
+    palette = ['#132c1d', '#1b3e27', '#255031', '#31623a', '#427646', '#558b52'],
+  } = {}
+) {
+  const S = 512;
+  const c = makeCanvas(S, S);
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, S, S);
+
+    // Radiating fine reddish-brown cypress branchlets
+    for (let b = 0; b < 13; b++) {
+      const a = -Math.PI * 0.94 + (b / 12) * Math.PI * 0.88 + (hash2(b, 2.2) - 0.5) * 0.12;
+      const len = 142 + hash2(b, 5.5) * 62;
+      const sx = S * 0.5 + (hash2(b, 1.1) - 0.5) * 28;
+      const sy = S * 0.86;
+      const ex = sx + Math.cos(a) * len;
+      const ey = sy + Math.sin(a) * len;
+
+      ctx.strokeStyle = '#473629';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + Math.cos(a) * len * 0.5, sy + Math.sin(a) * len * 0.55, ex, ey);
+      ctx.stroke();
+
+      // Overlapping feathery cypress scale-leaf fans (`鳞叶羽片`)
+      for (let k = 0; k < 24; k++) {
+        const t = 0.16 + (k / 23) * 0.86;
+        const px = sx + Math.cos(a) * len * t + (hash2(b * 17 + k, 3.3) - 0.5) * 38;
+        const py = sy + Math.sin(a) * len * t + (hash2(b * 11 + k, 7.9) - 0.5) * 34;
+        if (px < 22 || px > S - 22 || py < 22 || py > S - 22) continue;
+
+        const baseAng = a + (hash2(b * 7 + k, 9.1) - 0.5) * 0.85;
+        const shadeIdx = Math.min(
+          palette.length - 1,
+          Math.floor((1 - py / S) * 3.8 + hash2(b, k) * 2.4)
+        );
+        ctx.fillStyle = palette[shadeIdx];
+
+        // 3-frond miniature cypress scale fan
+        for (const df of [-0.36, 0, 0.36]) {
+          const fl = (13.5 + hash2(b + k, df + 3) * 7.5) * (df === 0 ? 1.18 : 0.88);
+          const fw = 4.4;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(baseAng + df);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(fl * 0.55, -fw, fl, 0);
+          ctx.quadraticCurveTo(fl * 0.55, fw, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+  }
+  return finalizeAlphaTex(THREE, c, renderer);
 }
 
 /**
@@ -143,12 +515,11 @@ export function buildSharedWillowCurtainTexture(
     const strandCount = 22;
     for (let i = 0; i < strandCount; i++) {
       const x0 = 14 + (i / (strandCount - 1)) * (S - 28) + Math.sin(i * 2.1) * 5;
-      const maxY = 355 + ((i * 37) % 145); // staggered natural lengths (`355..500px`), never a flat cut bottom!
+      const maxY = 355 + ((i * 37) % 145);
       const swayAmp = 6 + (i % 4) * 3.2;
       const swayPhase = i * 1.35;
       const stemXAt = (y) => x0 + Math.sin((y / S) * Math.PI * 1.65 + swayPhase) * swayAmp * (y / S);
 
-      // Golden-olive flexible willow whip-twig (`柔条柳枝`)
       ctx.strokeStyle = i % 2 === 0 ? '#6e7538' : '#596630';
       ctx.lineWidth = 1.9;
       ctx.beginPath();
@@ -159,7 +530,6 @@ export function buildSharedWillowCurtainTexture(
       }
       ctx.stroke();
 
-      // Alternating narrow pointed lanceolate willow leaves (`眉叶细柳`) cascading down the twig
       const leafStep = 9.2;
       for (let y = 8; y < maxY - 4; y += leafStep) {
         const vProg = y / maxY;
@@ -184,7 +554,6 @@ export function buildSharedWillowCurtainTexture(
           ctx.quadraticCurveTo(leafLen * 0.45, leafWid, 0, 0);
           ctx.fill();
 
-          // Sunlit midrib vein
           ctx.strokeStyle = 'rgba(186, 220, 122, 0.48)';
           ctx.lineWidth = 0.65;
           ctx.beginPath();
@@ -254,45 +623,61 @@ export function buildSharedWillowCrownSprayTexture(
 }
 
 /**
- * Airy Broadleaf / Camphor Crown Leaf-Spray Texture (`古香樟散叶簇 · Alpha-Cutout`)
+ * Upgraded 512px Airy Broadleaf / Camphor / Scholar Tree Leaf-Spray Texture (`古香樟/古槐散叶簇 · Alpha-Cutout`)
  */
 export function buildSharedBroadleafSprayTexture(
   THREE,
   renderer,
-  { palette = ['#214a2b', '#2d5f34', '#3c733d', '#4e8747', '#639b53'] } = {}
+  { palette = ['#1f4528', '#2b5932', '#396e3b', '#4b8345', '#619952', '#76ab60'] } = {}
 ) {
-  const S = 384;
+  const S = 512;
   const c = makeCanvas(S, S);
   const ctx = c.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, S, S);
-    for (let b = 0; b < 10; b++) {
-      const a = -Math.PI * 0.90 + (b / 9) * Math.PI * 0.80;
-      const len = 132 + (b % 3) * 22;
-      const ex = 192 + Math.cos(a) * len;
-      const ey = 342 + Math.sin(a) * len;
+    for (let b = 0; b < 11; b++) {
+      const a = -Math.PI * 0.90 + (b / 10) * Math.PI * 0.80 + (hash2(b, 1.9) - 0.5) * 0.12;
+      const len = 158 + (b % 3) * 28;
+      const sx = S * 0.5 + (hash2(b, 4.1) - 0.5) * 24;
+      const sy = S * 0.87;
+      const ex = sx + Math.cos(a) * len;
+      const ey = sy + Math.sin(a) * len;
+
       ctx.strokeStyle = '#473626';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(192, 354);
-      ctx.quadraticCurveTo(192 + Math.cos(a) * len * 0.5, 346 + Math.sin(a) * len * 0.55, ex, ey);
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + Math.cos(a) * len * 0.5, sy + Math.sin(a) * len * 0.55, ex, ey);
       ctx.stroke();
 
-      for (let k = 0; k < 15; k++) {
-        const kt = 0.22 + (k / 14) * 0.84;
-        const lx = 192 + Math.cos(a) * len * kt + (((b * 7 + k * 13) % 9) - 4) * 7.5;
-        const ly = 346 + Math.sin(a) * len * kt + (((b * 11 + k * 5) % 9) - 4) * 7.5;
-        const la = a + (((k * 5 + b) % 7) - 3) * 0.38;
-        const r = 13.5 + ((b + k) % 3) * 3.8;
+      for (let k = 0; k < 20; k++) {
+        const kt = 0.18 + (k / 19) * 0.84;
+        const lx = sx + Math.cos(a) * len * kt + (hash2(b * 13 + k, 2.3) - 0.5) * 44;
+        const ly = sy + Math.sin(a) * len * kt + (hash2(b * 7 + k, 6.7) - 0.5) * 42;
+        if (lx < 22 || lx > S - 22 || ly < 22 || ly > S - 22) continue;
+
+        const la = a + (hash2(b + k * 3, 5.1) - 0.5) * 1.45;
+        const r = 13.5 + ((b + k) % 4) * 3.2;
+        const shadeIdx = Math.min(
+          palette.length - 1,
+          Math.floor((1 - ly / S) * 3.8 + hash2(b * 3, k) * 2.2)
+        );
         ctx.save();
         ctx.translate(lx, ly);
         ctx.rotate(la);
-        ctx.fillStyle = palette[(b * 3 + k) % palette.length];
+        ctx.fillStyle = palette[shadeIdx];
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(r * 0.82, -r * 0.48, r * 1.78, 0);
+        ctx.quadraticCurveTo(r * 0.82, -r * 0.48, r * 1.82, 0);
         ctx.quadraticCurveTo(r * 0.82, r * 0.48, 0, 0);
         ctx.fill();
+        // Subtle leaf midrib vein
+        ctx.strokeStyle = 'rgba(176, 214, 134, 0.28)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.lineTo(r * 1.48, 0);
+        ctx.stroke();
         ctx.restore();
       }
     }
@@ -370,18 +755,29 @@ export function buildSharedBambooSprayTexture(THREE, renderer) {
  */
 export function createSharedBotanicalMaterials(THREE, renderer, opts = {}) {
   const barkPair = buildSharedBarkPair(THREE, renderer);
+  const ancientCypressBarkPair = buildSharedAncientCypressBarkPair(THREE, renderer);
   const willowCurtainTex = buildSharedWillowCurtainTexture(THREE, renderer, opts);
   const willowCrownSprayTex = buildSharedWillowCrownSprayTexture(THREE, renderer, opts);
   const broadleafSprayTex = buildSharedBroadleafSprayTexture(THREE, renderer, opts);
+  const cypressSprayTex = buildSharedCypressSprayTexture(THREE, renderer, opts);
+  const apricotBlossomTex = buildSharedBlossomSprayTexture(THREE, renderer, { species: 'apricot' });
+  const peachBlossomTex = buildSharedBlossomSprayTexture(THREE, renderer, { species: 'peach' });
+  const plumBlossomTex = buildSharedBlossomSprayTexture(THREE, renderer, { species: 'plum' });
   const bambooCulmTex = buildSharedBambooCulmTexture(THREE, renderer);
   const bambooSprayTex = buildSharedBambooSprayTexture(THREE, renderer);
 
   const textures = [
     barkPair.map,
     barkPair.bumpMap,
+    ancientCypressBarkPair.map,
+    ancientCypressBarkPair.bumpMap,
     willowCurtainTex,
     willowCrownSprayTex,
     broadleafSprayTex,
+    cypressSprayTex,
+    apricotBlossomTex,
+    peachBlossomTex,
+    plumBlossomTex,
     bambooCulmTex,
     bambooSprayTex,
   ];
@@ -390,8 +786,15 @@ export function createSharedBotanicalMaterials(THREE, renderer, opts = {}) {
     treeBark: new THREE.MeshStandardMaterial({
       map: barkPair.map,
       bumpMap: barkPair.bumpMap,
-      bumpScale: 0.052,
-      roughness: 0.88,
+      bumpScale: 0.056,
+      roughness: 0.89,
+      metalness: 0.02,
+    }),
+    ancientCypressBark: new THREE.MeshStandardMaterial({
+      map: ancientCypressBarkPair.map,
+      bumpMap: ancientCypressBarkPair.bumpMap,
+      bumpScale: 0.064,
+      roughness: 0.90,
       metalness: 0.02,
     }),
     willowWhip: new THREE.MeshStandardMaterial({
@@ -417,12 +820,45 @@ export function createSharedBotanicalMaterials(THREE, renderer, opts = {}) {
     }),
     broadleafSpray: new THREE.MeshStandardMaterial({
       map: broadleafSprayTex,
-      alphaTest: 0.30,
+      alphaTest: 0.34,
+      side: THREE.DoubleSide,
+      shadowSide: THREE.DoubleSide,
+      roughness: 0.74,
+      metalness: 0.02,
+    }),
+    cypressSpray: new THREE.MeshStandardMaterial({
+      map: cypressSprayTex,
+      alphaTest: 0.34,
+      side: THREE.DoubleSide,
+      shadowSide: THREE.DoubleSide,
+      roughness: 0.76,
+      metalness: 0.02,
+    }),
+    apricotBlossomSpray: new THREE.MeshStandardMaterial({
+      map: apricotBlossomTex,
+      alphaTest: 0.34,
       side: THREE.DoubleSide,
       shadowSide: THREE.DoubleSide,
       roughness: 0.72,
-      metalness: 0.02,
+      metalness: 0.01,
     }),
+    peachBlossomSpray: new THREE.MeshStandardMaterial({
+      map: peachBlossomTex,
+      alphaTest: 0.34,
+      side: THREE.DoubleSide,
+      shadowSide: THREE.DoubleSide,
+      roughness: 0.72,
+      metalness: 0.01,
+    }),
+    plumBlossomSpray: new THREE.MeshStandardMaterial({
+      map: plumBlossomTex,
+      alphaTest: 0.34,
+      side: THREE.DoubleSide,
+      shadowSide: THREE.DoubleSide,
+      roughness: 0.74,
+      metalness: 0.01,
+    }),
+    // Legacy compatibility alias (no longer rendered as a naked sphere in shared builders)
     broadleafCore: new THREE.MeshStandardMaterial({
       color: 0x2d5b33,
       roughness: 0.84,
@@ -540,6 +976,92 @@ export function createCurvedSprayCardGeometry(THREE, w = 1.56, h = 1.32, arch = 
 }
 
 /**
+ * Volumetric 3D Crossed-Dome Foliage & Blossom Cluster Geometry (`立体多面穹顶花叶团簇`)
+ *
+ * Combines 3 radially crossed arched alpha-cutout planes + 1 angled crown cap plane into a
+ * single indexed BufferGeometry, then transfers **smooth outward hemispherical canopy normals**
+ * onto every vertex. Sunlight wraps seamlessly across the entire cluster from every viewing
+ * angle (ground, eye-level, aerial) with ZERO plastic sphere silhouette and ZERO flat-card seams!
+ */
+export function createVolumetricFoliageClusterGeometry(
+  THREE,
+  { width = 1.52, height = 1.38, dome = 0.22, flatBias = 1.0 } = {}
+) {
+  const verts = [];
+  const norms = [];
+  const uvs = [];
+  const indices = [];
+
+  const planes = [
+    { yaw: 0.0, pitch: 0.24 * flatBias, roll: 0.06, sx: 1.0, sy: 1.0, ox: 0, oy: 0, oz: 0 },
+    { yaw: 1.08, pitch: 0.30 * flatBias, roll: -0.08, sx: 0.96, sy: 0.94, ox: 0.04, oy: 0.02, oz: -0.03 },
+    { yaw: -1.04, pitch: 0.28 * flatBias, roll: 0.07, sx: 0.94, sy: 0.92, ox: -0.04, oy: 0.03, oz: 0.03 },
+    // Crown-cap plane angled upward so top-down aerial angles also see rich dense blossoms/leaves!
+    { yaw: 0.52, pitch: 1.02, roll: 0.0, sx: 0.90, sy: 0.88, ox: 0, oy: height * 0.14, oz: 0 },
+  ];
+
+  const mat = new THREE.Matrix4();
+  const euler = new THREE.Euler();
+  const quat = new THREE.Quaternion();
+  const scaleV = new THREE.Vector3();
+  const posV = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  const nCenter = new THREE.Vector3(0, -height * 0.28, 0);
+  const nVec = new THREE.Vector3();
+
+  let vertOffset = 0;
+
+  for (const cfg of planes) {
+    const base = new THREE.PlaneGeometry(width, height, 3, 3);
+    const pAttr = base.attributes.position;
+    const uvAttr = base.attributes.uv;
+    const idxAttr = base.index;
+
+    // Arch each card subtly around its center
+    for (let i = 0; i < pAttr.count; i++) {
+      const x = pAttr.getX(i);
+      const y = pAttr.getY(i);
+      const nx = x / (width * 0.5);
+      const ny = y / (height * 0.5);
+      const z = -dome * (nx * nx * 0.55 + ny * ny * 0.45);
+      pAttr.setZ(i, z);
+    }
+
+    euler.set(cfg.pitch, cfg.yaw, cfg.roll, 'YXZ');
+    quat.setFromEuler(euler);
+    scaleV.set(cfg.sx, cfg.sy, 1.0);
+    posV.set(cfg.ox, cfg.oy, cfg.oz);
+    mat.compose(posV, quat, scaleV);
+
+    for (let i = 0; i < pAttr.count; i++) {
+      v.fromBufferAttribute(pAttr, i).applyMatrix4(mat);
+      verts.push(v.x, v.y, v.z);
+      uvs.push(uvAttr.getX(i), uvAttr.getY(i));
+
+      // Outward hemispherical normal biased upward for soft sunlight wrap!
+      nVec.subVectors(v, nCenter);
+      nVec.y += height * 0.34;
+      nVec.normalize();
+      norms.push(nVec.x, nVec.y, nVec.z);
+    }
+
+    for (let i = 0; i < idxAttr.count; i++) {
+      indices.push(idxAttr.getX(i) + vertOffset);
+    }
+    vertOffset += pAttr.count;
+    base.dispose();
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(norms, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+/**
  * Curved 3D Parabolic Cascading Willow Curtain Sheet (`立体抛物垂柳丝绦帘`)
  * Top edge (`y = 0, uv.y = 1`) anchors to an upper willow bough; bottom flares into feathered tips.
  */
@@ -565,8 +1087,512 @@ export function createWillowCurtainGeometry(
 }
 
 // ============================================================================
-// 3. SHARED MUSEUM-GRADE TREE & BAMBOO GROVE BUILDERS
+// 3. SHARED MUSEUM-GRADE TREE, CURB & BAMBOO GROVE BUILDERS
 // ============================================================================
+
+/**
+ * Reusable Classical Courtyard Carved Stone Tree-Well Curb (`青石/白石树池与沃土台`)
+ * Grounds courtyard trees in rich garden earth ringed by beveled cut-stone curbing.
+ */
+export function createSharedStoneTreeCurb(
+  THREE,
+  materials,
+  {
+    radius = 1.48,
+    height = 0.34,
+    sides = 8,
+    stoneMat = null,
+    earthMat = null,
+  } = {}
+) {
+  const g = new THREE.Group();
+  g.name = 'shared_stone_tree_curb';
+
+  const sMat =
+    stoneMat ||
+    materials.carvedMarbleLight ||
+    materials.whiteMarble ||
+    materials.bluestone ||
+    materials.qiluLimestone ||
+    materials.treeBark;
+  const eMat =
+    earthMat ||
+    materials.earthMeadow ||
+    materials.bluestoneDark ||
+    materials.treeBark;
+
+  // Outer carved curb body
+  const outer = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius + 0.12, height, sides),
+    sMat
+  );
+  outer.position.y = height * 0.5;
+  g.add(outer);
+
+  // Beveled coping cap ring (`压顶石线脚`)
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(radius - 0.05, 0.085, 6, sides),
+    sMat
+  );
+  rim.rotation.x = Math.PI * 0.5;
+  rim.rotation.z = Math.PI / sides;
+  rim.position.y = height + 0.02;
+  g.add(rim);
+
+  // Recessed garden earth mound (`沃土花坛`)
+  const earth = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius - 0.16, radius - 0.14, height - 0.04, sides),
+    eMat
+  );
+  earth.position.y = (height - 0.04) * 0.5 + 0.04;
+  g.add(earth);
+
+  return enableShadows(g);
+}
+
+/**
+ * Museum-Grade Chinese Flowering Blossom Tree (`杏坛春杏 / 碧桃 / 傲雪红梅 · 公共花木资产`)
+ *
+ * Zero solid spheres! Built from:
+ *   1. Four gnarled gripping root buttresses (`根盘`)
+ *   2. Sinuous gnarled fissured trunk with main fork burl (`苍干老瘤`)
+ *   3. 6 asymmetric Order-1 curved primary boughs (`一级虬枝`)
+ *   4. 14–16 forked Order-2 crooked branches + fine dark terminal twigs (`二三级花枝`)
+ *   5. 56 instanced 3D volumetric hemispherical-normal blossom clouds (`InstancedMesh`, 1 draw call!)
+ *      with per-instance `setColorAt` inner-rose-shade to sunlit-blush-ivory depth!
+ */
+export function createSharedBlossomTree(
+  THREE,
+  materials,
+  { scale = 1.0, seed = 0, species = 'apricot', sprayMat = null } = {}
+) {
+  const g = new THREE.Group();
+  g.name = `shared_blossom_tree_${species}`;
+
+  const barkMat = materials.treeBark || materials.treeTrunk;
+  const speciesMatMap = {
+    apricot: materials.apricotBlossomSpray || materials.apricotSpray,
+    peach: materials.peachBlossomSpray || materials.apricotBlossomSpray,
+    plum: materials.plumBlossomSpray || materials.apricotBlossomSpray,
+  };
+  const blossomMat = sprayMat || speciesMatMap[species] || materials.apricotBlossomSpray;
+
+  // Palette tint bounds for per-instance `setColorAt` canopy AO (inner shaded -> outer sunlit)
+  const shadeInner =
+    species === 'plum' ? 0xd9a6b0 : species === 'peach' ? 0xe0b2c0 : 0xe3c2ca;
+  const shadeMid =
+    species === 'plum' ? 0xf2d0d8 : species === 'peach' ? 0xf5d7e1 : 0xf7e4e8;
+  const shadeSun = 0xffffff;
+
+  // 1. Four Gnarled Surface Root Buttresses gripping the earth
+  for (let r = 0; r < 4; r++) {
+    const ra = (r / 4) * Math.PI * 2 + 0.35 + seed * 0.8;
+    const rLen = 0.50 + hash2(r + seed, 2.3) * 0.18;
+    const rootGeo = createTaperedLimbGeometry(
+      THREE,
+      [
+        new THREE.Vector3(Math.cos(ra) * 0.08, 0.56, Math.sin(ra) * 0.08),
+        new THREE.Vector3(Math.cos(ra) * (rLen * 0.56), 0.18, Math.sin(ra) * (rLen * 0.56)),
+        new THREE.Vector3(Math.cos(ra) * rLen, -0.02, Math.sin(ra) * rLen),
+      ],
+      0.105,
+      0.030,
+      6,
+      6
+    );
+    g.add(new THREE.Mesh(rootGeo, barkMat));
+  }
+
+  // 2. Sinuous Leaning Gnarled Ancient Fruit-Tree Trunk (`苍老斜干`)
+  const leanX = Math.sin(seed * 2.13) * 0.44;
+  const leanZ = Math.cos(seed * 1.71) * 0.34;
+  const trunkPts = [
+    new THREE.Vector3(0, -0.04, 0),
+    new THREE.Vector3(leanX * 0.32 + 0.09, 0.85, leanZ * 0.32 - 0.06),
+    new THREE.Vector3(leanX * 0.72 - 0.06, 1.72, leanZ * 0.72 + 0.08),
+    new THREE.Vector3(leanX, 2.48, leanZ),
+  ];
+  g.add(new THREE.Mesh(createTaperedLimbGeometry(THREE, trunkPts, 0.28, 0.145, 12, 9, 0.18), barkMat));
+
+  // Subtle gnarled fork knot burl where primary boughs split (`老杏盘结树瘤`)
+  const burl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.165, 1), barkMat);
+  burl.scale.set(1.12, 0.78, 1.06);
+  burl.position.set(leanX, 2.40, leanZ);
+  g.add(burl);
+
+  // 3. Upper Crown Group (grounded pivot at main fork for gentle spring-breeze sway)
+  const canopy = new THREE.Group();
+  canopy.position.set(leanX, 2.42, leanZ);
+  g.add(canopy);
+
+  const clusterGeo = createVolumetricFoliageClusterGeometry(THREE, {
+    width: 1.44,
+    height: 1.24,
+    dome: 0.22,
+    flatBias: 0.92,
+  });
+  const clusterEntries = [];
+  const dummy = new THREE.Object3D();
+
+  const pushCluster = (x, y, z, scaleVal, yaw, pitch, roll, colorHex) => {
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(pitch, yaw, roll);
+    dummy.scale.set(scaleVal * 1.06, scaleVal * 0.92, scaleVal * 1.04);
+    dummy.updateMatrix();
+    clusterEntries.push({ matrix: dummy.matrix.clone(), color: colorHex });
+  };
+
+  // 4. Order-1 Curved Primary Boughs (6 asymmetric limbs) + Order-2 Forked Sub-Branches + Order-3 Twigs
+  const boughCount = 6;
+  for (let b = 0; b < boughCount; b++) {
+    const a = (b / boughCount) * Math.PI * 2 + seed * 0.77 + (hash2(b, seed) - 0.5) * 0.24;
+    const isUpperLeader = b % 3 === 0;
+    const reach = (isUpperLeader ? 1.55 : 2.05) + hash2(b + seed, 4.1) * 0.42;
+    const h = (isUpperLeader ? 1.88 : 1.18) + hash2(b + seed, 6.7) * 0.44;
+    const startY = -0.14 + (b % 3) * 0.11;
+
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    const midX = ca * reach * 0.52 + Math.sin(a) * ((b % 2 === 0 ? 1 : -1) * 0.22);
+    const midY = startY + h * 0.62 + 0.12;
+    const midZ = sa * reach * 0.52 - Math.cos(a) * ((b % 2 === 0 ? 1 : -1) * 0.22);
+    const tipX = ca * reach;
+    const tipY = startY + h;
+    const tipZ = sa * reach;
+
+    const limbPts = [
+      new THREE.Vector3(0, startY, 0),
+      new THREE.Vector3(midX, midY, midZ),
+      new THREE.Vector3(tipX, tipY, tipZ),
+    ];
+    canopy.add(new THREE.Mesh(createTaperedLimbGeometry(THREE, limbPts, 0.115, 0.036, 8, 7), barkMat));
+
+    // Order-2 Forked Crooked Sub-Branches (`二级分枝`) branching off each primary bough
+    const subCount = isUpperLeader ? 3 : 2;
+    for (let s = 0; s < subCount; s++) {
+      const forkT = s === 0 ? 0.48 : s === 1 ? 0.74 : 0.88;
+      const fx = midX * (1 - (forkT - 0.5) * 0.6) + (tipX - midX) * Math.max(0, forkT - 0.45);
+      const fy = startY + h * forkT + 0.06;
+      const fz = midZ * (1 - (forkT - 0.5) * 0.6) + (tipZ - midZ) * Math.max(0, forkT - 0.45);
+
+      const subSide = s % 2 === 0 ? 1 : -1;
+      const subYaw = a + subSide * (0.48 + hash2(b * 5 + s, seed) * 0.34);
+      const subLen = 0.82 + hash2(b * 7 + s, 3.2) * 0.44;
+      const subRise = 0.48 + hash2(b * 3 + s, 8.1) * 0.46;
+
+      const sEndX = fx + Math.cos(subYaw) * subLen;
+      const sEndY = fy + subRise;
+      const sEndZ = fz + Math.sin(subYaw) * subLen;
+
+      const subPts = [
+        new THREE.Vector3(fx, fy, fz),
+        new THREE.Vector3(
+          (fx + sEndX) * 0.5,
+          (fy + sEndY) * 0.5 + 0.14,
+          (fz + sEndZ) * 0.5
+        ),
+        new THREE.Vector3(sEndX, sEndY, sEndZ),
+      ];
+      canopy.add(new THREE.Mesh(createTaperedLimbGeometry(THREE, subPts, 0.048, 0.015, 6, 5), barkMat));
+
+      // Fine Order-3 terminal flowering twig off the sub-branch (`三级细梢`)
+      const twigYaw = subYaw - subSide * 0.42;
+      const twigPts = [
+        new THREE.Vector3((fx + sEndX) * 0.58, (fy + sEndY) * 0.58 + 0.08, (fz + sEndZ) * 0.58),
+        new THREE.Vector3(
+          sEndX + Math.cos(twigYaw) * 0.42,
+          sEndY + 0.24,
+          sEndZ + Math.sin(twigYaw) * 0.42
+        ),
+      ];
+      canopy.add(new THREE.Mesh(createTaperedLimbGeometry(THREE, twigPts, 0.022, 0.008, 4, 4), barkMat));
+
+      // Anchor 2 layered blossom clouds directly on this sub-branch & twig!
+      const c1Yaw = subYaw + hash2(b + s, 1.1) * 2.0;
+      pushCluster(
+        sEndX * 0.92,
+        sEndY + 0.14,
+        sEndZ * 0.92,
+        0.82 + hash2(b * 9 + s, 2.7) * 0.26,
+        c1Yaw,
+        (hash2(b, s + 2) - 0.5) * 0.34,
+        (hash2(s, b + 5) - 0.5) * 0.28,
+        sEndY > 1.8 ? shadeSun : shadeMid
+      );
+
+      pushCluster(
+        (fx + sEndX) * 0.56 + Math.cos(twigYaw) * 0.28,
+        (fy + sEndY) * 0.58 + 0.22,
+        (fz + sEndZ) * 0.56 + Math.sin(twigYaw) * 0.28,
+        0.74 + hash2(b * 11 + s, 5.4) * 0.22,
+        twigYaw + 0.7,
+        (hash2(b + 3, s) - 0.5) * 0.30,
+        (hash2(s + 1, b) - 0.5) * 0.26,
+        shadeInner
+      );
+    }
+
+    // Outer primary bough tip blossom cloud + flanking accent puff
+    pushCluster(
+      tipX + ca * 0.18,
+      tipY + 0.16,
+      tipZ + sa * 0.18,
+      0.92 + hash2(b, 9.2) * 0.24,
+      a + 0.4,
+      0.14,
+      (hash2(b, 4.4) - 0.5) * 0.24,
+      shadeSun
+    );
+    pushCluster(
+      tipX * 0.76,
+      tipY + 0.36,
+      tipZ * 0.76,
+      0.84 + hash2(b, 7.6) * 0.20,
+      a - 0.85,
+      -0.10,
+      0.14,
+      shadeMid
+    );
+  }
+
+  // 5. Inner Shaded Depth Clusters + Luminous Sunlit Crown Apex Clouds (organic depth, ZERO solid sphere!)
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + seed * 1.1;
+    const rad = 0.52 + (i % 2) * 0.34;
+    pushCluster(
+      Math.cos(a) * rad,
+      1.32 + (i % 3) * 0.28,
+      Math.sin(a) * rad,
+      0.86 + (i % 2) * 0.16,
+      a + 0.9,
+      (i % 2 === 0 ? 1 : -1) * 0.18,
+      0.10,
+      shadeInner
+    );
+  }
+  for (let c = 0; c < 6; c++) {
+    const a = (c / 6) * Math.PI * 2 + seed * 0.6 + 0.3;
+    const rad = c === 0 ? 0.12 : 0.68 + (c % 2) * 0.32;
+    pushCluster(
+      Math.cos(a) * rad,
+      2.24 + (c === 0 ? 0.36 : (c % 3) * 0.18),
+      Math.sin(a) * rad,
+      0.90 + (c % 2) * 0.18,
+      a,
+      0.12,
+      (c % 2 - 0.5) * 0.20,
+      shadeSun
+    );
+  }
+
+  emitColoredInstanced(THREE, canopy, clusterGeo, blossomMat, clusterEntries, {
+    cast: true,
+    receive: true,
+  });
+
+  g.scale.setScalar(scale);
+  const swayTargets = [{ node: canopy, mesh: canopy, amp: 0.020, speed: 0.84, phase: seed * 1.5 }];
+  g.userData.swayTargets = swayTargets;
+  enableShadows(g);
+  return { group: g, mesh: g, canopy, swayTargets };
+}
+
+/**
+ * Museum-Grade Chinese Ancient Temple Cypress (`千年古桧柏 / 先师手植桧 · 公共花木资产`)
+ *
+ * Zero solid spheres! Built from:
+ *   1. Five buttressed ancient surface roots (`盘根`)
+ *   2. Tall spiraling fluted trunk (plus braided pale-bark double helix & deadwood `舍利枝` when `sacredTwisted: true`)
+ *   3. 4 asymmetric layered cloud-tiers (`层叠柏云盖`) of crooked horizontal-sweeping boughs + secondary forks
+ *   4. ~60 instanced 3D volumetric hemispherical-normal cypress cloud-pad clusters (`InstancedMesh`, 1 draw call!)
+ *      with per-instance `setColorAt` deep-shadow-pine to sunlit-jade canopy depth!
+ */
+export function createSharedAncientCypress(
+  THREE,
+  materials,
+  { scale = 1.0, seed = 0, sacredTwisted = false, sprayMat = null } = {}
+) {
+  const g = new THREE.Group();
+  g.name = sacredTwisted ? 'shared_sacred_twisted_cypress' : 'shared_ancient_cypress';
+
+  const barkMat = sacredTwisted
+    ? materials.ancientCypressBark || materials.treeBark
+    : materials.treeBark || materials.ancientCypressBark;
+  const foliageMat = sprayMat || materials.cypressSpray || materials.broadleafSpray;
+
+  // 1. Five Gnarled Buttress Roots gripping the courtyard earth
+  for (let r = 0; r < 5; r++) {
+    const ra = (r / 5) * Math.PI * 2 + seed * 0.65;
+    const rLen = 0.64 + hash2(r + seed, 1.9) * 0.24;
+    const rootGeo = createTaperedLimbGeometry(
+      THREE,
+      [
+        new THREE.Vector3(Math.cos(ra) * 0.14, 0.76, Math.sin(ra) * 0.14),
+        new THREE.Vector3(Math.cos(ra) * (rLen * 0.55), 0.24, Math.sin(ra) * (rLen * 0.55)),
+        new THREE.Vector3(Math.cos(ra) * rLen, -0.02, Math.sin(ra) * rLen),
+      ],
+      0.16,
+      0.042,
+      6,
+      6
+    );
+    g.add(new THREE.Mesh(rootGeo, barkMat));
+  }
+
+  // 2. Tall Spiraling Fluted Ancient Trunk (`苍干左旋如龙`)
+  const twistAmp = sacredTwisted ? 0.52 : 0.20;
+  const trunkPts = [
+    new THREE.Vector3(0, -0.04, 0),
+    new THREE.Vector3(Math.sin(seed + 0.6) * twistAmp, 1.55, Math.cos(seed + 0.6) * twistAmp * 0.72),
+    new THREE.Vector3(-Math.sin(seed + 1.3) * twistAmp * 0.88, 3.15, Math.sin(seed + 1.1) * twistAmp),
+    new THREE.Vector3(Math.cos(seed + 0.8) * twistAmp * 0.56, 4.75, -Math.cos(seed + 0.5) * twistAmp * 0.56),
+    new THREE.Vector3(0.06, 6.45, 0.05),
+  ];
+  g.add(new THREE.Mesh(createTaperedLimbGeometry(THREE, trunkPts, 0.46, 0.12, 16, 10, 0.26), barkMat));
+
+  if (sacredTwisted) {
+    // Intertwining pale-bark dragon-vine strand & weathered deadwood jin branch (`古桧舍利干`)
+    const braidPts = trunkPts.map((p, idx) => {
+      const a = idx * 1.48;
+      return new THREE.Vector3(p.x + Math.cos(a) * 0.23, p.y, p.z + Math.sin(a) * 0.23);
+    });
+    g.add(new THREE.Mesh(createTaperedLimbGeometry(THREE, braidPts, 0.23, 0.07, 14, 7), barkMat));
+
+    const jinPts = [
+      new THREE.Vector3(-0.16, 2.75, 0.14),
+      new THREE.Vector3(-1.12, 3.42, 0.64),
+      new THREE.Vector3(-1.72, 4.18, 0.86),
+    ];
+    g.add(new THREE.Mesh(createTaperedLimbGeometry(THREE, jinPts, 0.14, 0.028, 8, 6), barkMat));
+  }
+
+  // 3. Asymmetric Layered Cypress Cloud-Tiers (`层叠古柏云盖`)
+  const canopyGrp = new THREE.Group();
+  canopyGrp.position.set(0.05, 3.65, 0.04);
+  g.add(canopyGrp);
+
+  const tiers = sacredTwisted
+    ? [
+        { y: 0.45, r: 1.72, count: 5, scale: 0.94 },
+        { y: 1.55, r: 1.92, count: 5, scale: 0.98 },
+        { y: 2.65, r: 1.38, count: 4, scale: 0.88 },
+        { y: 3.45, r: 0.72, count: 3, scale: 0.76 },
+      ]
+    : [
+        { y: -0.25, r: 2.08, count: 5, scale: 1.04 },
+        { y: 0.95, r: 2.22, count: 5, scale: 1.06 },
+        { y: 2.15, r: 1.68, count: 4, scale: 0.94 },
+        { y: 3.25, r: 1.02, count: 4, scale: 0.82 },
+      ];
+
+  // Flatter, broader cloud-pad cluster geometry suited to horizontal Chinese cypress foliage tiers!
+  const padGeo = createVolumetricFoliageClusterGeometry(THREE, {
+    width: 1.88,
+    height: 1.32,
+    dome: 0.20,
+    flatBias: 0.68,
+  });
+  const padEntries = [];
+  const dummy = new THREE.Object3D();
+
+  const tierShades = [0x9ab09e, 0xbed2c0, 0xdce8dc, 0xffffff];
+
+  for (let ti = 0; ti < tiers.length; ti++) {
+    const tier = tiers[ti];
+    const shadeOuter = tierShades[Math.min(tierShades.length - 1, ti)];
+    const shadeInner = ti === 0 ? 0x7e9482 : 0x99b09c;
+
+    // Inner-crown layered depth pads around the trunk (replaces the old solid green sphere!)
+    for (let ic = 0; ic < 3; ic++) {
+      const ia = (ic / 3) * Math.PI * 2 + ti * 1.15 + seed;
+      const ir = tier.r * 0.36;
+      dummy.position.set(Math.cos(ia) * ir, tier.y + 0.34 + (ic % 2) * 0.14, Math.sin(ia) * ir);
+      dummy.rotation.set(0.08, ia + 0.6, (ic - 1) * 0.12);
+      dummy.scale.set(tier.scale * 0.96, tier.scale * 0.74, tier.scale * 0.96);
+      dummy.updateMatrix();
+      padEntries.push({ matrix: dummy.matrix.clone(), color: shadeInner });
+    }
+
+    for (let b = 0; b < tier.count; b++) {
+      const a = (b / tier.count) * Math.PI * 2 + ti * 0.88 + seed + (hash2(ti * 7 + b, seed) - 0.5) * 0.24;
+      const rVar = tier.r * (0.88 + hash2(ti, b + seed) * 0.24);
+      const bx = Math.cos(a) * rVar;
+      const bz = Math.sin(a) * rVar;
+
+      // Crooked sweeping horizontal-upturned cypress limb (`虬曲横枝`)
+      const limbGeo = createTaperedLimbGeometry(
+        THREE,
+        [
+          new THREE.Vector3(0, tier.y - 0.16, 0),
+          new THREE.Vector3(bx * 0.56, tier.y + 0.06, bz * 0.56),
+          new THREE.Vector3(bx, tier.y + 0.38, bz),
+        ],
+        0.135 - ti * 0.018,
+        0.036,
+        7,
+        6
+      );
+      canopyGrp.add(new THREE.Mesh(limbGeo, barkMat));
+
+      // Forked secondary branchlet near outer half
+      const fa = a + (b % 2 === 0 ? 0.55 : -0.55);
+      const fx = bx * 0.56 + Math.cos(fa) * (rVar * 0.44);
+      const fz = bz * 0.56 + Math.sin(fa) * (rVar * 0.44);
+      const subGeo = createTaperedLimbGeometry(
+        THREE,
+        [
+          new THREE.Vector3(bx * 0.54, tier.y + 0.05, bz * 0.54),
+          new THREE.Vector3(fx, tier.y + 0.34, fz),
+        ],
+        0.052,
+        0.018,
+        5,
+        5
+      );
+      canopyGrp.add(new THREE.Mesh(subGeo, barkMat));
+
+      // 2 volumetric cloud-pad foliage tufts along the bough + 1 on the secondary fork
+      for (let k = 0; k < 2; k++) {
+        const distK = k === 0 ? 0.68 : 1.04;
+        const ka = a + (k === 0 ? -0.22 : 0.18);
+        dummy.position.set(
+          Math.cos(ka) * rVar * distK,
+          tier.y + 0.36 + k * 0.18,
+          Math.sin(ka) * rVar * distK
+        );
+        dummy.rotation.set(0.10, ka + 0.7, (k - 0.5) * 0.14);
+        const s = tier.scale * (0.86 + ((ti + b + k) % 3) * 0.12);
+        dummy.scale.set(s * 1.08, s * 0.78, s * 1.04);
+        dummy.updateMatrix();
+        padEntries.push({ matrix: dummy.matrix.clone(), color: k === 1 ? shadeOuter : shadeInner });
+      }
+
+      dummy.position.set(fx, tier.y + 0.42, fz);
+      dummy.rotation.set(0.08, fa + 1.1, 0.08);
+      dummy.scale.set(tier.scale * 0.86, tier.scale * 0.70, tier.scale * 0.86);
+      dummy.updateMatrix();
+      padEntries.push({ matrix: dummy.matrix.clone(), color: shadeOuter });
+    }
+  }
+
+  // Sunlit crown finial tuft (`树冠华盖顶`)
+  dummy.position.set(0, 3.88, 0);
+  dummy.rotation.set(0.05, seed, 0);
+  dummy.scale.set(0.95, 0.82, 0.95);
+  dummy.updateMatrix();
+  padEntries.push({ matrix: dummy.matrix.clone(), color: 0xffffff });
+
+  emitColoredInstanced(THREE, canopyGrp, padGeo, foliageMat, padEntries, {
+    cast: true,
+    receive: true,
+  });
+
+  g.scale.setScalar(scale);
+  const swayTargets = [{ node: canopyGrp, mesh: canopyGrp, amp: 0.013, speed: 0.60, phase: seed * 1.3 }];
+  g.userData.swayTargets = swayTargets;
+  enableShadows(g);
+  return { group: g, mesh: g, canopy: canopyGrp, swayTargets };
+}
 
 /**
  * Museum-Grade Chinese Waterside Weeping Willow (`苍干虬枝 · 万条垂下绿丝绦`)
@@ -625,7 +1651,7 @@ export function createSharedWeepingWillow(
   g.add(new THREE.Mesh(trunkGeo, barkMat));
 
   // Gnarled bark knot burl where main willow boughs fork (`老柳盘结树瘤`)
-  const knotBurl = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 7), barkMat);
+  const knotBurl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15, 1), barkMat);
   knotBurl.scale.set(1.15, 0.82, 1.10);
   knotBurl.position.set(topX, 2.72, topZ);
   g.add(knotBurl);
@@ -711,7 +1737,7 @@ export function createSharedWeepingWillow(
   crownInst.receiveShadow = true;
   innerSway.add(crownInst);
 
-  // 28 Cascading 3D Parabolic `丝绦垂柳` Frond Curtains in 2 Interleaved Rings (batched into 2 InstancedMeshes!)
+  // 28 Cascading 3D Parabolic `丝绦垂柳` Frond Curtains in 2 Interleaved Rings (batched into InstancedMeshes!)
   const innerMatrices = [];
   const outerMatrices = [];
   const highMatrices = [];
@@ -775,109 +1801,159 @@ export function createSharedWeepingWillow(
 }
 
 /**
- * Museum-Grade Ancient Broadleaf / Camphor Tree (`巴陵古香樟 · 虬枝翠盖`)
- * Replaces chunky icosahedron balls with a fluted root-buttressed trunk, 5 tapered curving
- * primary boughs, inner shaded foliage core, and 26 airy curved alpha-cutout leaf-spray clusters!
+ * Museum-Grade Ancient Broadleaf / Camphor / Scholar Tree (`古香樟 / 千年古槐 · 虬枝翠盖`)
+ * Zero solid spheres! Built from gnarled surface roots, fluted trunk, 6 curved primary boughs,
+ * 12 forked secondary branches, and 48 instanced 3D volumetric hemispherical-normal foliage clusters
+ * with per-instance `setColorAt` inner-shade-to-sunlit-emerald canopy depth!
  */
 export function createSharedBroadleafTree(
   THREE,
   materials,
-  { scale = 1.0, seed = 0, sprayMat = null, coreMat = null } = {}
+  { scale = 1.0, seed = 0, sprayMat = null } = {}
 ) {
   const g = new THREE.Group();
   g.name = 'shared_broadleaf_tree';
 
   const barkMat = materials.treeBark || materials.treeTrunk;
   const leafSprayMat = sprayMat || materials.broadleafSpray || materials.foliageCanopy;
-  const leafCoreMat = coreMat || materials.broadleafCore || materials.foliageCanopy;
 
-  // 1. Fluted gnarled trunk (`根盘老干`)
-  const leanX = Math.sin(seed * 1.7) * 0.28;
-  const leanZ = Math.cos(seed * 1.3) * 0.22;
+  // 1. Four Gnarled Surface Buttress Roots (`根盘老爪`)
+  for (let r = 0; r < 4; r++) {
+    const ra = (r / 4) * Math.PI * 2 + seed * 0.7;
+    const rootGeo = createTaperedLimbGeometry(
+      THREE,
+      [
+        new THREE.Vector3(Math.cos(ra) * 0.14, 0.74, Math.sin(ra) * 0.14),
+        new THREE.Vector3(Math.cos(ra) * 0.44, 0.22, Math.sin(ra) * 0.44),
+        new THREE.Vector3(Math.cos(ra) * 0.72, -0.02, Math.sin(ra) * 0.72),
+      ],
+      0.16,
+      0.042,
+      6,
+      6
+    );
+    g.add(new THREE.Mesh(rootGeo, barkMat));
+  }
+
+  // 2. Fluted Gnarled Trunk (`根盘老干`)
+  const leanX = Math.sin(seed * 1.7) * 0.30;
+  const leanZ = Math.cos(seed * 1.3) * 0.24;
   const trunkGeo = createTaperedLimbGeometry(
     THREE,
     [
-      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, -0.04, 0),
       new THREE.Vector3(leanX * 0.5, 1.65, leanZ * 0.5),
       new THREE.Vector3(leanX, 3.25, leanZ),
     ],
     0.44,
     0.22,
-    10,
+    11,
     9,
-    0.20
+    0.22
   );
   g.add(new THREE.Mesh(trunkGeo, barkMat));
 
-  // 2. Five Forked Tapered Primary Boughs radiating into a broad sunlit canopy
+  // 3. Six Forked Primary Boughs + Twelve Secondary Branches + 48 Volumetric Foliage Clouds
   const canopyGroup = new THREE.Group();
   canopyGroup.position.set(leanX, 3.2, leanZ);
   g.add(canopyGroup);
 
-  const boughTips = [];
-  for (let b = 0; b < 5; b++) {
-    const a = (b / 5) * Math.PI * 2 + seed * 0.9;
-    const reach = 1.85 + (b % 3) * 0.38;
-    const h = 1.55 + (b % 2) * 0.52;
+  const clusterGeo = createVolumetricFoliageClusterGeometry(THREE, {
+    width: 1.98,
+    height: 1.66,
+    dome: 0.26,
+    flatBias: 0.88,
+  });
+  const clusterEntries = [];
+  const dummy = new THREE.Object3D();
+
+  const pushLeaf = (x, y, z, s, yaw, pitch, roll, colorHex) => {
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(pitch, yaw, roll);
+    dummy.scale.set(s * 1.06, s * 0.90, s * 1.06);
+    dummy.updateMatrix();
+    clusterEntries.push({ matrix: dummy.matrix.clone(), color: colorHex });
+  };
+
+  for (let b = 0; b < 6; b++) {
+    const a = (b / 6) * Math.PI * 2 + seed * 0.9 + (hash2(b, seed) - 0.5) * 0.22;
+    const reach = 1.92 + (b % 3) * 0.38;
+    const h = 1.48 + (b % 2) * 0.58;
     const bx = Math.cos(a) * reach;
     const bz = Math.sin(a) * reach;
+
     const limbGeo = createTaperedLimbGeometry(
       THREE,
       [
-        new THREE.Vector3(0, -0.1, 0),
+        new THREE.Vector3(0, -0.12, 0),
         new THREE.Vector3(bx * 0.52, h * 0.65, bz * 0.52),
         new THREE.Vector3(bx, h, bz),
       ],
       0.17,
-      0.05,
+      0.048,
       8,
       7
     );
     canopyGroup.add(new THREE.Mesh(limbGeo, barkMat));
-    boughTips.push({ a, bx, by: h, bz });
-  }
 
-  // Soft interior shaded core cushion (gives volumetric depth behind outer alpha-cutout leaves)
-  const coreGeo = new THREE.SphereGeometry(1.55, 10, 8);
-  const coreMesh = new THREE.Mesh(coreGeo, leafCoreMat);
-  coreMesh.scale.set(1.22, 0.72, 1.18);
-  coreMesh.position.set(0, 2.05, 0);
-  canopyGroup.add(coreMesh);
+    // 2 forked secondary branches off each primary bough
+    for (let s = 0; s < 2; s++) {
+      const side = s === 0 ? 1 : -1;
+      const sa = a + side * 0.56;
+      const fx = bx * 0.56;
+      const fy = h * 0.62;
+      const fz = bz * 0.56;
+      const sLen = 1.15 + hash2(b * 3 + s, seed) * 0.38;
+      const sx = fx + Math.cos(sa) * sLen;
+      const sy = fy + 0.66 + (s % 2) * 0.26;
+      const sz = fz + Math.sin(sa) * sLen;
 
-  // 26 Airy 3D Curved Alpha-Cutout Broadleaf Spray Cards (1 InstancedMesh draw call!)
-  const sprayGeo = createCurvedSprayCardGeometry(THREE, 2.45, 2.15, 0.34);
-  const sprayMats = [];
-  const dummy = new THREE.Object3D();
+      const subGeo = createTaperedLimbGeometry(
+        THREE,
+        [
+          new THREE.Vector3(fx, fy, fz),
+          new THREE.Vector3(sx, sy, sz),
+        ],
+        0.068,
+        0.022,
+        5,
+        5
+      );
+      canopyGroup.add(new THREE.Mesh(subGeo, barkMat));
 
-  for (let i = 0; i < boughTips.length; i++) {
-    const bt = boughTips[i];
-    for (let k = 0; k < 4; k++) {
-      const ka = bt.a + (k - 1.5) * 0.62;
-      const dist = 0.45 + (k % 2) * 0.55;
-      dummy.position.set(bt.bx + Math.cos(ka) * dist, bt.by + 0.15 + (k % 3) * 0.32, bt.bz + Math.sin(ka) * dist);
-      dummy.rotation.set(0.32 + (k % 2) * 0.24, -ka + Math.PI * 0.5, ((k % 3) - 1) * 0.18);
-      dummy.scale.setScalar(0.86 + ((i + k) % 3) * 0.16);
-      dummy.updateMatrix();
-      sprayMats.push(dummy.matrix.clone());
+      pushLeaf(sx, sy + 0.22, sz, 0.96 + ((b + s) % 3) * 0.14, sa + 0.5, 0.10, side * 0.12, 0xd8ead6);
+      pushLeaf(
+        (fx + sx) * 0.55,
+        (fy + sy) * 0.55 + 0.26,
+        (fz + sz) * 0.55,
+        0.86,
+        sa - 0.8,
+        -0.08,
+        0.08,
+        0x9bb59c
+      );
     }
-  }
-  // 6 sunlit crown apex sprays
-  for (let c = 0; c < 6; c++) {
-    const a = (c / 6) * Math.PI * 2 + seed;
-    dummy.position.set(Math.cos(a) * 0.65, 2.85 + (c % 2) * 0.28, Math.sin(a) * 0.65);
-    dummy.rotation.set(0.62, -a + Math.PI * 0.5, 0);
-    dummy.scale.setScalar(0.95 + (c % 2) * 0.16);
-    dummy.updateMatrix();
-    sprayMats.push(dummy.matrix.clone());
+
+    // Outer primary bough tip clusters
+    pushLeaf(bx + Math.cos(a) * 0.24, h + 0.22, bz + Math.sin(a) * 0.24, 1.06, a, 0.12, 0.08, 0xf2faf0);
+    pushLeaf(bx * 0.78, h + 0.52, bz * 0.78, 0.94, a + 1.1, -0.06, -0.10, 0xdcecd9);
   }
 
-  const sprayIM = new THREE.InstancedMesh(sprayGeo, leafSprayMat, sprayMats.length);
-  sprayMats.forEach((m, idx) => sprayIM.setMatrixAt(idx, m));
-  sprayIM.instanceMatrix.needsUpdate = true;
-  sprayIM.computeBoundingSphere();
-  sprayIM.castShadow = true;
-  sprayIM.receiveShadow = true;
-  canopyGroup.add(sprayIM);
+  // Shaded inner depth clusters + sunlit dome apex clusters (ZERO solid sphere!)
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + seed;
+    pushLeaf(Math.cos(a) * 0.72, 1.72 + (i % 2) * 0.34, Math.sin(a) * 0.72, 1.02, a + 0.6, 0.08, 0.06, 0x8ea88f);
+  }
+  for (let c = 0; c < 6; c++) {
+    const a = (c / 6) * Math.PI * 2 + seed + 0.4;
+    const rad = c === 0 ? 0.14 : 0.88 + (c % 2) * 0.32;
+    pushLeaf(Math.cos(a) * rad, 2.78 + (c === 0 ? 0.38 : (c % 2) * 0.22), Math.sin(a) * rad, 1.04, a, 0.10, 0.0, 0xffffff);
+  }
+
+  emitColoredInstanced(THREE, canopyGroup, clusterGeo, leafSprayMat, clusterEntries, {
+    cast: true,
+    receive: true,
+  });
 
   g.scale.setScalar(scale);
   const swayTargets = [{ node: canopyGroup, mesh: canopyGroup, amp: 0.018, speed: 0.68, phase: seed * 1.1 }];
