@@ -1,10 +1,9 @@
 /**
- * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十四大地域流派与十八座三维展馆`)
+ * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 十五大地域流派与十九座三维展馆`)
  * 100% Pure Chinese Copy · Exact GPS Coordinates · Veil Title Card Metadata for Seamless Black-Screen Transitions
  */
 
 export const PASSIVE_PROVINCE_TINTS = {
-  'shaanxi': '#47331e',
   'ningxia-hui': '#46321d',
   'zhejiang': '#353e3d',
   'shandong': '#353835',
@@ -193,6 +192,19 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [111.75, 27.95],
     labelSide: 'left',
     summaryZh: '巴陵古城西门城垣高台、四柱通天纯木三层飞檐盔顶、层叠如意斗拱与洞庭三亭水岸格局',
+  },
+  {
+    id: 'guanzhong',
+    labelZh: '关中',
+    fullTitleZh: '关中盛唐长安营造',
+    provinces: ['shaanxi'],
+    fill: '#5c4124',
+    activeFill: '#78552f',
+    beaconColor: '#e8b058',
+    beaconRing: 'rgba(232, 176, 88, 0.42)',
+    lonLat: [108.96, 34.22],
+    labelSide: 'left',
+    summaryZh: '盛唐长安晋昌坊大慈恩寺中轴伽蓝、七层棱锥收分方形楼阁砖塔、菱角牙子叠涩出檐与重檐庑殿堂宇',
   },
 ];
 
@@ -466,6 +478,21 @@ export const EXHIBITION_HALLS = [
     href: './yueyang-tower.html',
     aliases: ['/yueyang-tower.html', '/yueyang-tower', '/yueyanglou', '/yueyang', '/baling'],
     lonLat: [113.094, 29.383],
+  },
+  {
+    id: 'giant-wild-goose-pagoda',
+    regionId: 'guanzhong',
+    provinceId: 'shaanxi',
+    shortNameZh: '大雁塔',
+    titleZh: '西安 · 大雁塔（大慈恩寺）',
+    eraZh: '唐 652 / 704',
+    locationZh: '陕西西安 · 长安晋昌坊大慈恩寺',
+    veilEyebrowZh: '陕西西安 · 长安晋昌坊大慈恩寺 · 唐永徽三年 652 / 长安四年 704',
+    veilTitleZh: '西安 · 大雁塔（大慈恩寺）',
+    essenceZh: '高 64.517 米盛唐七层方形楼阁纯砖塔、磨砖倚柱与菱角牙子叠涩檐、褚遂良圣教序双碑、大雄宝殿与雁塔晨钟暮鼓',
+    href: './giant-wild-goose-pagoda.html',
+    aliases: ['/giant-wild-goose-pagoda.html', '/giant-wild-goose-pagoda', '/dayanta', '/dayan-pagoda', '/xian'],
+    lonLat: [108.964, 34.219],
   },
 ];
 
