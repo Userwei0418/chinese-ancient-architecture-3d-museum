@@ -6,7 +6,6 @@
 export const PASSIVE_PROVINCE_TINTS = {
   'ningxia-hui': '#46321d',
   'zhejiang': '#353e3d',
-  'henan': '#3b3228',
 };
 
 export const ARCHITECTURAL_REGIONS = [
@@ -230,6 +229,19 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [123.43, 41.80],
     labelSide: 'right',
     summaryZh: '沈阳故宫八角重檐黄瓦绿剪边大政殿、殿前二金龙盘柱、八字雁行十王亭八旗阵与高台三层凤凰楼',
+  },
+  {
+    id: 'zhongyuan',
+    labelZh: '中原',
+    fullTitleZh: '中原禅宗古刹与砖石塔林营造',
+    provinces: ['henan'],
+    fill: '#4e412e',
+    activeFill: '#67563d',
+    beaconColor: '#e6b852',
+    beaconRing: 'rgba(230, 184, 82, 0.42)',
+    lonLat: [113.05, 34.45],
+    labelSide: 'left',
+    summaryZh: '嵩山少室山麓常住院七进中轴伽蓝、青灰筒瓦黄绿剪边歇山殿宇、历代碑林与二百余座唐宋金元明清高僧塔林',
   },
 ];
 
@@ -549,6 +561,21 @@ export const EXHIBITION_HALLS = [
     aliases: ['/shenyang-palace.html', '/shenyang-palace', '/shenyang', '/dazhengdian', '/shengjing'],
     lonLat: [123.455, 41.796],
   },
+  {
+    id: 'shaolin-temple',
+    regionId: 'zhongyuan',
+    provinceId: 'henan',
+    shortNameZh: '少林寺',
+    titleZh: '登封 · 嵩山少林寺（常住院与塔林）',
+    eraZh: '北魏太和十九年 495',
+    locationZh: '河南郑州 · 登封嵩山少室山北麓',
+    veilEyebrowZh: '河南登封 · 嵩山少室山北麓 · 北魏太和十九年 495',
+    veilTitleZh: '登封 · 嵩山少林寺（常住院与少林塔林）',
+    essenceZh: '嵩山五乳峰与少溪三孔石桥、康熙御笔山门与历代碑林钟鼓楼、重檐黄绿剪边大雄宝殿与唐宋金元明清少林塔林',
+    href: './shaolin-temple.html',
+    aliases: ['/shaolin-temple.html', '/shaolin-temple', '/shaolin', '/shaolinsi', '/songshan'],
+    lonLat: [112.936, 34.507],
+  },
 ];
 
 /**
@@ -665,8 +692,8 @@ export const PROVINCE_DETAILS = {
     fullNameZh: '河南省',
     capitalZh: '郑州',
     capitalLonLat: [113.625, 34.747],
-    heritageNoteZh: '中原华夏礼制源头，登封嵩岳寺北魏十二边形砖塔、少林初祖庵与开封铁塔辉映千载。',
-    featuresZh: ['北魏嵩岳寺砖塔', '宋《营造法式》祖源', '中原青砖灰瓦合院'],
+    heritageNoteZh: '中原华夏礼制与禅宗祖庭渊薮，登封嵩山少林寺常住院与千年塔林、嵩岳寺北魏砖塔及开封铁塔辉映千载。',
+    featuresZh: ['嵩山少林寺与千年塔林', '宋《营造法式》祖源', '中原青灰琉璃剪边歇山顶'],
   },
   hubei: {
     fullNameZh: '湖北省',
