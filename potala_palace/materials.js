@@ -12,6 +12,8 @@
  *   - 512px Lhasa Flagstone Plaza, Five-Color Prayer Flags (`五彩经幡`), Reflections Pool & Carved Plaques
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function seededRandom(seed) {
   let s = seed >>> 0;
   return () => {
@@ -1053,7 +1055,10 @@ export function createPotalaPalaceMaterials(THREE, renderer) {
   const incenseSmokeMap = createIncenseSmokeTexture(THREE, maxAniso);
   const xiangbuCanopyMap = createXiangbuCanopyTexture(THREE, maxAniso);
 
+  const botanical = createSharedBotanicalMaterials(THREE, renderer);
+
   const materials = {
+    ...botanical.materials,
     // White Palace Lime-Washed Masonry with Trapezoidal Tibetan Windows (`白宫外墙与藏窗`)
     whitePalaceWall: new THREE.MeshStandardMaterial({
       name: 'pt_white_palace_window_wall',
@@ -1383,6 +1388,7 @@ export function createPotalaPalaceMaterials(THREE, renderer) {
         m.emissiveMap?.dispose?.();
         m.dispose?.();
       });
+      botanical.dispose();
     },
   };
 }

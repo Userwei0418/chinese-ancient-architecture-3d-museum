@@ -12,6 +12,8 @@
  *     Gilded Bronze, Patinated Bronze, Golden Water River & Ancient Cypress Foliage
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function seededRandom(seed) {
   let s = seed >>> 0;
   return () => {
@@ -800,10 +802,12 @@ export function createForbiddenCityMaterials(THREE, renderer) {
   const gateDoorMap = createPalaceGateDoorTexture(THREE, maxAniso);
   const pavingMaps = createCourtyardPavingMaps(THREE, maxAniso);
   const waterNormal = createWaterNormalTexture(THREE, maxAniso);
+  const botBank = createSharedBotanicalMaterials(THREE, renderer);
 
   const plaqueCache = new Map();
 
   const materials = {
+    ...botBank.materials,
     goldTile: new THREE.MeshStandardMaterial({
       name: 'fc_gold_glazed_tile',
       color: 0xffffff,
@@ -1001,6 +1005,13 @@ export function createForbiddenCityMaterials(THREE, renderer) {
       metalness: 0.0,
     }),
 
+    jingshanTerrain: new THREE.MeshStandardMaterial({
+      name: 'fc_jingshan_terrain',
+      color: 0x2c422a,
+      roughness: 0.93,
+      metalness: 0.01,
+    }),
+
     bark: new THREE.MeshStandardMaterial({
       name: 'fc_bark',
       color: 0x57483c,
@@ -1061,6 +1072,7 @@ export function createForbiddenCityMaterials(THREE, renderer) {
         m.dispose?.();
       });
       plaqueCache.clear();
+      botBank.dispose();
     },
   };
 }

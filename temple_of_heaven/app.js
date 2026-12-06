@@ -56,42 +56,6 @@ const UI_COPY = Object.freeze({
     playAria: '自动播放营建导览',
     pauseAria: '暂停自动导览',
   },
-  en: {
-    brandTitle: 'Temple of Heaven',
-    brandSub: '1420 Imperial Sacrificial Architecture 3D Exhibition',
-    eiffelLink: 'Eiffel Tower',
-    eiffelTitle: 'Switch to the 1889 Eiffel Tower 3D Exhibition',
-    fcLink: 'Forbidden City',
-    fcTitle: 'Switch to the Forbidden City (1406–1420) 3D Exhibition',
-    currentRoute: 'Temple of Heaven',
-    yingxianLink: 'Yingxian Pagoda',
-    yingxianTitle: 'Switch to the Yingxian Wooden Pagoda (1056) 3D Exhibition',
-    hangingLink: 'Hanging Temple',
-    hangingTitle: 'Switch to the Hanging Temple of Mount Heng (491) 3D Exhibition',
-    potalaLink: 'Potala Palace',
-    potalaTitle: 'Switch to the Potala Palace of Lhasa (631 / 1645) 3D Exhibition',
-    zenEnter: 'Pure View',
-    zenExit: 'Restore exhibition interface',
-    landingEyebrow: '1420 · Beijing Imperial Sacrificial Axis',
-    landingTitle: 'Temple of Heaven',
-    landingSubtitle:
-      'Explore Ming-dynasty cosmology in 3D—from the Circular Mound’s Heavenly Heart Stone and acoustic Echo Wall to the ascending Danbi Bridge and the Hall of Prayer’s 28 cosmological pillars and triple cobalt-blue roofs.',
-    landingExplore: 'Explore',
-    landingToFc: 'Forbidden City Exhibit',
-    hidePlacard: 'Hide',
-    expandPlacard: 'Expand',
-    vantagesHeading: '3D Architectural Vantages',
-    moodLabels: { dawn: '晨曦', day: '晴昊', dusk: '夕照', night: '星坛' },
-    moodTitle: '切换四时光照意境（松林晨曦 / 祈年晴昊 / 丹陛夕照 / 圜丘星坛）',
-    resetView: 'Overview',
-    resetViewTitle: 'Return to Hall of Prayer Hero View',
-    dockHide: 'Hide Controls',
-    dockShow: 'Show Controls',
-    prevAria: 'Previous architectural stop',
-    nextAria: 'Next architectural stop',
-    playAria: 'Play chronological construction walkthrough',
-    pauseAria: 'Pause walkthrough',
-  },
 });
 
 function detectSoftwareWebGL() {
@@ -553,7 +517,7 @@ function initTempleOfHeavenExhibition() {
         labelSpan.textContent = v.label[lang];
         const numSpan = document.createElement('span');
         numSpan.className = 'm2-hero-preset-num';
-        numSpan.textContent = lang === 'zh' ? v.numeral : v.numeralEn;
+        numSpan.textContent = v.numeral;
         b.append(labelSpan, numSpan);
         b.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -682,7 +646,9 @@ function initTempleOfHeavenExhibition() {
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
+    if (document.body.classList.contains('atlas-modal-open')) return;
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    const keyLower = e.key.toLowerCase();
     if (e.key === 'Escape' && zenMode) {
       setZenMode(false);
     } else if (e.key === ' ' && !landingMode) {
@@ -696,13 +662,18 @@ function initTempleOfHeavenExhibition() {
       e.preventDefault();
       setPlaying(false);
       goToStop(activeStopIdx <= 0 ? TEMPLE_STOPS.length - 1 : activeStopIdx - 1);
-    } else if (e.key.toLowerCase() === 'm') {
+    } else if (keyLower === 't') {
+      e.preventDefault();
       atmosphere.cycleMood();
       syncAllUI();
       requestRender();
-    } else if (e.key.toLowerCase() === 'h' && !landingMode) {
+    } else if (keyLower === 'h' && !landingMode) {
+      e.preventDefault();
       dockCollapsed = !dockCollapsed;
       syncAllUI();
+    } else if (keyLower === 'z' && !landingMode) {
+      e.preventDefault();
+      setZenMode(!zenMode);
     }
   });
 

@@ -49,8 +49,14 @@ function initMuseumAtlasNavigation() {
   if (document.getElementById('museum-atlas-modal')) return;
 
   const currentHallId = detectCurrentHallId(window.location.pathname);
-  const currentHall =
-    EXHIBITION_HALLS.find((h) => h.id === currentHallId) || EXHIBITION_HALLS[0];
+  const currentHallIdx = Math.max(
+    0,
+    EXHIBITION_HALLS.findIndex((h) => h.id === currentHallId)
+  );
+  const currentHall = EXHIBITION_HALLS[currentHallIdx] || EXHIBITION_HALLS[0];
+  const prevHall =
+    EXHIBITION_HALLS[(currentHallIdx - 1 + EXHIBITION_HALLS.length) % EXHIBITION_HALLS.length];
+  const nextHall = EXHIBITION_HALLS[(currentHallIdx + 1) % EXHIBITION_HALLS.length];
 
   const provinceById = new Map();
   for (const prov of CHINA_PROVINCES) {
@@ -145,6 +151,7 @@ function initMuseumAtlasNavigation() {
   let isOpen = false;
   let isSidebarCollapsed = false;
   let activeFilterRegionId = 'all';
+  let searchQuery = '';
   let focusedRegionId = currentHall.regionId;
   let zoomedProvinceId = null;
 
@@ -223,6 +230,54 @@ function initMuseumAtlasNavigation() {
             </button>
           </div>
         </div>
+        <div class="atlas-seq-bar" aria-label="相邻展馆顺序巡礼">
+          <button
+            type="button"
+            class="atlas-seq-btn"
+            id="atlas-prev-hall-btn"
+            title="黑幕转场前往上一馆：${prevHall.titleZh}"
+          >
+            <span class="atlas-seq-arrow" aria-hidden="true">←</span>
+            <span class="atlas-seq-label">上一馆 · ${prevHall.shortNameZh}</span>
+          </button>
+          <span class="atlas-seq-divider" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="atlas-seq-btn is-next"
+            id="atlas-next-hall-btn"
+            title="黑幕转场前往下一馆：${nextHall.titleZh}"
+          >
+            <span class="atlas-seq-label">下一馆 · ${nextHall.shortNameZh}</span>
+            <span class="atlas-seq-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="atlas-search-bar">
+          <div class="atlas-search-field">
+            <svg class="atlas-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+            <input
+              type="search"
+              id="atlas-search-input"
+              class="atlas-search-input"
+              placeholder="检索展馆、朝代、省区或营造工艺…"
+              aria-label="检索展馆、朝代、省区或营造工艺"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span class="atlas-search-keyhint" id="atlas-search-keyhint" aria-hidden="true">/</span>
+            <button
+              type="button"
+              id="atlas-search-clear"
+              class="atlas-search-clear"
+              aria-label="清空检索词"
+              hidden
+            >
+              清空
+            </button>
+          </div>
+        </div>
         <div class="atlas-region-tabs" id="atlas-region-tabs" role="tablist" aria-label="按建筑流派筛选"></div>
         <div class="atlas-hall-list" id="atlas-hall-list"></div>
       </aside>
@@ -239,6 +294,11 @@ function initMuseumAtlasNavigation() {
   const stageCloseBtn = modalEl.querySelector('#atlas-stage-close-btn');
   const sidebarToggleBtn = modalEl.querySelector('#atlas-sidebar-toggle');
   const sidebarToggleLabel = modalEl.querySelector('#atlas-sidebar-toggle-label');
+  const prevHallBtn = modalEl.querySelector('#atlas-prev-hall-btn');
+  const nextHallBtn = modalEl.querySelector('#atlas-next-hall-btn');
+  const searchInput = modalEl.querySelector('#atlas-search-input');
+  const searchClearBtn = modalEl.querySelector('#atlas-search-clear');
+  const searchKeyhint = modalEl.querySelector('#atlas-search-keyhint');
   const svgMount = modalEl.querySelector('#atlas-svg-mount');
   const popoverEl = modalEl.querySelector('#atlas-map-popover');
   const popoverTitle = modalEl.querySelector('#atlas-popover-title');
@@ -250,6 +310,9 @@ function initMuseumAtlasNavigation() {
   const closeBtn = modalEl.querySelector('#atlas-close-btn');
   const regionTabsWrap = modalEl.querySelector('#atlas-region-tabs');
   const hallListWrap = modalEl.querySelector('#atlas-hall-list');
+
+  prevHallBtn.addEventListener('click', () => navigateWithBlackCurtain(prevHall));
+  nextHallBtn.addEventListener('click', () => navigateWithBlackCurtain(nextHall));
 
   // Build SVG Map (`CHINA_MAP_VIEWBOX`)
   const svg = createSvgEl('svg', {
@@ -1102,12 +1165,84 @@ function initMuseumAtlasNavigation() {
     }
   }
 
+  function matchesHallSearch(hall, rawQuery) {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q) return true;
+    const reg = ARCHITECTURAL_REGIONS.find((r) => r.id === hall.regionId);
+    const prov = hall.provinceId ? provinceById.get(hall.provinceId) : null;
+    const provDetail = hall.provinceId ? PROVINCE_DETAILS[hall.provinceId] : null;
+    const haystack = [
+      hall.titleZh,
+      hall.shortNameZh,
+      hall.eraZh,
+      hall.locationZh,
+      hall.essenceZh,
+      hall.id,
+      reg ? reg.labelZh : '',
+      reg ? reg.fullTitleZh : '',
+      prov ? prov.nameZh : '',
+      provDetail ? provDetail.fullNameZh : '',
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return tokens.every((tok) => haystack.includes(tok));
+  }
+
+  function syncSearchControls() {
+    const hasQuery = searchQuery.trim().length > 0;
+    searchClearBtn.hidden = !hasQuery;
+    searchKeyhint.hidden = hasQuery || document.activeElement === searchInput;
+  }
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    syncSearchControls();
+    renderHallList();
+  });
+  searchInput.addEventListener('focus', syncSearchControls);
+  searchInput.addEventListener('blur', syncSearchControls);
+  searchClearBtn.addEventListener('click', () => {
+    searchQuery = '';
+    searchInput.value = '';
+    syncSearchControls();
+    renderHallList();
+    searchInput.focus();
+  });
+
   function renderHallList() {
     hallListWrap.innerHTML = '';
-    const visibleHalls =
+    const regionFiltered =
       activeFilterRegionId === 'all'
         ? EXHIBITION_HALLS
         : EXHIBITION_HALLS.filter((h) => h.regionId === activeFilterRegionId);
+    const visibleHalls = regionFiltered.filter((h) => matchesHallSearch(h, searchQuery));
+
+    if (visibleHalls.length === 0) {
+      const emptyBox = document.createElement('div');
+      emptyBox.className = 'atlas-empty-state';
+      emptyBox.innerHTML = `
+        <p class="atlas-empty-title">未找到匹配的古建展馆或营造流派</p>
+        <p class="atlas-empty-sub">可尝试检索「唐」「宋」「斗拱」「桥」「山西」或切换全部分类。</p>
+      `;
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'atlas-empty-reset-btn';
+      resetBtn.textContent = '清空筛选与检索条件';
+      resetBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        activeFilterRegionId = 'all';
+        syncSearchControls();
+        renderRegionTabs();
+        renderHallList();
+        if (zoomedProvinceId) resetToNationalView();
+      });
+      emptyBox.appendChild(resetBtn);
+      hallListWrap.appendChild(emptyBox);
+      return;
+    }
 
     for (const hall of visibleHalls) {
       const reg = ARCHITECTURAL_REGIONS.find((r) => r.id === hall.regionId);
@@ -1135,7 +1270,11 @@ function initMuseumAtlasNavigation() {
 
   function openAtlasModal() {
     isOpen = true;
+    document.body.classList.add('atlas-modal-open');
     activeFilterRegionId = 'all';
+    searchQuery = '';
+    searchInput.value = '';
+    syncSearchControls();
     focusedRegionId = currentHall.regionId;
     resetToNationalView({ instant: true });
     renderRegionTabs();
@@ -1148,6 +1287,7 @@ function initMuseumAtlasNavigation() {
   function closeAtlasModal() {
     if (!isOpen) return;
     isOpen = false;
+    document.body.classList.remove('atlas-modal-open');
     modalEl.classList.remove('is-open');
     modalEl.setAttribute('aria-hidden', 'true');
   }
@@ -1206,14 +1346,29 @@ function initMuseumAtlasNavigation() {
     obs.observe(uiRoot, { childList: true, subtree: true });
   }
 
-  // Capture-phase keydown: Escape first exits province zoom, then closes Atlas cleanly
+  // Capture-phase keydown: Escape clears search / exits province zoom / closes Atlas cleanly;
+  // blocks hall-level shortcuts while Atlas modal is open
   window.addEventListener(
     'keydown',
     (e) => {
-      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      const tag = e.target && e.target.tagName ? e.target.tagName : '';
+      const isFormField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+
       if (e.key === 'Escape' && isOpen) {
         e.stopPropagation();
         e.preventDefault();
+        if (searchQuery.trim().length > 0) {
+          searchQuery = '';
+          searchInput.value = '';
+          syncSearchControls();
+          renderHallList();
+          return;
+        }
+        if (document.activeElement === searchInput) {
+          searchInput.blur();
+          closeBtn.focus();
+          return;
+        }
         if (zoomedProvinceId) {
           activeFilterRegionId = 'all';
           renderRegionTabs();
@@ -1222,14 +1377,73 @@ function initMuseumAtlasNavigation() {
         } else {
           closeAtlasModal();
         }
-      } else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        return;
+      }
+
+      if (isFormField) return;
+
+      if (isOpen && e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
+        e.stopPropagation();
+        if (isSidebarCollapsed) setSidebarCollapsed(false);
+        searchInput.focus();
+        return;
+      }
+
+      if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        e.stopPropagation();
         if (isOpen) closeAtlasModal();
         else openAtlasModal();
+        return;
+      }
+
+      // Shield background 3D hall shortcuts when Atlas modal is open
+      if (isOpen && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const lower = e.key.toLowerCase();
+        if (
+          lower === ' ' ||
+          lower === 'h' ||
+          lower === 't' ||
+          lower === 'z' ||
+          lower === 'arrowleft' ||
+          lower === 'arrowright'
+        ) {
+          e.stopPropagation();
+        }
       }
     },
     true
   );
+
+  // Bubble-phase unified hall ergonomics across all 27 exhibitions (`T` 天光四时 · `Z` 纯净视角)
+  window.addEventListener('keydown', (e) => {
+    if (isOpen || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+    const lower = e.key.toLowerCase();
+    if (lower === 't') {
+      const moodBtn = document.querySelector('.fc-mood-btn');
+      if (moodBtn) {
+        e.preventDefault();
+        moodBtn.click();
+      }
+    } else if (lower === 'z' && !document.body.classList.contains('landing-intro-active')) {
+      if (document.body.classList.contains('zen-mode')) {
+        const exitBtn = document.getElementById('btn-zen-exit');
+        if (exitBtn) {
+          e.preventDefault();
+          exitBtn.click();
+        }
+      } else {
+        const enterBtn = document.querySelector('[id$="-btn-zen"]');
+        if (enterBtn) {
+          e.preventDefault();
+          enterBtn.click();
+        }
+      }
+    }
+  });
 }
 
 if (document.readyState === 'loading') {

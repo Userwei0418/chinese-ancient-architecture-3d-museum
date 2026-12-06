@@ -12,6 +12,7 @@
  */
 
 import { buildHangingTempleArchitecture } from './cliff_builders.js';
+import { emitSharedInstancedForest } from '../shared_assets/botanical_kit.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -484,8 +485,9 @@ export class HangingTempleController {
     g.add(splashHalo);
     this._splashMesh = splashHalo;
 
-    // 140+ MULTI-TIERED WIND-SCULPTED CLIFFSIDE & CANYON ANCIENT PINES (`恒山绝壁古松`)
-    const pineCoords = [];
+    // 140+ MULTI-TIERED WIND-SCULPTED CLIFFSIDE & CANYON ANCIENT PINES (`恒山绝壁古松 · 零球体虬枝针叶簇`)
+    const cliffPineSpots = [];
+    const valleyPineSpots = [];
     for (const [px, py, pz, sc] of [
       [-58, 42, 4.5, 1.05], [-52, 64, 5.2, 1.22], [-36, 68, 9.2, 1.15],
       [-14, 72, 11.6, 1.14], [6, 73, 12.0, 1.24], [28, 70, 10.4, 1.15],
@@ -494,7 +496,7 @@ export class HangingTempleController {
       [62, 24, 6.8, 1.02], [-64, 18, 9.5, 1.12], [-24, 72, 11.0, 0.96],
       [18, 71, 11.2, 1.05],
     ]) {
-      pineCoords.push([px, py, pz, sc]);
+      cliffPineSpots.push({ x: px, y: py, z: pz, scale: sc, rotX: 0.24 });
     }
     for (let gx = -160; gx <= 160; gx += 16) {
       for (const gz of [10, 78, 94, 112]) {
@@ -502,71 +504,21 @@ export class HangingTempleController {
         const jz = gz + (((gx * 11 + gz * 5) % 7) - 3);
         if (Math.abs(jx + 15) < 52 && jz < 84) continue;
         const sc = 0.85 + (Math.abs(gx * 7 + gz * 3) % 6) * 0.11;
-        pineCoords.push([jx, 0.0, jz, sc]);
+        valleyPineSpots.push({ x: jx, y: 0.0, z: jz, scale: sc });
       }
     }
 
-    const trunkGeo = new THREE.CylinderGeometry(0.20, 0.42, 4.6, 7);
-    const pad1Geo = new THREE.DodecahedronGeometry(2.55, 1);
-    pad1Geo.scale(1.38, 0.44, 1.28);
-    const pad2Geo = new THREE.DodecahedronGeometry(2.05, 1);
-    pad2Geo.scale(1.32, 0.46, 1.22);
-    const pad3Geo = new THREE.DodecahedronGeometry(1.42, 1);
-    pad3Geo.scale(1.22, 0.54, 1.15);
-
-    const trunkInst = new THREE.InstancedMesh(trunkGeo, mats.bark, pineCoords.length);
-    const pad1Inst = new THREE.InstancedMesh(pad1Geo, mats.pineFoliage, pineCoords.length);
-    const pad2Inst = new THREE.InstancedMesh(pad2Geo, mats.pineFoliage, pineCoords.length);
-    const pad3Inst = new THREE.InstancedMesh(pad3Geo, mats.pineFoliage, pineCoords.length);
-    pad1Inst.castShadow = true;
-    pad2Inst.castShadow = true;
-
-    const dummy = new THREE.Object3D();
-    const col = new THREE.Color();
-    pineCoords.forEach(([x, y, z, s], i) => {
-      const yaw = i * 1.27;
-      const isCliff = y > 10;
-      const tiltX = isCliff ? 0.28 : 0.03 * Math.sin(i);
-      const leanZ = isCliff ? 0.85 * s : 0;
-
-      dummy.position.set(x, y + 2.1 * s, z);
-      dummy.rotation.set(tiltX, yaw, (i % 3 - 1) * 0.06);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      trunkInst.setMatrixAt(i, dummy.matrix);
-
-      // Lower broad wind-swept needle tier
-      dummy.position.set(x - Math.sin(yaw) * 0.45 * s, y + 3.85 * s, z + leanZ * 0.72);
-      dummy.rotation.set(tiltX * 0.45, yaw, 0);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      pad1Inst.setMatrixAt(i, dummy.matrix);
-
-      // Mid asymmetrical tier
-      dummy.position.set(x + Math.cos(yaw) * 0.55 * s, y + 5.05 * s, z + leanZ * 1.05);
-      dummy.rotation.set(tiltX * 0.35, yaw + 1.0, 0);
-      dummy.updateMatrix();
-      pad2Inst.setMatrixAt(i, dummy.matrix);
-
-      // Upper sunlit crown cap
-      dummy.position.set(x + Math.sin(yaw) * 0.25 * s, y + 6.05 * s, z + leanZ * 1.25);
-      dummy.rotation.set(tiltX * 0.2, yaw + 2.1, 0);
-      dummy.updateMatrix();
-      pad3Inst.setMatrixAt(i, dummy.matrix);
-
-      col.setHex(0x28472b).offsetHSL(((i % 7) - 3) * 0.008, 0.02, ((i % 5) - 2) * 0.024);
-      pad1Inst.setColorAt(i, col);
-      col.offsetHSL(0.004, 0.01, 0.028);
-      pad2Inst.setColorAt(i, col);
-      col.offsetHSL(0.005, 0.01, 0.036);
-      pad3Inst.setColorAt(i, col);
+    emitSharedInstancedForest(THREE, g, cliffPineSpots, {
+      species: 'pine',
+      cliffMode: true,
+      materials: mats,
+      trunkMat: mats.bark,
     });
-    for (const inst of [trunkInst, pad1Inst, pad2Inst, pad3Inst]) {
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.computeBoundingSphere();
-    }
-    g.add(trunkInst, pad1Inst, pad2Inst, pad3Inst);
+    emitSharedInstancedForest(THREE, g, valleyPineSpots, {
+      species: 'pine',
+      materials: mats,
+      trunkMat: mats.bark,
+    });
   }
 
   // =========================================================================

@@ -12,6 +12,8 @@
  *   - 512px Green-Glazed Kiln Brickwork (绿琉璃燔柴炉砖砌), 81-Stud Vermilion Gates & Bilingual Plaques
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function seededRandom(seed) {
   let s = seed >>> 0;
   return () => {
@@ -937,9 +939,11 @@ export function createTempleOfHeavenMaterials(THREE, renderer) {
   const gateDoorMap = createPalaceGateDoorTexture(THREE, maxAniso);
   const pavingMaps = createCourtyardPavingMaps(THREE, maxAniso);
 
+  const botanical = createSharedBotanicalMaterials(THREE, renderer);
   const plaqueCache = new Map();
 
   const materials = {
+    ...botanical.materials,
     blueTile: new THREE.MeshStandardMaterial({
       name: 'tt_cobalt_blue_tile',
       color: 0xffffff,
@@ -1260,6 +1264,7 @@ export function createTempleOfHeavenMaterials(THREE, renderer) {
         m.dispose?.();
       });
       plaqueCache.clear();
+      botanical.dispose();
     },
   };
 }

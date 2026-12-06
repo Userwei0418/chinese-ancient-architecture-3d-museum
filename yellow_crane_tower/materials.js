@@ -18,6 +18,8 @@
  *  12. Imperial Gold-on-Lapis Calligraphy Plaques (`黄鹤楼`, `三楚一楼`, `气吞云梦`, `楚天极目`)
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function seededRandom(seed) {
   let s = seed >>> 0;
   return () => {
@@ -1098,11 +1100,15 @@ export function createYellowCraneMaterials(THREE, renderer) {
     },
   };
 
+  const botanical = createSharedBotanicalMaterials(THREE, renderer);
+  Object.assign(materials, botanical.materials);
+
   return {
     materials,
     dispose() {
       ownedTextures.forEach((t) => t.dispose());
       ownedMaterials.forEach((m) => m.dispose());
+      botanical.dispose();
     },
   };
 }

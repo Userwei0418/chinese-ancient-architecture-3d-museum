@@ -28,6 +28,7 @@ import {
   buildJiangnanCorridor,
   buildWuhanYangtzeBridge,
 } from './tower_builders.js';
+import { emitSharedInstancedForest } from '../shared_assets/botanical_kit.js';
 
 function seededRandom(seed) {
   let s = seed >>> 0;
@@ -279,100 +280,34 @@ function buildSnakeHillFloraAndRocks(THREE, mats) {
     });
   }
 
-  // 1. Multi-tier Spreading Jiangnan Pines (三层苍松)
+  // 1. Multi-tier Spreading Jiangnan Pines (`蛇山苍松 · 零球体虬枝针叶团簇`)
   if (pineSpots.length > 0) {
-    const trunkGeo = new THREE.CylinderGeometry(0.18, 0.32, 4.2, 6);
-    trunkGeo.translate(0, 2.1, 0);
-    const crownLowGeo = new THREE.DodecahedronGeometry(2.35, 1);
-    crownLowGeo.scale(1.25, 0.68, 1.25);
-    crownLowGeo.translate(0, 4.4, 0);
-    const crownMidGeo = new THREE.DodecahedronGeometry(1.92, 1);
-    crownMidGeo.scale(1.18, 0.72, 1.18);
-    crownMidGeo.translate(0, 5.9, 0);
-    const crownTopGeo = new THREE.DodecahedronGeometry(1.38, 1);
-    crownTopGeo.scale(1.1, 0.78, 1.1);
-    crownTopGeo.translate(0, 7.1, 0);
-
-    const trunkInst = new THREE.InstancedMesh(trunkGeo, mats.barkWood, pineSpots.length);
-    const lowInst = new THREE.InstancedMesh(crownLowGeo, mats.pineFoliage, pineSpots.length);
-    const midInst = new THREE.InstancedMesh(crownMidGeo, mats.osmanthusFoliage, pineSpots.length);
-    const topInst = new THREE.InstancedMesh(crownTopGeo, mats.pineFoliage, pineSpots.length);
-    lowInst.castShadow = true;
-    midInst.castShadow = true;
-
-    pineSpots.forEach(({ x, y, z, s, ry }, idx) => {
-      dummy.position.set(x, y - 0.25, z);
-      dummy.rotation.set(0, ry, 0);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      trunkInst.setMatrixAt(idx, dummy.matrix);
-      lowInst.setMatrixAt(idx, dummy.matrix);
-      midInst.setMatrixAt(idx, dummy.matrix);
-      topInst.setMatrixAt(idx, dummy.matrix);
-    });
-    trunkInst.instanceMatrix.needsUpdate = true;
-    lowInst.instanceMatrix.needsUpdate = true;
-    midInst.instanceMatrix.needsUpdate = true;
-    topInst.instanceMatrix.needsUpdate = true;
-    trunkInst.computeBoundingSphere();
-    lowInst.computeBoundingSphere();
-    midInst.computeBoundingSphere();
-    topInst.computeBoundingSphere();
-    group.add(trunkInst, lowInst, midInst, topInst);
+    emitSharedInstancedForest(
+      THREE,
+      group,
+      pineSpots.map(({ x, y, z, s, ry }) => ({ x, y: y - 0.18, z, scale: s, rotY: ry })),
+      { species: 'pine', materials: mats }
+    );
   }
 
-  // 2. Blooming Yellow Crane Plum Grove (`蛇山梅园红梅`)
+  // 2. Blooming Yellow Crane Plum Grove (`蛇山梅园红梅 · 零球体傲雪梅枝团簇`)
   if (plumSpots.length > 0) {
-    const pTrunkGeo = new THREE.CylinderGeometry(0.14, 0.24, 2.8, 6);
-    pTrunkGeo.translate(0, 1.4, 0);
-    const pBlossomGeo = new THREE.DodecahedronGeometry(1.95, 1);
-    pBlossomGeo.scale(1.18, 0.82, 1.18);
-    pBlossomGeo.translate(0, 3.4, 0);
-
-    const ptInst = new THREE.InstancedMesh(pTrunkGeo, mats.barkWood, plumSpots.length);
-    const pbInst = new THREE.InstancedMesh(pBlossomGeo, mats.plumBlossom, plumSpots.length);
-    pbInst.castShadow = true;
-
-    plumSpots.forEach(({ x, y, z, s, ry }, idx) => {
-      dummy.position.set(x, y - 0.2, z);
-      dummy.rotation.set(0, ry, 0);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      ptInst.setMatrixAt(idx, dummy.matrix);
-      pbInst.setMatrixAt(idx, dummy.matrix);
-    });
-    ptInst.instanceMatrix.needsUpdate = true;
-    pbInst.instanceMatrix.needsUpdate = true;
-    ptInst.computeBoundingSphere();
-    pbInst.computeBoundingSphere();
-    group.add(ptInst, pbInst);
+    emitSharedInstancedForest(
+      THREE,
+      group,
+      plumSpots.map(({ x, y, z, s, ry }) => ({ x, y: y - 0.15, z, scale: s * 1.05, rotY: ry })),
+      { species: 'plum', materials: mats }
+    );
   }
 
-  // 2. Riverbank Weeping Willows (`晴川杨柳`)
+  // 3. Riverbank Weeping Willows (`晴川杨柳 · 零球体丝绦垂柳`)
   if (willowSpots.length > 0) {
-    const wTrunkGeo = new THREE.CylinderGeometry(0.20, 0.32, 3.4, 6);
-    wTrunkGeo.translate(0, 1.7, 0);
-    const wCanopyGeo = new THREE.DodecahedronGeometry(2.55, 1);
-    wCanopyGeo.scale(1.15, 0.92, 1.15);
-    wCanopyGeo.translate(0, 4.5, 0);
-
-    const wtInst = new THREE.InstancedMesh(wTrunkGeo, mats.barkWood, willowSpots.length);
-    const wcInst = new THREE.InstancedMesh(wCanopyGeo, mats.willowFoliage, willowSpots.length);
-    wcInst.castShadow = true;
-
-    willowSpots.forEach(({ x, y, z, s, ry }, idx) => {
-      dummy.position.set(x, y - 0.2, z);
-      dummy.rotation.set(0, ry, 0);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      wtInst.setMatrixAt(idx, dummy.matrix);
-      wcInst.setMatrixAt(idx, dummy.matrix);
-    });
-    wtInst.instanceMatrix.needsUpdate = true;
-    wcInst.instanceMatrix.needsUpdate = true;
-    wtInst.computeBoundingSphere();
-    wcInst.computeBoundingSphere();
-    group.add(wtInst, wcInst);
+    emitSharedInstancedForest(
+      THREE,
+      group,
+      willowSpots.map(({ x, y, z, s, ry }) => ({ x, y: y - 0.15, z, scale: s * 1.04, rotY: ry })),
+      { species: 'willow', materials: mats }
+    );
   }
 
   // 3. Limestone Boulders along Snake Hill slopes

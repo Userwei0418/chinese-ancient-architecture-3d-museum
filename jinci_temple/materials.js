@@ -19,6 +19,8 @@
  *   - Nine-Dragon Gilded Plaques (`「圣母殿」「显灵昭济」「母仪三晋」「对越」「水镜台」「难老」「贞观宝翰」`) & Couplets
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function makeCanvas(w, h) {
   if (typeof document !== 'undefined' && document.createElement) {
     const c = document.createElement('canvas');
@@ -1094,7 +1096,10 @@ export function createJinciMaterials(THREE, renderer) {
     coupletStageR
   );
 
+  const botanical = createSharedBotanicalMaterials(THREE, renderer);
+
   const materials = {
+    ...botanical.materials,
     valleyTerrain: new THREE.MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.92,
@@ -1382,6 +1387,7 @@ export function createJinciMaterials(THREE, renderer) {
       for (const m of Object.values(materials)) {
         if (m && typeof m.dispose === 'function') m.dispose();
       }
+      botanical.dispose();
     },
   };
 }

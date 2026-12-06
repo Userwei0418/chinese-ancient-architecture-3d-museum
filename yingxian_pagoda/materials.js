@@ -11,6 +11,8 @@
  *   - Hammered Forged Cast-Iron Spire & Chains (`十四米铁刹`), Gilded Buddha Brocade, & Dragon-Border Plaques
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function seededRandom(seed) {
   let s = seed >>> 0;
   return () => {
@@ -709,9 +711,11 @@ export function createYingxianMaterials(THREE, renderer) {
     seed: 1061,
   });
 
+  const botanical = createSharedBotanicalMaterials(THREE, renderer);
   const plaqueCache = new Map();
 
   const materials = {
+    ...botanical.materials,
     // Architectural tiles & ridges (辽代青灰陶瓦与绿琉璃脊饰)
     greyTile: new THREE.MeshStandardMaterial({
       name: 'yx_grey_clay_tile',
@@ -1040,6 +1044,7 @@ export function createYingxianMaterials(THREE, renderer) {
         m.dispose?.();
       });
       plaqueCache.clear();
+      botanical.dispose();
     },
   };
 }

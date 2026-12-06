@@ -759,6 +759,9 @@ export function createSharedBotanicalMaterials(THREE, renderer, opts = {}) {
   const willowCurtainTex = buildSharedWillowCurtainTexture(THREE, renderer, opts);
   const willowCrownSprayTex = buildSharedWillowCrownSprayTexture(THREE, renderer, opts);
   const broadleafSprayTex = buildSharedBroadleafSprayTexture(THREE, renderer, opts);
+  const autumnSprayTex = buildSharedBroadleafSprayTexture(THREE, renderer, {
+    palette: ['#6e1e18', '#96291c', '#bc3e1e', '#d66022', '#e5882b', '#eec044'],
+  });
   const cypressSprayTex = buildSharedCypressSprayTexture(THREE, renderer, opts);
   const apricotBlossomTex = buildSharedBlossomSprayTexture(THREE, renderer, { species: 'apricot' });
   const peachBlossomTex = buildSharedBlossomSprayTexture(THREE, renderer, { species: 'peach' });
@@ -774,6 +777,7 @@ export function createSharedBotanicalMaterials(THREE, renderer, opts = {}) {
     willowCurtainTex,
     willowCrownSprayTex,
     broadleafSprayTex,
+    autumnSprayTex,
     cypressSprayTex,
     apricotBlossomTex,
     peachBlossomTex,
@@ -820,6 +824,14 @@ export function createSharedBotanicalMaterials(THREE, renderer, opts = {}) {
     }),
     broadleafSpray: new THREE.MeshStandardMaterial({
       map: broadleafSprayTex,
+      alphaTest: 0.34,
+      side: THREE.DoubleSide,
+      shadowSide: THREE.DoubleSide,
+      roughness: 0.74,
+      metalness: 0.02,
+    }),
+    autumnMapleSpray: new THREE.MeshStandardMaterial({
+      map: autumnSprayTex,
       alphaTest: 0.34,
       side: THREE.DoubleSide,
       shadowSide: THREE.DoubleSide,
@@ -2051,3 +2063,461 @@ export function animateBotanicalSway(swayItems, elapsedTime) {
     target.rotation.x = Math.cos(elapsedTime * (speed * 0.78) + phase) * (amp * 0.65);
   }
 }
+
+// ============================================================================
+// 4. BATCHED ZERO-SPHERE INSTANCED FOREST & SHRUBLAND EMITTER
+// ============================================================================
+
+function mergeIndexedLimbGeometries(THREE, geoList) {
+  const verts = [];
+  const norms = [];
+  const uvs = [];
+  const indices = [];
+  let offset = 0;
+
+  for (const g of geoList) {
+    const p = g.attributes.position;
+    const n = g.attributes.normal;
+    const u = g.attributes.uv;
+    const idx = g.index;
+    for (let i = 0; i < p.count; i++) {
+      verts.push(p.getX(i), p.getY(i), p.getZ(i));
+      norms.push(n ? n.getX(i) : 0, n ? n.getY(i) : 1, n ? n.getZ(i) : 0);
+      uvs.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0);
+    }
+    if (idx) {
+      for (let i = 0; i < idx.count; i++) {
+        indices.push(idx.getX(i) + offset);
+      }
+    }
+    offset += p.count;
+    g.dispose();
+  }
+
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  merged.setAttribute('normal', new THREE.Float32BufferAttribute(norms, 3));
+  merged.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  merged.setIndex(indices);
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+/**
+ * Merges 4 gripping root buttresses + a sinuous tapered trunk + curved primary boughs
+ * into ONE indexed `BufferGeometry` (`y = 0` at ground) so 100+ gnarled trees draw in 1 `InstancedMesh`!
+ */
+export function createSharedGnarledTrunkUnitGeometry(
+  THREE,
+  {
+    height = 4.4,
+    rBottom = 0.28,
+    rTop = 0.085,
+    boughCount = 4,
+    boughReach = 1.35,
+    boughRise = 1.05,
+    cliffLeanZ = 0.0,
+    seed = 0.37,
+  } = {}
+) {
+  const parts = [];
+
+  // 1. Four gripping surface root buttresses (`盘根`)
+  for (let r = 0; r < 4; r++) {
+    const a = (r / 4) * Math.PI * 2 + 0.35 + seed;
+    const rLen = rBottom * 2.15;
+    parts.push(
+      createTaperedLimbGeometry(
+        THREE,
+        [
+          new THREE.Vector3(Math.cos(a) * (rBottom * 0.42), height * 0.14, Math.sin(a) * (rBottom * 0.42)),
+          new THREE.Vector3(Math.cos(a) * (rLen * 0.58), height * 0.04, Math.sin(a) * (rLen * 0.58)),
+          new THREE.Vector3(Math.cos(a) * rLen, -0.04, Math.sin(a) * rLen),
+        ],
+        rBottom * 0.38,
+        rBottom * 0.12,
+        5,
+        5
+      )
+    );
+  }
+
+  // 2. Sinuous leaning fluted main trunk (`苍干`)
+  const swayX = Math.sin(seed * 3.1) * 0.22;
+  const swayZ = Math.cos(seed * 2.3) * 0.18 + cliffLeanZ;
+  const topX = swayX * 0.85;
+  const topZ = cliffLeanZ * 1.35 + swayZ * 0.45;
+  parts.push(
+    createTaperedLimbGeometry(
+      THREE,
+      [
+        new THREE.Vector3(0, -0.06, 0),
+        new THREE.Vector3(swayX * 0.45, height * 0.34, swayZ * 0.38),
+        new THREE.Vector3(-swayX * 0.25, height * 0.68, topZ * 0.72),
+        new THREE.Vector3(topX, height, topZ),
+      ],
+      rBottom,
+      rTop,
+      10,
+      8,
+      0.18
+    )
+  );
+
+  // 3. Asymmetric curved primary boughs (`虬曲主枝`)
+  for (let b = 0; b < boughCount; b++) {
+    const a = (b / boughCount) * Math.PI * 2 + seed * 1.7 + (b % 2) * 0.18;
+    const tierFrac = 0.58 + (b / Math.max(1, boughCount)) * 0.36;
+    const sy = height * tierFrac;
+    const sx = topX * tierFrac;
+    const sz = topZ * tierFrac;
+    const reach = boughReach * (1.06 - (b / Math.max(1, boughCount)) * 0.24);
+    const rise = boughRise * (0.72 + (b % 2) * 0.34);
+    const ex = sx + Math.cos(a) * reach;
+    const ez = sz + Math.sin(a) * reach + cliffLeanZ * 0.25;
+    parts.push(
+      createTaperedLimbGeometry(
+        THREE,
+        [
+          new THREE.Vector3(sx, sy, sz),
+          new THREE.Vector3((sx + ex) * 0.52, sy + rise * 0.58, (sz + ez) * 0.52),
+          new THREE.Vector3(ex, sy + rise, ez),
+        ],
+        rBottom * 0.42,
+        rTop * 0.44,
+        6,
+        5
+      )
+    );
+  }
+
+  return mergeIndexedLimbGeometries(THREE, parts);
+}
+
+/**
+ * Emits an entire zero-sphere forest or shrubland (`古柏林 / 苍松林 / 燕山红叶林 / 梅林 / 垂柳岸 / 茶垄灌丛`)
+ * in just 2 `InstancedMesh` draw calls (1 gnarled branching trunk mesh + 1 volumetric 3D hemispherical-normal
+ * alpha-cutout foliage mesh, plus 1 parabolic `丝绦` curtain mesh for `'willow'`).
+ *
+ * `spots` items can be `{ x, y = 0, z, scale = 1, rotY, leanX = 0, leanZ = 0 }` or `[x, z, scale]` / `[x, y, z, scale]`.
+ */
+export function emitSharedInstancedForest(
+  THREE,
+  parent,
+  spots,
+  {
+    species = 'cypress',
+    materials = {},
+    trunkMat = null,
+    sprayMat = null,
+    curtainMat = null,
+    cliffMode = false,
+    castShadow = true,
+    receiveShadow = true,
+  } = {}
+) {
+  if (!spots || !spots.length) return null;
+
+  const group = new THREE.Group();
+  group.name = `shared_instanced_forest_${species}`;
+
+  const normalizeSpot = (raw, idx) => {
+    if (Array.isArray(raw)) {
+      if (raw.length >= 4) {
+        return {
+          x: raw[0],
+          y: raw[1],
+          z: raw[2],
+          scale: raw[3] ?? 1.0,
+          rotY: hash2(idx, 3.7) * Math.PI * 2,
+          rotX: 0,
+          rotZ: 0,
+        };
+      }
+      return {
+        x: raw[0],
+        y: 0,
+        z: raw[1],
+        scale: raw[2] ?? 1.0,
+        rotY: hash2(idx, 3.7) * Math.PI * 2,
+        rotX: 0,
+        rotZ: 0,
+      };
+    }
+    return {
+      x: raw.x ?? 0,
+      y: raw.y ?? 0,
+      z: raw.z ?? 0,
+      scale: raw.scale ?? raw.s ?? 1.0,
+      rotY: raw.rotY ?? raw.yaw ?? hash2(idx, 3.7) * Math.PI * 2,
+      rotX: raw.rotX ?? raw.leanZ ?? 0,
+      rotZ: raw.rotZ ?? -(raw.leanX ?? 0),
+    };
+  };
+
+  const resolvedTrunkMat =
+    trunkMat ||
+    (species === 'cypress'
+      ? materials.ancientCypressBark || materials.treeBark || materials.bark || materials.pineBark
+      : materials.treeBark || materials.bark || materials.pineBark || materials.ancientCypressBark);
+
+  const speciesSprayLookup = {
+    cypress: materials.cypressSpray || materials.broadleafSpray,
+    pine: materials.cypressSpray || materials.broadleafSpray,
+    broadleaf: materials.broadleafSpray || materials.cypressSpray,
+    autumn: materials.autumnMapleSpray || materials.broadleafSpray,
+    plum: materials.plumBlossomSpray || materials.peachBlossomSpray || materials.apricotBlossomSpray,
+    peach: materials.peachBlossomSpray || materials.apricotBlossomSpray,
+    apricot: materials.apricotBlossomSpray || materials.peachBlossomSpray,
+    willow: materials.willowCrownSpray || materials.broadleafSpray,
+    shrub: materials.broadleafSpray || materials.cypressSpray,
+  };
+  const resolvedSprayMat = sprayMat || speciesSprayLookup[species] || materials.broadleafSpray;
+  const resolvedCurtainMat = curtainMat || materials.willowCurtain || resolvedSprayMat;
+
+  // Low contoured tea-row / alpine scrub mode (`茶垄 / 高原灌丛`, zero spheres!)
+  if (species === 'shrub') {
+    const shrubGeo = createVolumetricFoliageClusterGeometry(THREE, {
+      width: 1.55,
+      height: 1.05,
+      dome: 0.22,
+      flatBias: 0.65,
+    });
+    const entries = [];
+    const dummy = new THREE.Object3D();
+    const shades = [0x92ad8e, 0xb5ccb0, 0xd8ead3, 0xf4faf0];
+    for (let i = 0; i < spots.length; i++) {
+      const sp = normalizeSpot(spots[i], i);
+      for (let k = 0; k < 2; k++) {
+        const ka = sp.rotY + k * 1.65;
+        const off = k === 0 ? 0 : 0.26 * sp.scale;
+        dummy.position.set(
+          sp.x + Math.cos(ka) * off,
+          sp.y + (0.38 + k * 0.12) * sp.scale,
+          sp.z + Math.sin(ka) * off
+        );
+        dummy.rotation.set((k - 0.5) * 0.14, ka, (hash2(i, k + 2) - 0.5) * 0.16);
+        dummy.scale.set(sp.scale * 1.08, sp.scale * 0.82, sp.scale * 1.08);
+        dummy.updateMatrix();
+        entries.push({
+          matrix: dummy.matrix.clone(),
+          color: shades[(i + k * 2) % shades.length],
+        });
+      }
+    }
+    emitColoredInstanced(THREE, group, shrubGeo, resolvedSprayMat, entries, {
+      cast: castShadow,
+      receive: receiveShadow,
+    });
+    parent.add(group);
+    return group;
+  }
+
+  // Tree proportions & canopy cloud recipes per botanical species
+  const presets = {
+    cypress: {
+      trunkH: 4.8,
+      rBot: 0.30,
+      rTop: 0.085,
+      boughReach: 1.35,
+      boughRise: 1.05,
+      clusterW: 2.35,
+      clusterH: 1.65,
+      flatBias: 0.68,
+      pads: [
+        { r: 1.15, a: 0.2, y: 3.55, sx: 1.12, sy: 0.78, col: 0x8ea692 },
+        { r: 1.22, a: 2.3, y: 4.25, sx: 1.16, sy: 0.80, col: 0xb4cab6 },
+        { r: 1.05, a: 4.4, y: 4.95, sx: 1.04, sy: 0.78, col: 0xd5e4d6 },
+        { r: 0.72, a: 1.3, y: 5.65, sx: 0.94, sy: 0.82, col: 0xeaf4ea },
+        { r: 0.08, a: 3.1, y: 6.28, sx: 0.86, sy: 0.86, col: 0xffffff },
+      ],
+    },
+    pine: {
+      trunkH: 4.4,
+      rBot: 0.27,
+      rTop: 0.08,
+      boughReach: 1.58,
+      boughRise: 0.88,
+      clusterW: 2.55,
+      clusterH: 1.55,
+      flatBias: 0.60,
+      pads: [
+        { r: 1.38, a: 0.1, y: 3.25, sx: 1.20, sy: 0.72, col: 0x8da691 },
+        { r: 1.42, a: 2.2, y: 3.95, sx: 1.18, sy: 0.74, col: 0xb4cab6 },
+        { r: 1.12, a: 4.3, y: 4.65, sx: 1.08, sy: 0.74, col: 0xd8e8d8 },
+        { r: 0.45, a: 1.5, y: 5.32, sx: 1.02, sy: 0.78, col: 0xf6fbf5 },
+      ],
+    },
+    broadleaf: {
+      trunkH: 3.9,
+      rBot: 0.30,
+      rTop: 0.10,
+      boughReach: 1.62,
+      boughRise: 1.22,
+      clusterW: 2.55,
+      clusterH: 2.05,
+      flatBias: 0.88,
+      pads: [
+        { r: 1.28, a: 0.3, y: 3.75, sx: 1.06, sy: 0.92, col: 0x94af95 },
+        { r: 1.34, a: 2.4, y: 4.15, sx: 1.10, sy: 0.94, col: 0xbcd4bc },
+        { r: 1.25, a: 4.5, y: 4.45, sx: 1.06, sy: 0.92, col: 0xdcecd9 },
+        { r: 0.58, a: 1.4, y: 5.15, sx: 1.04, sy: 0.95, col: 0xf4fbf2 },
+        { r: 0.06, a: 3.6, y: 5.58, sx: 0.96, sy: 0.92, col: 0xffffff },
+      ],
+    },
+    autumn: {
+      trunkH: 3.8,
+      rBot: 0.26,
+      rTop: 0.085,
+      boughReach: 1.52,
+      boughRise: 1.18,
+      clusterW: 2.45,
+      clusterH: 1.95,
+      flatBias: 0.86,
+      pads: [
+        { r: 1.22, a: 0.4, y: 3.55, sx: 1.05, sy: 0.90, col: 0xc28a78 },
+        { r: 1.28, a: 2.5, y: 3.98, sx: 1.08, sy: 0.92, col: 0xe0aa88 },
+        { r: 1.18, a: 4.6, y: 4.35, sx: 1.04, sy: 0.90, col: 0xf4ce9e },
+        { r: 0.46, a: 1.6, y: 5.05, sx: 1.00, sy: 0.92, col: 0xfff0d8 },
+      ],
+    },
+    plum: {
+      trunkH: 2.8,
+      rBot: 0.22,
+      rTop: 0.075,
+      boughReach: 1.42,
+      boughRise: 1.02,
+      clusterW: 2.05,
+      clusterH: 1.68,
+      flatBias: 0.90,
+      pads: [
+        { r: 1.08, a: 0.2, y: 2.65, sx: 1.02, sy: 0.88, col: 0xd9a6b0 },
+        { r: 1.14, a: 2.3, y: 3.05, sx: 1.06, sy: 0.90, col: 0xefc6d0 },
+        { r: 1.02, a: 4.4, y: 3.35, sx: 1.00, sy: 0.88, col: 0xfbe2e8 },
+        { r: 0.35, a: 1.3, y: 3.88, sx: 0.96, sy: 0.90, col: 0xffffff },
+      ],
+    },
+    willow: {
+      trunkH: 3.4,
+      rBot: 0.26,
+      rTop: 0.095,
+      boughReach: 1.55,
+      boughRise: 1.08,
+      clusterW: 2.15,
+      clusterH: 1.65,
+      flatBias: 0.78,
+      pads: [
+        { r: 1.05, a: 0.3, y: 3.95, sx: 1.05, sy: 0.82, col: 0xb8cf9e },
+        { r: 1.10, a: 2.4, y: 4.18, sx: 1.08, sy: 0.84, col: 0xd6e8be },
+        { r: 1.02, a: 4.5, y: 4.32, sx: 1.04, sy: 0.82, col: 0xecf6dc },
+        { r: 0.25, a: 1.2, y: 4.68, sx: 0.96, sy: 0.85, col: 0xffffff },
+      ],
+    },
+  };
+  presets.peach = presets.plum;
+  presets.apricot = presets.plum;
+
+  const cfg = presets[species] || presets.cypress;
+  const cliffLean = cliffMode ? 0.82 : 0.0;
+
+  const trunkGeo = createSharedGnarledTrunkUnitGeometry(THREE, {
+    height: cfg.trunkH,
+    rBottom: cfg.rBot,
+    rTop: cfg.rTop,
+    boughCount: 4,
+    boughReach: cfg.boughReach,
+    boughRise: cfg.boughRise,
+    cliffLeanZ: cliffLean,
+  });
+
+  const foliageGeo = createVolumetricFoliageClusterGeometry(THREE, {
+    width: cfg.clusterW,
+    height: cfg.clusterH,
+    dome: 0.24,
+    flatBias: cfg.flatBias,
+  });
+
+  const trunkEntries = [];
+  const foliageEntries = [];
+  const curtainEntries = [];
+
+  const treeMat = new THREE.Matrix4();
+  const localMat = new THREE.Matrix4();
+  const worldMat = new THREE.Matrix4();
+  const posV = new THREE.Vector3();
+  const euler = new THREE.Euler();
+  const quat = new THREE.Quaternion();
+  const scaleV = new THREE.Vector3();
+  const cTmp = new THREE.Color();
+
+  for (let i = 0; i < spots.length; i++) {
+    const sp = normalizeSpot(spots[i], i);
+    const s = sp.scale;
+    posV.set(sp.x, sp.y, sp.z);
+    euler.set(sp.rotX, sp.rotY, sp.rotZ, 'YXZ');
+    quat.setFromEuler(euler);
+    scaleV.set(s, s, s);
+    treeMat.compose(posV, quat, scaleV);
+
+    trunkEntries.push({ matrix: treeMat.clone() });
+
+    const hueShift = (hash2(i, 7.1) - 0.5) * 0.03;
+    const lumShift = (hash2(i, 2.9) - 0.5) * 0.05;
+
+    for (let p = 0; p < cfg.pads.length; p++) {
+      const pad = cfg.pads[p];
+      const pa = pad.a + (hash2(i * 5 + p, 1.9) - 0.5) * 0.32;
+      const px = Math.cos(pa) * pad.r;
+      const pz = Math.sin(pa) * pad.r + cliffLean * 0.85;
+      posV.set(px, pad.y, pz);
+      euler.set((hash2(i, p + 4) - 0.5) * 0.18, pa + 0.65, (hash2(p, i + 3) - 0.5) * 0.16, 'YXZ');
+      quat.setFromEuler(euler);
+      scaleV.set(pad.sx, pad.sy, pad.sx);
+      localMat.compose(posV, quat, scaleV);
+      worldMat.multiplyMatrices(treeMat, localMat);
+
+      cTmp.setHex(pad.col).offsetHSL(hueShift, 0, lumShift);
+      foliageEntries.push({ matrix: worldMat.clone(), color: cTmp.getHex() });
+    }
+
+    if (species === 'willow') {
+      for (let w = 0; w < 8; w++) {
+        const wa = (w / 8) * Math.PI * 2 + (w % 2) * 0.18;
+        const wr = 1.28 + (w % 2) * 0.34;
+        posV.set(Math.cos(wa) * wr, 4.02 + (w % 2) * 0.14, Math.sin(wa) * wr);
+        euler.set(0, Math.atan2(Math.cos(wa), Math.sin(wa)), 0, 'YXZ');
+        quat.setFromEuler(euler);
+        scaleV.set(1.05, 0.96 + (w % 3) * 0.08, 1.0);
+        localMat.compose(posV, quat, scaleV);
+        worldMat.multiplyMatrices(treeMat, localMat);
+        curtainEntries.push({ matrix: worldMat.clone(), color: w % 2 === 0 ? 0xeaf6db : 0xcce2b4 });
+      }
+    }
+  }
+
+  emitColoredInstanced(THREE, group, trunkGeo, resolvedTrunkMat, trunkEntries, {
+    cast: castShadow,
+    receive: receiveShadow,
+  });
+  emitColoredInstanced(THREE, group, foliageGeo, resolvedSprayMat, foliageEntries, {
+    cast: castShadow,
+    receive: receiveShadow,
+  });
+
+  if (species === 'willow' && curtainEntries.length > 0) {
+    const curtainGeo = createWillowCurtainGeometry(THREE, {
+      widthTop: 0.96,
+      flare: 0.44,
+      dropH: 2.95,
+      archOut: 0.44,
+    });
+    emitColoredInstanced(THREE, group, curtainGeo, resolvedCurtainMat, curtainEntries, {
+      cast: castShadow,
+      receive: receiveShadow,
+    });
+  }
+
+  parent.add(group);
+  return group;
+}
+

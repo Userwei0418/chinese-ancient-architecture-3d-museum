@@ -13,6 +13,8 @@
  *   - Crisp Stone-Carved & Gold-on-Lapis Plaques (`天下第一雄关` / `居庸关` / `北门锁钥` / `居庸叠翠`)
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function makeCanvas(width, height) {
   const c = document.createElement('canvas');
   c.width = width;
@@ -709,9 +711,11 @@ export function createGreatWallMaterials(THREE, renderer) {
   const bannerMing = track(buildMilitaryBannerTexture(THREE, '明', maxAniso));
   const bannerQi = track(buildMilitaryBannerTexture(THREE, '戚', maxAniso));
 
+  const botanical = createSharedBotanicalMaterials(THREE, renderer);
   const plaqueCache = new Map();
 
   const materials = {
+    ...botanical.materials,
     mingBrick: new THREE.MeshStandardMaterial({
       map: brick.map,
       bumpMap: brick.bumpMap,
@@ -944,6 +948,7 @@ export function createGreatWallMaterials(THREE, renderer) {
       });
       plaqueCache.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
+      botanical.dispose();
     },
   };
 }

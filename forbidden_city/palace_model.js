@@ -33,6 +33,7 @@ import {
   buildJialiang,
   buildScholarRock,
 } from './sculpt_props.js';
+import { emitSharedInstancedForest } from '../shared_assets/botanical_kit.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -348,24 +349,51 @@ export class ForbiddenCityController {
     bPostInst.computeBoundingSphere();
     g.add(bPostInst);
 
-    // North Backdrop: Jingshan Hill (景山) with Five Summit Pavilions (万春亭等五方亭)
+    // North Backdrop: Jingshan Five-Peak Ridge (景山五峰叠翠 · 周赏、观妙、万春、辑芳、富揽)
     const jingshanGroup = new THREE.Group();
     jingshanGroup.position.set(0, 0, -405);
-    const hillGeo = new THREE.ConeGeometry(138, 42, 32);
-    hillGeo.scale(1.65, 1.0, 0.62);
-    const hillMesh = new THREE.Mesh(hillGeo, mats.cypressFoliage);
-    hillMesh.position.y = 18;
-    hillMesh.receiveShadow = true;
-    jingshanGroup.add(hillMesh);
 
     const summitSpecs = [
-      { x: 0, y: 38.5, s: 1.0, plaque: '万春亭' },
-      { x: -62, y: 26.5, s: 0.72, plaque: null },
-      { x: 62, y: 26.5, s: 0.72, plaque: null },
-      { x: -115, y: 15.5, s: 0.60, plaque: null },
-      { x: 115, y: 15.5, s: 0.60, plaque: null },
+      { x: 0, z: 0, h: 38.5, rx: 56, rz: 46, s: 1.0, plaque: '万春亭' },
+      { x: -64, z: 2, h: 26.8, rx: 46, rz: 40, s: 0.74, plaque: '辑芳亭' },
+      { x: 64, z: 2, h: 26.8, rx: 46, rz: 40, s: 0.74, plaque: '观妙亭' },
+      { x: -118, z: 5, h: 16.2, rx: 40, rz: 36, s: 0.62, plaque: '富揽亭' },
+      { x: 118, z: 5, h: 16.2, rx: 40, rz: 36, s: 0.62, plaque: '周赏亭' },
     ];
+
+    const jingshanHeightAt = (lx, lz) => {
+      // Base East-West ridge spine connecting the five peaks + individual summit domes
+      const spine =
+        11.5 * Math.exp(-(lx * lx) / (2 * 132 * 132) - (lz * lz) / (2 * 44 * 44));
+      let peakSum = 0;
+      for (const pk of summitSpecs) {
+        const dx = (lx - pk.x) / pk.rx;
+        const dz = (lz - pk.z) / pk.rz;
+        peakSum = Math.max(peakSum, pk.h * Math.exp(-0.82 * (dx * dx + dz * dz)));
+      }
+      const rawH = Math.max(spine, peakSum * 0.86 + spine * 0.28);
+      // Smoothly feather outer skirt to ground zero
+      const edgeX = Math.max(0, 1 - Math.pow(Math.abs(lx) / 215, 4));
+      const edgeZ = Math.max(0, 1 - Math.pow(Math.abs(lz) / 86, 4));
+      return rawH * edgeX * edgeZ;
+    };
+
+    const hillGeo = new THREE.PlaneGeometry(440, 176, 88, 36);
+    hillGeo.rotateX(-Math.PI * 0.5);
+    const hPos = hillGeo.attributes.position;
+    for (let i = 0; i < hPos.count; i++) {
+      const vx = hPos.getX(i);
+      const vz = hPos.getZ(i);
+      hPos.setY(i, jingshanHeightAt(vx, vz) - 0.08);
+    }
+    hillGeo.computeVertexNormals();
+    const hillMesh = new THREE.Mesh(hillGeo, mats.jingshanTerrain || mats.cypressFoliage);
+    hillMesh.receiveShadow = true;
+    hillMesh.castShadow = true;
+    jingshanGroup.add(hillMesh);
+
     for (const sp of summitSpecs) {
+      const summitY = jingshanHeightAt(sp.x, sp.z) - 0.35;
       const pav = buildImperialHall(THREE, mats, {
         name: 'jingshan_pavilion',
         width: 11 * sp.s,
@@ -378,14 +406,39 @@ export class ForbiddenCityController {
         roofHeight: 4.5 * sp.s,
         roofMat: sp.s > 0.9 ? mats.goldTile : mats.greenTile,
         hasSubPlinth: true,
-        plinthHeight: 0.9,
+        plinthHeight: 0.95,
         plaqueText: sp.plaque,
         beastCount: 3,
         detailedDougong: false,
       });
-      pav.position.set(sp.x, sp.y, 0);
+      pav.position.set(sp.x, summitY, sp.z);
       jingshanGroup.add(pav);
     }
+
+    // Wooded Jingshan Slope Cypresses (`景山苍柏林`)
+    const jingshanTreeSpots = [];
+    for (let i = 0; i < 84; i++) {
+      const tx = -152 + ((i * 37) % 305);
+      const tz = -38 + ((i * 23) % 88);
+      let nearPav = false;
+      for (const sp of summitSpecs) {
+        if (Math.hypot(tx - sp.x, tz - sp.z) < 11.5 * sp.s + 4.5) {
+          nearPav = true;
+          break;
+        }
+      }
+      if (nearPav) continue;
+      const ty = jingshanHeightAt(tx, tz);
+      if (ty < 1.8) continue;
+      jingshanTreeSpots.push([tx, ty - 0.25, tz, 1.05 + (i % 4) * 0.18]);
+    }
+    emitSharedInstancedForest(THREE, jingshanGroup, jingshanTreeSpots, {
+      species: 'cypress',
+      materials: mats,
+      castShadow: false,
+      receiveShadow: true,
+    });
+
     g.add(jingshanGroup);
 
     // Outer Beijing Siheyuan / Hutong Context Blocks (InstancedMesh)
@@ -1347,7 +1400,7 @@ export class ForbiddenCityController {
       g.add(rock);
     }
 
-    // Multi-Tiered Instanced Ancient Imperial Cypresses (御花园苍劲古柏: 树干 + 三层冠层)
+    // Zero-Sphere Volumetric Instanced Ancient Imperial Cypresses (御花园苍劲古柏林)
     const treeCoords = [];
     for (let i = 0; i < 52; i++) {
       const side = i % 2 === 0 ? -1 : 1;
@@ -1355,59 +1408,12 @@ export class ForbiddenCityController {
       const rz = -230 - ((i * 17) % 28);
       // Avoid clipping directly into 万春亭/千秋亭
       if (Math.abs(Math.abs(rx) - 26) < 7 && Math.abs(rz + 242) < 7) continue;
-      treeCoords.push([rx, rz, 0.82 + ((i * 11) % 5) * 0.14]);
+      treeCoords.push([rx, 0, rz, 0.85 + ((i * 11) % 5) * 0.14]);
     }
-    const trunkGeo = new THREE.CylinderGeometry(0.28, 0.46, 4.6, 7);
-    const crownLowGeo = new THREE.DodecahedronGeometry(2.55, 1);
-    crownLowGeo.scale(1.15, 0.72, 1.15);
-    const crownMidGeo = new THREE.DodecahedronGeometry(2.05, 1);
-    crownMidGeo.scale(1.05, 0.78, 1.05);
-    const crownTopGeo = new THREE.DodecahedronGeometry(1.35, 1);
-    crownTopGeo.scale(0.95, 0.85, 0.95);
-
-    const trunkInst = new THREE.InstancedMesh(trunkGeo, mats.bark, treeCoords.length);
-    const lowInst = new THREE.InstancedMesh(crownLowGeo, mats.cypressFoliage, treeCoords.length);
-    const midInst = new THREE.InstancedMesh(crownMidGeo, mats.cypressFoliage, treeCoords.length);
-    const topInst = new THREE.InstancedMesh(crownTopGeo, mats.cypressFoliage, treeCoords.length);
-    lowInst.castShadow = midInst.castShadow = true;
-
-    const dummy = new THREE.Object3D();
-    const color = new THREE.Color();
-    treeCoords.forEach(([x, z, s], idx) => {
-      const yaw = idx * 1.17;
-      dummy.position.set(x, 2.3 * s, z);
-      dummy.rotation.set(0, yaw, 0);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      trunkInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(x, 4.4 * s, z);
-      dummy.updateMatrix();
-      lowInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(x + Math.sin(yaw) * 0.25, 5.9 * s, z + Math.cos(yaw) * 0.25);
-      dummy.rotation.set(0, yaw + 0.8, 0);
-      dummy.updateMatrix();
-      midInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(x, 7.2 * s, z);
-      dummy.rotation.set(0, yaw + 1.6, 0);
-      dummy.updateMatrix();
-      topInst.setMatrixAt(idx, dummy.matrix);
-
-      color.setHex(0x334d33).offsetHSL(0, 0, ((idx % 5) - 2) * 0.025);
-      lowInst.setColorAt(idx, color);
-      color.offsetHSL(0, 0, 0.02);
-      midInst.setColorAt(idx, color);
-      color.offsetHSL(0, 0, 0.025);
-      topInst.setColorAt(idx, color);
+    emitSharedInstancedForest(THREE, g, treeCoords, {
+      species: 'cypress',
+      materials: mats,
     });
-    for (const inst of [trunkInst, lowInst, midInst, topInst]) {
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.computeBoundingSphere();
-    }
-    g.add(trunkInst, lowInst, midInst, topInst);
 
     // 6. Gate of Divine Prowess (神武门 · 券门洞与白玉栏杆墩台) on the North Wall at Z = -268
     const shenwuFoot = new THREE.Mesh(new THREE.BoxGeometry(54, 1.3, 19.6), mats.stoneBase);

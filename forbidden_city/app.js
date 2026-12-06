@@ -46,7 +46,7 @@ const UI_COPY = Object.freeze({
     expandPlacard: '展开',
     vantagesHeading: '建筑三维焦点视角',
     moodLabels: { dawn: '晓雾', day: '朝晖', dusk: '夕照', night: '夜色' },
-    moodTitle: '切换四时光照意境（金水晓雾 / 明朗朝晖 / 紫禁夕照 / 宫灯夜色）',
+    moodTitle: '切换四时光照意境（金水晓雾 / 明朗朝晖 / 紫禁夕照 / 宫灯夜色 · 快捷键 T）',
     resetView: '全景',
     resetViewTitle: '返回紫禁城中轴线全览视角',
     dockHide: '收起控制栏',
@@ -55,42 +55,6 @@ const UI_COPY = Object.freeze({
     nextAria: '下一营建阶段',
     playAria: '自动播放营建导览',
     pauseAria: '暂停自动导览',
-  },
-  en: {
-    brandTitle: 'The Forbidden City',
-    brandSub: '1406–1420 Imperial Architecture 3D Exhibition',
-    eiffelLink: 'Eiffel Tower',
-    eiffelTitle: 'Switch to the 1889 Eiffel Tower 3D Exhibition',
-    currentRoute: 'Forbidden City',
-    tiantanLink: 'Temple of Heaven',
-    tiantanTitle: 'Switch to the Temple of Heaven (1420) 3D Exhibition',
-    yingxianLink: 'Yingxian Pagoda',
-    yingxianTitle: 'Switch to the Yingxian Wooden Pagoda (1056) 3D Exhibition',
-    hangingLink: 'Hanging Temple',
-    hangingTitle: 'Switch to the Hanging Temple of Mount Heng (491) 3D Exhibition',
-    potalaLink: 'Potala Palace',
-    potalaTitle: 'Switch to the Potala Palace of Lhasa (631 / 1645) 3D Exhibition',
-    zenEnter: 'Pure View',
-    zenExit: 'Restore exhibition interface',
-    landingEyebrow: '1406–1420 · Beijing Central Axis',
-    landingTitle: 'The Forbidden City',
-    landingSubtitle:
-      'Ming-dynasty imperial palace reconstructed along Beijing’s north–south ceremonial axis—from Meridian Gate and Golden Water Bridges to the Three Great Halls and Inner Court.',
-    landingExplore: 'Explore',
-    landingBackEiffel: 'Eiffel Tower Exhibit',
-    hidePlacard: 'Hide',
-    expandPlacard: 'Expand',
-    vantagesHeading: '3D Architectural Vantages',
-    moodLabels: { dawn: '晓雾', day: '朝晖', dusk: '夕照', night: '夜色' },
-    moodTitle: '切换四时光照意境（金水晓雾 / 明朗朝晖 / 紫禁夕照 / 宫灯夜色）',
-    resetView: 'Overview',
-    resetViewTitle: 'Return to Imperial Axis Overview',
-    dockHide: 'Hide Controls',
-    dockShow: 'Show Controls',
-    prevAria: 'Previous historical stop',
-    nextAria: 'Next historical stop',
-    playAria: 'Play chronological construction walkthrough',
-    pauseAria: 'Pause walkthrough',
   },
 });
 
@@ -703,6 +667,7 @@ function initForbiddenCityExhibition() {
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (document.body.classList.contains('atlas-modal-open')) return;
     if (e.key === 'Escape' && zenMode) {
       setZenMode(false);
     } else if (e.key === ' ' && !landingMode) {
@@ -716,11 +681,16 @@ function initForbiddenCityExhibition() {
       e.preventDefault();
       setPlaying(false);
       goToStop(activeStopIdx <= 0 ? FORBIDDEN_CITY_STOPS.length - 1 : activeStopIdx - 1);
-    } else if (e.key.toLowerCase() === 'm') {
+    } else if (e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
       atmosphere.cycleMood();
       syncAllUI();
       requestRender();
-    } else if (e.key.toLowerCase() === 'h' && !landingMode) {
+    } else if (e.key.toLowerCase() === 'z' && !landingMode && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      setZenMode(!zenMode);
+    } else if (e.key.toLowerCase() === 'h' && !landingMode && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
       dockCollapsed = !dockCollapsed;
       syncAllUI();
     }

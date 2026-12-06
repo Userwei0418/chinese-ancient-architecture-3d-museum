@@ -5,6 +5,7 @@
  */
 
 import { buildPotalaPalaceArchitecture } from './palace_builders.js';
+import { emitSharedInstancedForest } from '../shared_assets/botanical_kit.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -439,13 +440,29 @@ export class PotalaPalaceController {
     g.add(buildRedHillBoulders(THREE, mats));
     g.add(buildSnowCappedMountainRing(THREE, mats));
 
-    // 115+ 3-Tier Highland Tibetan Willows & Ancient Cypresses (`高原古柏与拉萨左公柳`) around foothill & plaza flanks
-    const treeCoords = [];
+    // 115+ Zero-Sphere Highland Tibetan Willows & Ancient Cypresses (`高原古柏与拉萨左公柳`) around foothill & plaza flanks
+    const willowSpots = [];
+    const cypressSpots = [];
     for (let x = -128; x <= 128; x += 14) {
       if (Math.abs(x) < 46) continue; // Keep central ceremonial square, lanterns & reflecting pool vista 100% open!
-      treeCoords.push([x, 0.2, 74 + ((Math.abs(x) * 3) % 7), 0.95 + (Math.abs(x) % 4) * 0.12]);
-      treeCoords.push([x, 0.2, 108 + ((Math.abs(x) * 5) % 8), 1.0 + (Math.abs(x) % 3) * 0.14]);
-      treeCoords.push([x, 0.2, 146 + ((Math.abs(x) * 7) % 8), 0.92 + (Math.abs(x) % 4) * 0.12]);
+      willowSpots.push({
+        x,
+        y: 0.15,
+        z: 74 + ((Math.abs(x) * 3) % 7),
+        scale: 0.95 + (Math.abs(x) % 4) * 0.12,
+      });
+      willowSpots.push({
+        x,
+        y: 0.15,
+        z: 108 + ((Math.abs(x) * 5) % 8),
+        scale: 1.0 + (Math.abs(x) % 3) * 0.14,
+      });
+      cypressSpots.push({
+        x,
+        y: 0.15,
+        z: 146 + ((Math.abs(x) * 7) % 8),
+        scale: 0.92 + (Math.abs(x) % 4) * 0.12,
+      });
     }
     // Foothill sacred cypresses around Red Hill flanks
     for (const [tx, ty, tz, s] of [
@@ -453,86 +470,35 @@ export class PotalaPalaceController {
       [104, 1.0, 26, 1.15], [108, 1.2, 42, 1.12], [98, 2.5, 10, 1.02],
       [-76, 2.0, -48, 1.18], [-32, 3.0, -54, 1.22], [28, 3.0, -52, 1.15], [78, 2.0, -46, 1.12],
     ]) {
-      treeCoords.push([tx, ty, tz, s]);
+      cypressSpots.push({ x: tx, y: ty, z: tz, scale: s });
     }
 
-    const trunkGeo = new THREE.CylinderGeometry(0.22, 0.42, 4.4, 7);
-    const c1Geo = new THREE.DodecahedronGeometry(2.55, 1);
-    c1Geo.scale(1.22, 0.78, 1.22);
-    const c2Geo = new THREE.DodecahedronGeometry(1.90, 1);
-    c2Geo.scale(1.12, 0.86, 1.12);
-    const c3Geo = new THREE.DodecahedronGeometry(1.25, 1);
-    c3Geo.scale(1.02, 0.96, 1.02);
-
-    const trunkInst = new THREE.InstancedMesh(trunkGeo, mats.bark, treeCoords.length);
-    const c1Inst = new THREE.InstancedMesh(c1Geo, mats.foliage, treeCoords.length);
-    const c2Inst = new THREE.InstancedMesh(c2Geo, mats.foliage, treeCoords.length);
-    const c3Inst = new THREE.InstancedMesh(c3Geo, mats.foliage, treeCoords.length);
-    c1Inst.castShadow = true;
-
-    const dummy = new THREE.Object3D();
-    const col = new THREE.Color();
-    treeCoords.forEach(([x, y, z, s], i) => {
-      const yaw = i * 1.18;
-      dummy.position.set(x, y + 2.1 * s, z);
-      dummy.rotation.set(0, yaw, 0);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      trunkInst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(x, y + 4.3 * s, z);
-      dummy.updateMatrix();
-      c1Inst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(x + Math.sin(yaw) * 0.42 * s, y + 5.9 * s, z + Math.cos(yaw) * 0.42 * s);
-      dummy.rotation.set(0, yaw + 1.0, 0);
-      dummy.updateMatrix();
-      c2Inst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(x - Math.cos(yaw) * 0.25 * s, y + 7.2 * s, z + Math.sin(yaw) * 0.25 * s);
-      dummy.rotation.set(0, yaw + 2.1, 0);
-      dummy.updateMatrix();
-      c3Inst.setMatrixAt(i, dummy.matrix);
-
-      col.setHex(0x36552f).offsetHSL(((i % 5) - 2) * 0.012, 0, ((i % 4) - 1.5) * 0.028);
-      c1Inst.setColorAt(i, col);
-      col.offsetHSL(0.008, 0, 0.032);
-      c2Inst.setColorAt(i, col);
-      col.offsetHSL(0.006, 0, 0.036);
-      c3Inst.setColorAt(i, col);
+    emitSharedInstancedForest(THREE, g, willowSpots, {
+      species: 'willow',
+      materials: mats,
+    });
+    emitSharedInstancedForest(THREE, g, cypressSpots, {
+      species: 'cypress',
+      materials: mats,
     });
 
-    for (const inst of [trunkInst, c1Inst, c2Inst, c3Inst]) {
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.computeBoundingSphere();
-    }
-    g.add(trunkInst, c1Inst, c2Inst, c3Inst);
-
-    // Alpine scrub bushes clinging cleanly to Marpo Ri Red Hill granite ledges (`红山高山灌丛`)
+    // Alpine scrub bushes clinging cleanly to Marpo Ri Red Hill granite ledges (`红山高山灌丛 · 零球体灌木簇`)
     const scrubCoords = [
       [-76, 25], [-56, 30], [-42, 34], [-8, 36], [12, 35],
       [42, 33], [60, 29], [80, 22], [-86, 14], [86, 12],
       [-58, -32], [-18, -36], [24, -35], [64, -30],
     ];
-    const scrubGeo = new THREE.DodecahedronGeometry(1.55, 0);
-    scrubGeo.scale(1.35, 0.62, 1.2);
-    const scrubInst = new THREE.InstancedMesh(scrubGeo, mats.foliage, scrubCoords.length);
-    scrubCoords.forEach(([sx, sz], i) => {
-      const sy = Math.max(0.35, sampleMarpoRiHeight(sx, sz) + 0.25);
-      dummy.position.set(sx, sy, sz);
-      dummy.rotation.set(0, i * 0.9, 0);
-      const sc = 0.75 + (i % 4) * 0.18;
-      dummy.scale.set(sc, sc, sc);
-      dummy.updateMatrix();
-      scrubInst.setMatrixAt(i, dummy.matrix);
-      col.setHex(0x4b5c34).offsetHSL(0, 0, ((i % 3) - 1) * 0.03);
-      scrubInst.setColorAt(i, col);
+    const scrubSpots = scrubCoords.map(([sx, sz], i) => ({
+      x: sx,
+      y: Math.max(0.25, sampleMarpoRiHeight(sx, sz) - 0.05),
+      z: sz,
+      scale: 0.95 + (i % 4) * 0.22,
+      rotY: i * 0.9,
+    }));
+    emitSharedInstancedForest(THREE, g, scrubSpots, {
+      species: 'shrub',
+      materials: mats,
     });
-    scrubInst.instanceMatrix.needsUpdate = true;
-    if (scrubInst.instanceColor) scrubInst.instanceColor.needsUpdate = true;
-    scrubInst.computeBoundingSphere();
-    g.add(scrubInst);
   }
 
   // =========================================================================

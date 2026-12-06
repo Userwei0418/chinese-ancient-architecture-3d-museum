@@ -56,42 +56,6 @@ const UI_COPY = Object.freeze({
     playAria: '自动播放营建导览',
     pauseAria: '暂停自动导览',
   },
-  en: {
-    brandTitle: 'Yingxian Wooden Pagoda',
-    brandSub: '1056 Liao Timber Engineering & Dougong Museum 3D',
-    eiffelLink: 'Eiffel Tower',
-    eiffelTitle: 'Switch to the 1889 Eiffel Tower 3D Exhibition',
-    fcLink: 'Forbidden City',
-    fcTitle: 'Switch to the Forbidden City (1406–1420) 3D Exhibition',
-    ttLink: 'Temple of Heaven',
-    ttTitle: 'Switch to the Temple of Heaven (1420) 3D Exhibition',
-    currentRoute: 'Yingxian Pagoda',
-    hangingLink: 'Hanging Temple',
-    hangingTitle: 'Switch to the Hanging Temple of Mount Heng (491) 3D Exhibition',
-    potalaLink: 'Potala Palace',
-    potalaTitle: 'Switch to the Potala Palace of Lhasa (631 / 1645) 3D Exhibition',
-    zenEnter: 'Pure View',
-    zenExit: 'Restore exhibition interface',
-    landingEyebrow: '1056 · Northern Shanxi · World’s Tallest Wooden Pagoda',
-    landingTitle: 'Yingxian Wooden Pagoda',
-    landingSubtitle:
-      'Rising 67.31 meters without a single iron nail for nearly a millennium. Explore its five visible stories, four hidden seismic truss mezzanines, 54-style dougong brackets, 11 m Golden Buddha, and 14 m cast-iron spire in 3D.',
-    landingExplore: 'Explore',
-    landingToTt: 'Temple of Heaven Exhibit',
-    hidePlacard: 'Hide',
-    expandPlacard: 'Expand',
-    vantagesHeading: '3D Architectural Vantages',
-    moodLabels: { dawn: '晨雾', day: '晴日', dusk: '夕照', night: '夜灯' },
-    moodTitle: '切换四时光照意境（塞北晨雾 / 三晋晴日 / 恒山夕照 / 古刹夜灯）',
-    resetView: 'Overview',
-    resetViewTitle: 'Return to Yingxian Pagoda Hero View',
-    dockHide: 'Hide Controls',
-    dockShow: 'Show Controls',
-    prevAria: 'Previous architectural stop',
-    nextAria: 'Next architectural stop',
-    playAria: 'Play chronological construction walkthrough',
-    pauseAria: 'Pause walkthrough',
-  },
 });
 
 function detectSoftwareWebGL() {
@@ -561,7 +525,7 @@ function initYingxianExhibition() {
         labelSpan.textContent = v.label[lang];
         const numSpan = document.createElement('span');
         numSpan.className = 'm2-hero-preset-num';
-        numSpan.textContent = lang === 'zh' ? v.numeral : v.numeralEn;
+        numSpan.textContent = v.numeral;
         b.append(labelSpan, numSpan);
         b.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -690,7 +654,9 @@ function initYingxianExhibition() {
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
+    if (document.body.classList.contains('atlas-modal-open')) return;
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    const keyLower = e.key.toLowerCase();
     if (e.key === 'Escape' && zenMode) {
       setZenMode(false);
     } else if (e.key === ' ' && !landingMode) {
@@ -704,13 +670,18 @@ function initYingxianExhibition() {
       e.preventDefault();
       setPlaying(false);
       goToStop(activeStopIdx <= 0 ? PAGODA_STOPS.length - 1 : activeStopIdx - 1);
-    } else if (e.key.toLowerCase() === 'm') {
+    } else if (keyLower === 't') {
+      e.preventDefault();
       atmosphere.cycleMood();
       syncAllUI();
       requestRender();
-    } else if (e.key.toLowerCase() === 'h' && !landingMode) {
+    } else if (keyLower === 'h' && !landingMode) {
+      e.preventDefault();
       dockCollapsed = !dockCollapsed;
       syncAllUI();
+    } else if (keyLower === 'z' && !landingMode) {
+      e.preventDefault();
+      setZenMode(!zenMode);
     }
   });
 

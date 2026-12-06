@@ -5,6 +5,8 @@
  * 100% Procedural Canvas PBR Material & Texture Library (Zero External Assets)
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -991,6 +993,8 @@ export function createFujianTulouMaterials(THREE, renderer) {
     return mat;
   }
 
+  const botanical = createSharedBotanicalMaterials(THREE, renderer);
+  Object.assign(materials, botanical.materials);
   materials.getPlaqueMaterial = getPlaqueMaterial;
 
   return {
@@ -1001,6 +1005,7 @@ export function createFujianTulouMaterials(THREE, renderer) {
           item.dispose();
         }
       }
+      botanical.dispose();
     },
   };
 }

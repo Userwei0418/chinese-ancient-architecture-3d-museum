@@ -31,6 +31,7 @@ import {
   buildIronBrazier,
   buildSacrificialLanternPole,
 } from './circular_builders.js';
+import { emitSharedInstancedForest } from '../shared_assets/botanical_kit.js';
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -271,57 +272,10 @@ export class TempleOfHeavenController {
       }
     }
 
-    const trunkGeo = new THREE.CylinderGeometry(0.28, 0.46, 4.8, 6);
-    const lowGeo = new THREE.DodecahedronGeometry(2.6, 1);
-    lowGeo.scale(1.15, 0.72, 1.15);
-    const midGeo = new THREE.DodecahedronGeometry(2.05, 1);
-    midGeo.scale(1.05, 0.78, 1.05);
-    const topGeo = new THREE.DodecahedronGeometry(1.35, 1);
-    topGeo.scale(0.95, 0.85, 0.95);
-
-    const trunkInst = new THREE.InstancedMesh(trunkGeo, mats.bark, treeCoords.length);
-    const lowInst = new THREE.InstancedMesh(lowGeo, mats.cypressFoliage, treeCoords.length);
-    const midInst = new THREE.InstancedMesh(midGeo, mats.cypressFoliage, treeCoords.length);
-    const topInst = new THREE.InstancedMesh(topGeo, mats.cypressFoliage, treeCoords.length);
-    lowInst.castShadow = true;
-
-    const dummy = new THREE.Object3D();
-    const col = new THREE.Color();
-    treeCoords.forEach(([x, z, s], i) => {
-      const yaw = i * 1.13;
-      dummy.position.set(x, 2.4 * s, z);
-      dummy.rotation.set(0, yaw, 0);
-      dummy.scale.set(s, s, s);
-      dummy.updateMatrix();
-      trunkInst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(x, 4.6 * s, z);
-      dummy.updateMatrix();
-      lowInst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(x + Math.sin(yaw) * 0.2, 6.1 * s, z + Math.cos(yaw) * 0.2);
-      dummy.rotation.set(0, yaw + 0.9, 0);
-      dummy.updateMatrix();
-      midInst.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(x, 7.4 * s, z);
-      dummy.rotation.set(0, yaw + 1.8, 0);
-      dummy.updateMatrix();
-      topInst.setMatrixAt(i, dummy.matrix);
-
-      col.setHex(0x2f4b32).offsetHSL(0, 0, ((i % 5) - 2) * 0.025);
-      lowInst.setColorAt(i, col);
-      col.offsetHSL(0, 0, 0.02);
-      midInst.setColorAt(i, col);
-      col.offsetHSL(0, 0, 0.025);
-      topInst.setColorAt(i, col);
+    emitSharedInstancedForest(THREE, g, treeCoords, {
+      species: 'cypress',
+      materials: mats,
     });
-    for (const inst of [trunkInst, lowInst, midInst, topInst]) {
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.computeBoundingSphere();
-    }
-    g.add(trunkInst, lowInst, midInst, topInst);
   }
 
   // =========================================================================

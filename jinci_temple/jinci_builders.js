@@ -32,6 +32,12 @@
  *     plus North/South Feiliang wings (`X ∈ [-12.8, -10.2], |Z| <= 12.5`) are 100% unobstructed.
  */
 
+import {
+  createVolumetricFoliageClusterGeometry,
+  createSharedBroadleafTree,
+  emitSharedInstancedForest,
+} from '../shared_assets/botanical_kit.js';
+
 export const COURTYARD_Y = 0.0;
 export const WATER_Y = -0.82;
 export const POOL_BED_Y = -2.15;
@@ -1199,56 +1205,56 @@ function createLeaningZhouCypress(THREE, materials) {
   saddleBeam.position.set(0, 4.38, -3.45);
   g.add(saddleBeam);
 
-  // Layered Flat-Topped Ancient Cypress Cloud Canopy (`苍翠龙鳞柏冠`, kept outside Shengmu roof `Z > 13.0`)
+  // Layered Flat-Topped Ancient Cypress Cloud Canopy (`苍翠龙鳞柏冠 · 零球体立体团簇`, kept outside Shengmu roof `Z > 13.0`)
+  const cloudGeo = createVolumetricFoliageClusterGeometry(THREE, {
+    width: 2.38,
+    height: 1.48,
+    dome: 0.22,
+    flatBias: 0.68,
+  });
   const puffs = [
-    [0.1, 8.5, -5.8, 2.4, 1.15],
-    [-1.6, 7.6, -4.5, 2.1, 1.05],
-    [1.7, 7.8, -4.8, 2.0, 1.0],
-    [0.2, 6.8, -3.4, 1.9, 0.95],
-    [-0.9, 8.9, -5.2, 1.8, 0.95],
+    [0.10, 8.55, -5.75, 1.32, 0.92, 0xebf5ea],
+    [-1.55, 7.65, -4.55, 1.18, 0.88, 0xc4d8c4],
+    [1.65, 7.82, -4.80, 1.16, 0.86, 0xd4e5d4],
+    [0.22, 6.85, -3.45, 1.12, 0.84, 0x9bb59e],
+    [-0.88, 8.95, -5.20, 1.08, 0.85, 0xffffff],
+    [0.95, 8.35, -5.35, 1.05, 0.82, 0xdcebd9],
+    [-0.65, 7.22, -3.95, 1.04, 0.80, 0xa8c0aa],
+    [0.85, 7.15, -4.05, 1.02, 0.80, 0xb2c9b4],
   ];
-  for (const [px, py, pz, rx, ry] of puffs) {
-    const p = new THREE.Mesh(new THREE.DodecahedronGeometry(1.0, 1), materials.pineCanopy);
-    p.position.set(px, py, pz);
-    p.scale.set(rx, ry, rx * 0.92);
-    g.add(p);
-  }
+  const puffInst = new THREE.InstancedMesh(
+    cloudGeo,
+    materials.cypressSpray || materials.pineCanopy,
+    puffs.length
+  );
+  const dummy = new THREE.Object3D();
+  const cTmp = new THREE.Color();
+  puffs.forEach(([px, py, pz, sx, sy, hex], idx) => {
+    dummy.position.set(px, py, pz);
+    dummy.rotation.set((idx % 2 === 0 ? 1 : -1) * 0.08, idx * 1.18, (idx % 3 - 1) * 0.09);
+    dummy.scale.set(sx, sy, sx * 0.96);
+    dummy.updateMatrix();
+    puffInst.setMatrixAt(idx, dummy.matrix);
+    cTmp.setHex(hex);
+    puffInst.setColorAt(idx, cTmp);
+  });
+  puffInst.instanceMatrix.needsUpdate = true;
+  if (puffInst.instanceColor) puffInst.instanceColor.needsUpdate = true;
+  puffInst.computeBoundingSphere();
+  puffInst.castShadow = true;
+  puffInst.receiveShadow = true;
+  g.add(puffInst);
 
   enableShadows(g);
   return g;
 }
 
 function createAncientTangScholarTree(THREE, materials, scale = 1.0) {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.68, 3.8, 9), materials.cypressBark);
-  trunk.position.y = 1.85;
-  trunk.rotation.z = 0.12;
-  g.add(trunk);
-
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2 + 0.4;
-    const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.8, 7), materials.cypressBark);
-    limb.position.set(Math.cos(a) * 0.85, 3.9, Math.sin(a) * 0.85);
-    limb.rotation.z = -Math.cos(a) * 0.52;
-    limb.rotation.x = Math.sin(a) * 0.52;
-    g.add(limb);
-  }
-
-  for (const [ox, oy, oz, rx, ry] of [
-    [0, 5.6, 0, 3.1, 1.85],
-    [-1.8, 4.9, 1.1, 2.2, 1.45],
-    [1.9, 5.0, -1.0, 2.3, 1.45],
-    [0.2, 6.4, 0.6, 2.1, 1.35],
-  ]) {
-    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.0, 1), materials.scholarFoliage);
-    crown.position.set(ox, oy, oz);
-    crown.scale.set(rx, ry, rx);
-    g.add(crown);
-  }
-
-  g.scale.setScalar(scale);
-  enableShadows(g);
-  return g;
+  const { group } = createSharedBroadleafTree(THREE, materials, {
+    scale: scale * 1.14,
+    seed: Math.round(scale * 53),
+  });
+  return group;
 }
 
 function createKoiCarp(THREE, materials, isGold = false) {
@@ -1529,20 +1535,8 @@ export function buildXuanwengJinshuiLandscape(THREE, materials) {
   }
 
   const pineCount = 140;
-  const trunkInst = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.16, 0.28, 3.6, 7),
-    materials.cypressBark,
-    pineCount
-  );
-  const crownInst = new THREE.InstancedMesh(
-    new THREE.ConeGeometry(1.85, 5.2, 8),
-    materials.pineCanopy,
-    pineCount
-  );
-  const dummy = new THREE.Object3D();
-  const cTint = new THREE.Color();
-  let pIdx = 0;
-  for (let i = 0; i < 240 && pIdx < pineCount; i++) {
+  const pineSpots = [];
+  for (let i = 0; i < 240 && pineSpots.length < pineCount; i++) {
     const a = i * 2.39996;
     const rad = 46 + (i % 17) * 5.2;
     const px = -12 + Math.cos(a) * rad * 1.18;
@@ -1553,30 +1547,13 @@ export function buildXuanwengJinshuiLandscape(THREE, materials) {
     if (py < COURTYARD_Y - 0.1) continue;
 
     const sc = 0.82 + (i % 5) * 0.12;
-    dummy.position.set(px, py + 1.7 * sc, pz);
-    dummy.rotation.set(0, a, 0);
-    dummy.scale.setScalar(sc);
-    dummy.updateMatrix();
-    trunkInst.setMatrixAt(pIdx, dummy.matrix);
-
-    dummy.position.set(px, py + 4.5 * sc, pz);
-    dummy.updateMatrix();
-    crownInst.setMatrixAt(pIdx, dummy.matrix);
-
-    cTint.setHSL(0.36 + (i % 3) * 0.015, 0.34, 0.21 + (i % 4) * 0.025);
-    crownInst.setColorAt(pIdx, cTint);
-    pIdx++;
+    pineSpots.push({ x: px, y: py - 0.12, z: pz, scale: sc, rotY: a });
   }
-  trunkInst.count = pIdx;
-  crownInst.count = pIdx;
-  trunkInst.instanceMatrix.needsUpdate = true;
-  crownInst.instanceMatrix.needsUpdate = true;
-  if (crownInst.instanceColor) crownInst.instanceColor.needsUpdate = true;
-  trunkInst.computeBoundingSphere();
-  crownInst.computeBoundingSphere();
-  trunkInst.castShadow = true;
-  crownInst.castShadow = true;
-  group.add(trunkInst, crownInst);
+  emitSharedInstancedForest(THREE, group, pineSpots, {
+    species: 'pine',
+    materials,
+    trunkMat: materials.cypressBark,
+  });
 
   // 7. Hero Ancient Trees: 3,000-Year Leaning `齐年周柏` & `唐槐` Scholar Trees
   const zhouCypress = createLeaningZhouCypress(THREE, materials);

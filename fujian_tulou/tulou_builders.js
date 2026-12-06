@@ -21,6 +21,12 @@
  *   - Minxi Landscape (`金丰溪 · 单孔青石拱桥 · 古法旋转竹木水车 · 茶山梯田 · 风水古榕`)
  */
 
+import {
+  createSharedBroadleafTree,
+  createSharedBambooGrove,
+  emitSharedInstancedForest,
+} from '../shared_assets/botanical_kit.js';
+
 export const TULOU_BASE_Y = 8.0;
 export const SQUARE_TULOU_POS = { x: -60.0, y: 8.8, z: -14.0 };
 export const STREAM_WATER_Y = 6.55;
@@ -498,9 +504,7 @@ export function buildMinxiLandscape(THREE, materials) {
   boulderInst.receiveShadow = true;
   group.add(boulderInst);
 
-  // Contour Tea Bush Hedgerows on the surrounding Minxi terraced slopes (`闽西高山茶垄`)
-  const teaGeo = new THREE.SphereGeometry(0.95, 8, 6);
-  teaGeo.scale(1.45, 0.68, 0.95);
+  // Contour Tea Bush Hedgerows on the surrounding Minxi terraced slopes (`闽西高山茶垄` — Zero-Sphere Volumetric Shrubs)
   const teaRows = [];
   for (let ringR = 54; ringR <= 98; ringR += 8.5) {
     const count = Math.floor(ringR * 1.35);
@@ -514,28 +518,23 @@ export function buildMinxiLandscape(THREE, materials) {
       if (sqD < 25.5) continue;
       if (Math.abs(z - streamCenterZ(x)) < 11.5) continue;
       const y = tulouHeightAt(x, z);
-      teaRows.push({ x, y, z, rot: ang + Math.PI * 0.5, s: 0.88 + hash2(ringR, k) * 0.28 });
+      teaRows.push({
+        x,
+        y: y - 0.06,
+        z,
+        rotY: ang + Math.PI * 0.5,
+        scale: (0.88 + hash2(ringR, k) * 0.28) * 0.92,
+      });
     }
   }
-  const teaInst = new THREE.InstancedMesh(teaGeo, materials.teaBush, teaRows.length);
-  teaRows.forEach((t, idx) => {
-    dummy.position.set(t.x, t.y + 0.32, t.z);
-    dummy.rotation.set(0, t.rot, 0);
-    dummy.scale.setScalar(t.s);
-    dummy.updateMatrix();
-    teaInst.setMatrixAt(idx, dummy.matrix);
-    const g = 0.86 + hash2(idx, 5.5) * 0.26;
-    tint.setRGB(g * 0.85, g, g * 0.78);
-    teaInst.setColorAt(idx, tint);
+  emitSharedInstancedForest(THREE, group, teaRows, {
+    species: 'shrub',
+    materials,
+    castShadow: true,
+    receiveShadow: true,
   });
-  teaInst.instanceMatrix.needsUpdate = true;
-  if (teaInst.instanceColor) teaInst.instanceColor.needsUpdate = true;
-  teaInst.computeBoundingSphere();
-  teaInst.castShadow = true;
-  teaInst.receiveShadow = true;
-  group.add(teaInst);
 
-  // Ancient Fengshui Banyan Trees (`村口千年风水古榕`: multi-part trunk + root buttresses + layered crown)
+  // Ancient Fengshui Banyan Trees (`村口千年风水古榕` — Gnarled Root Buttresses + Volumetric Hemispherical Crown)
   const banyanSpecs = [
     { x: 45.5, z: 24.0, s: 1.25 },
     { x: 52.0, z: -12.0, s: 1.12 },
@@ -549,114 +548,39 @@ export function buildMinxiLandscape(THREE, materials) {
     { x: 28.0, z: 72.0, s: 1.18 },
   ];
 
-  for (const sp of banyanSpecs) {
-    if (Math.hypot(sp.x, sp.z) < 43.0) continue;
-    if (Math.max(Math.abs(sp.x - SQUARE_TULOU_POS.x), Math.abs(sp.z - SQUARE_TULOU_POS.z)) < 21.5) continue;
-    if (Math.abs(sp.z - streamCenterZ(sp.x)) < 9.2) continue;
+  banyanSpecs.forEach((sp, bIdx) => {
+    if (Math.hypot(sp.x, sp.z) < 43.0) return;
+    if (Math.max(Math.abs(sp.x - SQUARE_TULOU_POS.x), Math.abs(sp.z - SQUARE_TULOU_POS.z)) < 21.5) return;
+    if (Math.abs(sp.z - streamCenterZ(sp.x)) < 9.2) return;
 
-    const tree = new THREE.Group();
     const gy = tulouHeightAt(sp.x, sp.z);
-    tree.position.set(sp.x, gy - 0.35, sp.z);
-    tree.scale.setScalar(sp.s);
+    const banyan = createSharedBroadleafTree(THREE, materials, {
+      scale: sp.s * 1.22,
+      seed: bIdx * 3.7 + 0.5,
+    });
+    banyan.group.position.set(sp.x, gy - 0.12, sp.z);
+    banyan.group.rotation.y = bIdx * 1.15;
+    group.add(banyan.group);
+  });
 
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.62, 1.05, 4.6, 8),
-      materials.banyanTrunk
-    );
-    trunk.position.y = 2.3;
-    trunk.castShadow = true;
-    tree.add(trunk);
-
-    // Spreading aerial roots / main boughs (`盘根错节榕树枝干`)
-    for (let b = 0; b < 4; b++) {
-      const ba = (b / 4) * Math.PI * 2 + 0.4;
-      const limb = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.38, 3.2, 6),
-        materials.banyanTrunk
-      );
-      limb.position.set(Math.sin(ba) * 1.1, 4.4, Math.cos(ba) * 1.1);
-      limb.rotation.z = -Math.sin(ba) * 0.58;
-      limb.rotation.x = Math.cos(ba) * 0.58;
-      limb.castShadow = true;
-      tree.add(limb);
-    }
-
-    const crownOffsets = [
-      [0, 6.4, 0, 3.8, 2.3],
-      [2.2, 5.7, 1.2, 2.7, 1.8],
-      [-2.1, 5.8, 1.3, 2.6, 1.75],
-      [1.4, 5.6, -2.1, 2.6, 1.7],
-      [-1.6, 5.9, -1.8, 2.5, 1.75],
-    ];
-    for (const [cx, cy, cz, rx, ry] of crownOffsets) {
-      const puff = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(1.0, 1),
-        materials.banyanFoliage
-      );
-      puff.position.set(cx, cy, cz);
-      puff.scale.set(rx, ry, rx);
-      puff.castShadow = true;
-      puff.receiveShadow = true;
-      tree.add(puff);
-    }
-    group.add(tree);
-  }
-
-  // Emerald Hakka Bamboo Groves (`闽西翠竹林` — Instanced culms + foliage tufts)
+  // Emerald Hakka Bamboo Groves (`闽西翠竹林` — Arched Powdery-Node Culms + Alpha-Cutout `个字竹叶` Sprays)
   const bambooClusters = [
     [-42, -46], [-52, -44], [46, -34], [56, -28], [62, 12],
     [-86, -22], [-88, -10], [42, 68], [-12, 72], [-66, 44],
   ];
-  const culmTransforms = [];
-  const leafTransforms = [];
   bambooClusters.forEach(([bx, bz], cIdx) => {
-    for (let k = 0; k < 11; k++) {
-      const ox = bx + (hash2(cIdx, k * 2.1) - 0.5) * 6.5;
-      const oz = bz + (hash2(cIdx + 7, k * 3.3) - 0.5) * 6.5;
-      if (Math.hypot(ox, oz) < 42.5) continue;
-      if (Math.abs(oz - streamCenterZ(ox)) < 8.5) continue;
-      const gy = tulouHeightAt(ox, oz);
-      const h = 6.2 + hash2(cIdx, k) * 3.4;
-      const leanX = (hash2(k, cIdx) - 0.5) * 0.14;
-      const leanZ = (hash2(k + 3, cIdx) - 0.5) * 0.14;
-      culmTransforms.push({ x: ox, y: gy, z: oz, h, leanX, leanZ });
-      leafTransforms.push({
-        x: ox + leanZ * h * 0.45,
-        y: gy + h * 0.86,
-        z: oz - leanX * h * 0.45,
-        s: 1.15 + hash2(cIdx + 2, k) * 0.45,
-      });
-    }
+    if (Math.hypot(bx, bz) < 43.0) return;
+    if (Math.abs(bz - streamCenterZ(bx)) < 9.0) return;
+    const gy = tulouHeightAt(bx, bz);
+    const grove = createSharedBambooGrove(THREE, materials, {
+      culmCount: 11,
+      height: 7.4,
+      radius: 2.2,
+      seed: cIdx * 2.3 + 0.4,
+    });
+    grove.group.position.set(bx, gy - 0.08, bz);
+    group.add(grove.group);
   });
-
-  const culmGeo = new THREE.CylinderGeometry(0.065, 0.095, 1.0, 6);
-  culmGeo.translate(0, 0.5, 0);
-  const culmInst = new THREE.InstancedMesh(culmGeo, materials.bambooCulm, culmTransforms.length);
-  culmTransforms.forEach((c, i) => {
-    dummy.position.set(c.x, c.y - 0.15, c.z);
-    dummy.rotation.set(c.leanX, 0, c.leanZ);
-    dummy.scale.set(1, c.h, 1);
-    dummy.updateMatrix();
-    culmInst.setMatrixAt(i, dummy.matrix);
-  });
-  culmInst.instanceMatrix.needsUpdate = true;
-  culmInst.computeBoundingSphere();
-  culmInst.castShadow = true;
-  group.add(culmInst);
-
-  const leafGeo = new THREE.DodecahedronGeometry(1.0, 1);
-  const leafInst = new THREE.InstancedMesh(leafGeo, materials.bambooLeaf, leafTransforms.length);
-  leafTransforms.forEach((l, i) => {
-    dummy.position.set(l.x, l.y, l.z);
-    dummy.rotation.set(0, i * 0.7, 0);
-    dummy.scale.set(l.s * 1.15, l.s * 0.72, l.s * 1.15);
-    dummy.updateMatrix();
-    leafInst.setMatrixAt(i, dummy.matrix);
-  });
-  leafInst.instanceMatrix.needsUpdate = true;
-  leafInst.computeBoundingSphere();
-  leafInst.castShadow = true;
-  group.add(leafInst);
 
   return group;
 }

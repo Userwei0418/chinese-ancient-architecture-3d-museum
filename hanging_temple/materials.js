@@ -13,6 +13,8 @@
  *     and glowing dusk/night lattice window mullions
  */
 
+import { createSharedBotanicalMaterials } from '../shared_assets/botanical_kit.js';
+
 function seededRandom(seed) {
   let s = seed >>> 0;
   return () => {
@@ -1104,8 +1106,10 @@ export function createHangingTempleMaterials(THREE, renderer) {
 
   const plaqueCache = new Map();
   const carvingCache = new Map();
+  const botanical = createSharedBotanicalMaterials(THREE, renderer);
 
   const materials = {
+    ...botanical.materials,
     // Stratified Golden-Ochre Shanxi Cliff Limestone with Vertex-Color AO (`恒山翠屏峰绝壁`)
     cliffRock: new THREE.MeshStandardMaterial({
       name: 'xt_cuiping_cliff_rock',
@@ -1495,6 +1499,7 @@ export function createHangingTempleMaterials(THREE, renderer) {
       carvingCache.forEach((m) => { m.map?.dispose?.(); m.dispose?.(); });
       plaqueCache.clear();
       carvingCache.clear();
+      botanical.dispose();
     },
   };
 }

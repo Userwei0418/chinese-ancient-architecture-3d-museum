@@ -57,42 +57,6 @@ const UI_COPY = Object.freeze({
     playAria: '自动播放营建导览',
     pauseAria: '暂停自动导览',
   },
-  en: {
-    brandTitle: 'Hanging Temple',
-    brandSub: '491 CE Mount Heng Cliff Architecture 3D Exhibition',
-    eiffelLink: 'Eiffel Tower',
-    eiffelTitle: 'Switch to the 1889 Eiffel Tower 3D Exhibition',
-    fcLink: 'Forbidden City',
-    fcTitle: 'Switch to the Forbidden City (1406–1420) 3D Exhibition',
-    ttLink: 'Temple of Heaven',
-    ttTitle: 'Switch to the Temple of Heaven (1420) 3D Exhibition',
-    yxLink: 'Yingxian Pagoda',
-    yxTitle: 'Switch to the Yingxian Wooden Pagoda (1056) 3D Exhibition',
-    currentRoute: 'Hanging Temple',
-    potalaLink: 'Potala Palace',
-    potalaTitle: 'Switch to the Potala Palace of Lhasa (631 / 1645) 3D Exhibition',
-    zenEnter: 'Pure View',
-    zenExit: 'Restore exhibition interface',
-    landingEyebrow: '491 CE · Northern Wei · Jinlong Gorge, Mount Heng',
-    landingTitle: 'Hanging Temple of Mount Heng',
-    landingSubtitle:
-      'Explore the 1,500-year-old cliffside timber miracle anchored 50 m up Cuiping Peak—featuring 27 rock-socketed cypress cantilever beams, slender stilt-pillars, a double-tier sky-bridge, and China’s rare Three Teachings Hall.',
-    landingExplore: 'Explore',
-    landingToYx: 'Yingxian Pagoda',
-    hidePlacard: 'Hide',
-    expandPlacard: 'Expand',
-    vantagesHeading: '3D Architectural Vantages',
-    moodLabels: { dawn: '峡雾', day: '晴峡', dusk: '晚照', night: '映峡' },
-    moodTitle: '切换峡谷四时意境（幽谷晨雾 / 金龙晴峡 / 翠屏晚照 / 悬灯映峡）',
-    resetView: 'Overview',
-    resetViewTitle: 'Return to Cuiping Cliff Hero View',
-    dockHide: 'Hide Controls',
-    dockShow: 'Show Controls',
-    prevAria: 'Previous architectural stop',
-    nextAria: 'Next architectural stop',
-    playAria: 'Autoplay architectural tour',
-    pauseAria: 'Pause tour',
-  },
 });
 
 function detectSoftwareWebGL(renderer) {
@@ -699,8 +663,22 @@ function initHangingTempleExhibition() {
 
   window.addEventListener('keydown', (e) => {
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (document.body.classList.contains('atlas-modal-open')) return;
+    const k = e.key.toLowerCase();
     if (e.key === 'Escape' && zenMode) {
       setZenMode(false);
+    } else if (k === 't' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      atmosphere.cycleMood();
+      syncAllUI();
+      requestRender();
+    } else if (k === 'h' && !landingMode && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      dockCollapsed = !dockCollapsed;
+      syncAllUI();
+    } else if (k === 'z' && !landingMode && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      setZenMode(!zenMode);
     } else if (e.key === 'ArrowRight' && !landingMode) {
       setPlaying(false);
       if (activeStopIdx < HANGING_STOPS.length - 1) goToStop(activeStopIdx + 1);

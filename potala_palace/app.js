@@ -57,42 +57,6 @@ const UI_COPY = {
     playAria: '自动播放营建导览',
     pauseAria: '暂停自动导览',
   },
-  en: {
-    brandTitle: 'Potala Palace',
-    brandSub: '631 / 1645 Tibetan Citadel & Golden Roofs 3D',
-    eiffelLink: 'Eiffel Tower',
-    eiffelTitle: 'Switch to the 1889 Eiffel Tower 3D Exhibition',
-    fcLink: 'Forbidden City',
-    fcTitle: 'Switch to the Forbidden City (1406–1420) 3D Exhibition',
-    ttLink: 'Temple of Heaven',
-    ttTitle: 'Switch to the Temple of Heaven (1420) 3D Exhibition',
-    yxLink: 'Yingxian Pagoda',
-    yxTitle: 'Switch to the Yingxian Wooden Pagoda (1056) 3D Exhibition',
-    xtLink: 'Hanging Temple',
-    xtTitle: 'Switch to the Hanging Temple of Mount Heng (491) 3D Exhibition',
-    currentRoute: 'Potala Palace',
-    zenEnter: 'Pure View',
-    zenExit: 'Restore exhibition interface',
-    landingEyebrow: '631 / 1645 · Lhasa, Tibet · 3,700 m Roof of the World',
-    landingTitle: 'Potala Palace',
-    landingSubtitle:
-      'Rising 13 stories atop Marpo Ri Red Hill. Explore Shol Fortress and white stupas, sweeping zig-zag stone stairways, battered White & Red Palace walls, Bianma parapets, and seven gilded bronze roofs framed by Himalayan peaks.',
-    landingExplore: 'Explore',
-    landingToXt: 'Hanging Temple Exhibit',
-    hidePlacard: 'Hide',
-    expandPlacard: 'Details',
-    vantagesHeading: 'Architectural Vantages',
-    moodLabels: { dawn: '朝霞', day: '晴空', dusk: '晚照', night: '星夜' },
-    moodTitle: '切换高原四时意境（雪域朝霞 / 高原晴空 / 红山晚照 / 圣殿星夜）',
-    resetView: 'Overview',
-    resetViewTitle: 'Return to Classic Yaowangshan Panorama',
-    dockHide: 'Hide Controls',
-    dockShow: 'Show Controls',
-    prevAria: 'Previous architectural stage',
-    nextAria: 'Next architectural stage',
-    playAria: 'Play architectural walkthrough',
-    pauseAria: 'Pause architectural walkthrough',
-  },
 };
 
 function detectSoftwareWebGL(renderer) {
@@ -674,13 +638,21 @@ function initPotalaExhibition() {
 
   window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if (document.body.classList.contains('atlas-modal-open')) return;
+    const k = e.key.toLowerCase();
     if (e.key === 'Escape' && zenMode) {
       setZenMode(false);
-    } else if (e.key === 'h' || e.key === 'H') {
-      if (!landingMode) {
-        dockCollapsed = !dockCollapsed;
-        syncAllUI();
-      }
+    } else if (k === 't' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      atmosphere.cycleMood();
+      syncAllUI();
+    } else if (k === 'h' && !landingMode && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      dockCollapsed = !dockCollapsed;
+      syncAllUI();
+    } else if (k === 'z' && !landingMode && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      setZenMode(!zenMode);
     } else if (e.key === 'ArrowRight' && !landingMode) {
       setPlaying(false);
       applyStop(activeStopIdx + 1, { fromUser: true });

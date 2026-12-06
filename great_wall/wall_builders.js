@@ -19,6 +19,8 @@
  *   6. Five-Hearth Frontier Beacon Complex (`孤峰主烽燧与五路烟墩`) + Distant Horizon Signal Fires (`烽火连绵`)
  */
 
+import { emitSharedInstancedForest } from '../shared_assets/botanical_kit.js';
+
 function smoothstep(edge0, edge1, x) {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
@@ -2388,119 +2390,24 @@ export function buildYanshanLandscape(THREE, mats, { wallCurves = [] } = {}) {
     const scale = 0.72 + u3 * 0.76;
     const yaw = u1 * Math.PI * 2;
     if (u3 > 0.60) {
-      autumnList.push({ x, y, z, scale, yaw, tint: u2 });
+      autumnList.push({ x, y, z, scale, rotY: yaw });
     } else {
-      pineList.push({ x, y, z, scale, yaw, tint: u2 });
+      pineList.push({ x, y, z, scale, rotY: yaw });
     }
   }
 
   if (pineList.length > 0) {
-    const trunkGeo = new THREE.CylinderGeometry(0.18, 0.34, 3.0, 6);
-    const crownLowGeo = new THREE.DodecahedronGeometry(2.10, 0);
-    const crownMidGeo = new THREE.DodecahedronGeometry(1.58, 0);
-    const crownTopGeo = new THREE.DodecahedronGeometry(0.98, 0);
-
-    const tInst = new THREE.InstancedMesh(trunkGeo, mats.bark, pineList.length);
-    const lInst = new THREE.InstancedMesh(crownLowGeo, mats.pineFoliage, pineList.length);
-    const mInst = new THREE.InstancedMesh(crownMidGeo, mats.pineFoliage, pineList.length);
-    const uInst = new THREE.InstancedMesh(crownTopGeo, mats.pineFoliage, pineList.length);
-
-    pineList.forEach((p, idx) => {
-      dummy.rotation.set(0, p.yaw, 0);
-      dummy.scale.set(p.scale, p.scale, p.scale);
-      dummy.position.set(p.x, p.y + 1.3 * p.scale, p.z);
-      dummy.updateMatrix();
-      tInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.scale.set(p.scale * 1.12, p.scale * 0.66, p.scale * 1.12);
-      dummy.position.set(p.x, p.y + 2.85 * p.scale, p.z);
-      dummy.updateMatrix();
-      lInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.rotation.set(0.08, p.yaw + 1.1, 0);
-      dummy.scale.set(p.scale * 1.02, p.scale * 0.68, p.scale * 1.02);
-      dummy.position.set(p.x, p.y + 4.25 * p.scale, p.z);
-      dummy.updateMatrix();
-      mInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.rotation.set(-0.06, p.yaw + 2.3, 0);
-      dummy.scale.set(p.scale * 0.88, p.scale * 0.74, p.scale * 0.88);
-      dummy.position.set(p.x, p.y + 5.45 * p.scale, p.z);
-      dummy.updateMatrix();
-      uInst.setMatrixAt(idx, dummy.matrix);
-
-      cTmp.setHSL(0.32 + p.tint * 0.05, 0.34, 0.22 + p.tint * 0.09);
-      lInst.setColorAt(idx, cTmp);
-      mInst.setColorAt(idx, cTmp);
-      uInst.setColorAt(idx, cTmp);
+    emitSharedInstancedForest(THREE, group, pineList, {
+      species: 'pine',
+      materials: mats,
     });
-
-    for (const inst of [tInst, lInst, mInst, uInst]) {
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.computeBoundingSphere();
-      inst.castShadow = true;
-      group.add(inst);
-    }
   }
 
   if (autumnList.length > 0) {
-    const trunkGeo = new THREE.CylinderGeometry(0.16, 0.30, 2.6, 6);
-    const canopyGeo = new THREE.DodecahedronGeometry(1.85, 0);
-    const subCanopyGeo = new THREE.DodecahedronGeometry(1.38, 0);
-    const sideCanopyGeo = new THREE.DodecahedronGeometry(1.18, 0);
-
-    const tInst = new THREE.InstancedMesh(trunkGeo, mats.bark, autumnList.length);
-    const cInst = new THREE.InstancedMesh(canopyGeo, mats.autumnFoliage, autumnList.length);
-    const sInst = new THREE.InstancedMesh(subCanopyGeo, mats.autumnFoliage, autumnList.length);
-    const kInst = new THREE.InstancedMesh(sideCanopyGeo, mats.autumnFoliage, autumnList.length);
-
-    autumnList.forEach((a, idx) => {
-      dummy.rotation.set(0, a.yaw, 0);
-      dummy.scale.set(a.scale, a.scale, a.scale);
-      dummy.position.set(a.x, a.y + 1.15 * a.scale, a.z);
-      dummy.updateMatrix();
-      tInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.rotation.set(0.12, a.yaw + 0.5, -0.08);
-      dummy.scale.set(a.scale * 1.14, a.scale * 0.72, a.scale * 1.08);
-      dummy.position.set(a.x, a.y + 3.05 * a.scale, a.z);
-      dummy.updateMatrix();
-      cInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.rotation.set(-0.14, a.yaw + 1.9, 0.11);
-      dummy.position.set(
-        a.x + Math.cos(a.yaw) * 0.82 * a.scale,
-        a.y + 3.95 * a.scale,
-        a.z + Math.sin(a.yaw) * 0.82 * a.scale
-      );
-      dummy.scale.set(a.scale * 0.94, a.scale * 0.68, a.scale * 0.94);
-      dummy.updateMatrix();
-      sInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.rotation.set(0.09, a.yaw + 3.4, -0.12);
-      dummy.position.set(
-        a.x - Math.cos(a.yaw + 0.7) * 0.78 * a.scale,
-        a.y + 3.45 * a.scale,
-        a.z - Math.sin(a.yaw + 0.7) * 0.78 * a.scale
-      );
-      dummy.scale.set(a.scale * 0.88, a.scale * 0.64, a.scale * 0.88);
-      dummy.updateMatrix();
-      kInst.setMatrixAt(idx, dummy.matrix);
-
-      cTmp.setHSL(0.018 + a.tint * 0.082, 0.56, 0.30 + a.tint * 0.13);
-      cInst.setColorAt(idx, cTmp);
-      sInst.setColorAt(idx, cTmp);
-      kInst.setColorAt(idx, cTmp);
+    emitSharedInstancedForest(THREE, group, autumnList, {
+      species: 'autumn',
+      materials: mats,
     });
-
-    for (const inst of [tInst, cInst, sInst, kInst]) {
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.computeBoundingSphere();
-      inst.castShadow = true;
-      group.add(inst);
-    }
   }
 
   // Drifting Yanshan Mountain Valley Clouds (`群峰流云雾海`)

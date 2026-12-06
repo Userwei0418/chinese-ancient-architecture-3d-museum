@@ -1,6 +1,6 @@
 {
   "name": "chinese-ancient-architecture-3d-museum",
-  "description": "中国古建筑三维数字展馆：紫禁城、天坛、应县木塔、悬空寺、布达拉宫、黄鹤楼、万里长城纯程序化 WebGL 三维交互展",
+  "description": "中国古建筑三维数字展馆：涵盖二十三大地域流派与二十七座国宝古建筑（紫禁城、天坛、应县木塔、赵州安济桥、莫高窟、布达拉宫等）纯程序化 WebGL 三维交互展",
   "private": false,
   "license": "MIT",
   "version": "1.0.0",

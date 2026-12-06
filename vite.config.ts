@@ -2,8 +2,49 @@ import { cpSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { EXHIBITION_HALLS } from './museum_map/atlas_data.js';
+
+interface ExhibitionHallEntry {
+  id: string;
+  href: string;
+  aliases: string[];
+}
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
+const registeredHalls = EXHIBITION_HALLS as ExhibitionHallEntry[];
+
+function buildDevRouteAliasMap(): Map<string, string> {
+  const routeMap = new Map<string, string>();
+  for (const hall of registeredHalls) {
+    const targetPath = `/${hall.href.replace(/^\.\//, '')}`;
+    for (const rawAlias of hall.aliases || []) {
+      const clean = rawAlias.replace(/\/+$/, '');
+      if (!clean || clean === '/' || clean === '/index.html' || clean === targetPath) {
+        continue;
+      }
+      routeMap.set(clean, targetPath);
+      routeMap.set(`${clean}/`, targetPath);
+    }
+  }
+  return routeMap;
+}
+
+function buildRollupHtmlInputs(): Record<string, string> {
+  const inputs: Record<string, string> = {
+    main: resolve(rootDir, 'index.html'),
+  };
+  for (const hall of registeredHalls) {
+    const htmlFile = hall.href.replace(/^\.\//, '');
+    const fullPath = resolve(rootDir, htmlFile);
+    if (existsSync(fullPath)) {
+      const camelKey = hall.id.replace(/-([a-z])/g, (_m, ch: string) => ch.toUpperCase());
+      inputs[camelKey] = fullPath;
+    }
+  }
+  return inputs;
+}
+
+const DEV_ROUTE_ALIAS_MAP = buildDevRouteAliasMap();
 
 const WRAPPER_META_FILES = new Set([
   'package.json',
@@ -63,60 +104,9 @@ function staticAssetsAndImportmapPlugin(): Plugin {
       server.middlewares.use((req, _res, next) => {
         if (req.url) {
           const [pathname, search] = req.url.split('?');
-          if (pathname === '/forbidden-city' || pathname === '/forbidden-city/' || pathname === '/gugong' || pathname === '/gugong/') {
-            req.url = `/forbidden-city.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/temple-of-heaven' || pathname === '/temple-of-heaven/' || pathname === '/tiantan' || pathname === '/tiantan/') {
-            req.url = `/temple-of-heaven.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/yingxian-pagoda' || pathname === '/yingxian-pagoda/' || pathname === '/yingxian' || pathname === '/yingxian/' || pathname === '/muta' || pathname === '/muta/') {
-            req.url = `/yingxian-pagoda.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/hanging-temple' || pathname === '/hanging-temple/' || pathname === '/xuankongsi' || pathname === '/xuankongsi/' || pathname === '/xuankong' || pathname === '/xuankong/') {
-            req.url = `/hanging-temple.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/potala-palace' || pathname === '/potala-palace/' || pathname === '/potala' || pathname === '/potala/' || pathname === '/budalagong' || pathname === '/budalagong/') {
-            req.url = `/potala-palace.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/yellow-crane-tower' || pathname === '/yellow-crane-tower/' || pathname === '/huanghelou' || pathname === '/huanghelou/') {
-            req.url = `/yellow-crane-tower.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/great-wall' || pathname === '/great-wall/' || pathname === '/changcheng' || pathname === '/changcheng/') {
-            req.url = `/great-wall.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/fujian-tulou' || pathname === '/fujian-tulou/' || pathname === '/tulou' || pathname === '/tulou/' || pathname === '/chengqilou' || pathname === '/chengqilou/') {
-            req.url = `/fujian-tulou.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/suzhou-garden' || pathname === '/suzhou-garden/' || pathname === '/zhuozhengyuan' || pathname === '/zhuozhengyuan/' || pathname === '/suzhou' || pathname === '/suzhou/') {
-            req.url = `/suzhou-garden.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/mogao-caves' || pathname === '/mogao-caves/' || pathname === '/mogao' || pathname === '/mogao/' || pathname === '/mogaoku' || pathname === '/mogaoku/') {
-            req.url = `/mogao-caves.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/chengyang-bridge' || pathname === '/chengyang-bridge/' || pathname === '/wind-rain-bridge' || pathname === '/wind-rain-bridge/' || pathname === '/fengyuqiao' || pathname === '/fengyuqiao/') {
-            req.url = `/chengyang-bridge.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/jinci-temple' || pathname === '/jinci-temple/' || pathname === '/jinci' || pathname === '/jinci/' || pathname === '/shengmudian' || pathname === '/shengmudian/') {
-            req.url = `/jinci-temple.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/hongcun-village' || pathname === '/hongcun-village/' || pathname === '/hongcun' || pathname === '/hongcun/' || pathname === '/yuezhai' || pathname === '/yuezhai/') {
-            req.url = `/hongcun-village.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/dujiangyan' || pathname === '/dujiangyan/' || pathname === '/erwangmiao' || pathname === '/erwangmiao/' || pathname === '/anlanqiao' || pathname === '/anlanqiao/') {
-            req.url = `/dujiangyan.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/chenjiaci' || pathname === '/chenjiaci/' || pathname === '/chen-clan-academy' || pathname === '/chen-clan-academy/' || pathname === '/chenshishuyuan' || pathname === '/chenshishuyuan/' || pathname === '/lingnan' || pathname === '/lingnan/') {
-            req.url = `/chenjiaci.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/tengwang-pavilion' || pathname === '/tengwang-pavilion/' || pathname === '/tengwangge' || pathname === '/tengwangge/' || pathname === '/tengwang' || pathname === '/tengwang/' || pathname === '/nanchang' || pathname === '/nanchang/') {
-            req.url = `/tengwang-pavilion.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/dali-pagodas' || pathname === '/dali-pagodas/' || pathname === '/chongshengsi' || pathname === '/chongshengsi/' || pathname === '/santa' || pathname === '/santa/' || pathname === '/dali' || pathname === '/dali/') {
-            req.url = `/dali-pagodas.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/yueyang-tower' || pathname === '/yueyang-tower/' || pathname === '/yueyanglou' || pathname === '/yueyanglou/' || pathname === '/yueyang' || pathname === '/yueyang/' || pathname === '/baling' || pathname === '/baling/') {
-            req.url = `/yueyang-tower.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/giant-wild-goose-pagoda' || pathname === '/giant-wild-goose-pagoda/' || pathname === '/dayanta' || pathname === '/dayanta/' || pathname === '/dayan-pagoda' || pathname === '/dayan-pagoda/' || pathname === '/xian' || pathname === '/xian/') {
-            req.url = `/giant-wild-goose-pagoda.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/qufu-confucius-temple' || pathname === '/qufu-confucius-temple/' || pathname === '/qufu' || pathname === '/qufu/' || pathname === '/kongmiao' || pathname === '/kongmiao/' || pathname === '/dachengdian' || pathname === '/dachengdian/') {
-            req.url = `/qufu-confucius-temple.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/shenyang-palace' || pathname === '/shenyang-palace/' || pathname === '/shenyang' || pathname === '/shenyang/' || pathname === '/dazhengdian' || pathname === '/dazhengdian/' || pathname === '/shengjing' || pathname === '/shengjing/') {
-            req.url = `/shenyang-palace.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/shaolin-temple' || pathname === '/shaolin-temple/' || pathname === '/shaolin' || pathname === '/shaolin/' || pathname === '/shaolinsi' || pathname === '/shaolinsi/' || pathname === '/songshan' || pathname === '/songshan/') {
-            req.url = `/shaolin-temple.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/leifeng-pagoda' || pathname === '/leifeng-pagoda/' || pathname === '/leifengta' || pathname === '/leifengta/' || pathname === '/leifeng' || pathname === '/leifeng/' || pathname === '/xihu' || pathname === '/xihu/' || pathname === '/hangzhou' || pathname === '/hangzhou/') {
-            req.url = `/leifeng-pagoda.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/emin-minaret' || pathname === '/emin-minaret/' || pathname === '/sugongta' || pathname === '/sugongta/' || pathname === '/eminta' || pathname === '/eminta/' || pathname === '/turpan' || pathname === '/turpan/') {
-            req.url = `/emin-minaret.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/taer-monastery' || pathname === '/taer-monastery/' || pathname === '/taersi' || pathname === '/taersi/' || pathname === '/kumbum' || pathname === '/kumbum/' || pathname === '/dajinwadian' || pathname === '/dajinwadian/' || pathname === '/qinghai' || pathname === '/qinghai/') {
-            req.url = `/taer-monastery.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/wudangzhao-monastery' || pathname === '/wudangzhao-monastery/' || pathname === '/wudang-monastery' || pathname === '/wudang-monastery/' || pathname === '/wudangzhao' || pathname === '/wudangzhao/' || pathname === '/guangjuesi' || pathname === '/guangjuesi/' || pathname === '/baotou' || pathname === '/baotou/' || pathname === '/neimenggu' || pathname === '/neimenggu/') {
-            req.url = `/wudangzhao-monastery.html${search ? `?${search}` : ''}`;
-          } else if (pathname === '/zhaozhou-bridge' || pathname === '/zhaozhou-bridge/' || pathname === '/zhaozhouqiao' || pathname === '/zhaozhouqiao/' || pathname === '/zhaozhou' || pathname === '/zhaozhou/' || pathname === '/anjiqiao' || pathname === '/anjiqiao/' || pathname === '/anjibridge' || pathname === '/anjibridge/') {
-            req.url = `/zhaozhou-bridge.html${search ? `?${search}` : ''}`;
+          const mappedTarget = DEV_ROUTE_ALIAS_MAP.get(pathname);
+          if (mappedTarget) {
+            req.url = `${mappedTarget}${search ? `?${search}` : ''}`;
           }
         }
         next();
@@ -185,36 +175,7 @@ export default defineConfig({
   build: {
     assetsInlineLimit: 0,
     rollupOptions: {
-      input: {
-        main: resolve(rootDir, 'index.html'),
-        forbiddenCity: resolve(rootDir, 'forbidden-city.html'),
-        templeOfHeaven: resolve(rootDir, 'temple-of-heaven.html'),
-        yingxianPagoda: resolve(rootDir, 'yingxian-pagoda.html'),
-        hangingTemple: resolve(rootDir, 'hanging-temple.html'),
-        potalaPalace: resolve(rootDir, 'potala-palace.html'),
-        yellowCraneTower: resolve(rootDir, 'yellow-crane-tower.html'),
-        greatWall: resolve(rootDir, 'great-wall.html'),
-        fujianTulou: resolve(rootDir, 'fujian-tulou.html'),
-        suzhouGarden: resolve(rootDir, 'suzhou-garden.html'),
-        mogaoCaves: resolve(rootDir, 'mogao-caves.html'),
-        chengyangBridge: resolve(rootDir, 'chengyang-bridge.html'),
-        jinciTemple: resolve(rootDir, 'jinci-temple.html'),
-        hongcunVillage: resolve(rootDir, 'hongcun-village.html'),
-        dujiangyan: resolve(rootDir, 'dujiangyan.html'),
-        chenjiaci: resolve(rootDir, 'chenjiaci.html'),
-        tengwangPavilion: resolve(rootDir, 'tengwang-pavilion.html'),
-        daliPagodas: resolve(rootDir, 'dali-pagodas.html'),
-        yueyangTower: resolve(rootDir, 'yueyang-tower.html'),
-        giantWildGoosePagoda: resolve(rootDir, 'giant-wild-goose-pagoda.html'),
-        qufuConfuciusTemple: resolve(rootDir, 'qufu-confucius-temple.html'),
-        shenyangPalace: resolve(rootDir, 'shenyang-palace.html'),
-        shaolinTemple: resolve(rootDir, 'shaolin-temple.html'),
-        leifengPagoda: resolve(rootDir, 'leifeng-pagoda.html'),
-        eminMinaret: resolve(rootDir, 'emin-minaret.html'),
-        taerMonastery: resolve(rootDir, 'taer-monastery.html'),
-        wudangzhaoMonastery: resolve(rootDir, 'wudangzhao-monastery.html'),
-        zhaozhouBridge: resolve(rootDir, 'zhaozhou-bridge.html'),
-      },
+      input: buildRollupHtmlInputs(),
     },
   },
 });
