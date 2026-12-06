@@ -2,7 +2,7 @@
  * Poetic Four-Time-of-Day Sky, Cloud-Scattering & Dynamic PMREM IBL Engine
  * (`华夏古建数字博物馆 · 四时天光云水与落霞意境引擎`)
  *
- * Shared across all 25 architectural exhibition halls (`dawn` 晨曦晓雾 / `day` 晴昼长天 / `dusk` 落霞秋水 / `night` 星汉宫灯).
+ * Shared across all 26 architectural exhibition halls (`dawn` 晨曦晓雾 / `day` 晴昼长天 / `dusk` 落霞秋水 / `night` 星汉宫灯).
  *
  * Key Physical & Artistic Guarantees:
  *   1. True Tone-Mapped & Color-Space-Correct GLSL Sky Dome (`<tonemapping_fragment>` + `<colorspace_fragment>`),

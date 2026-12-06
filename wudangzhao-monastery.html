@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>内蒙古包头 · 五当召（广觉寺） · 漠南草原召庙营造 · 中国古建筑三维展馆</title>
+    <meta
+      name="description"
+      content="三维交互探索漠南流派代表作、全国重点文物保护单位——内蒙古包头五当召（清乾隆御赐广觉寺）：近览大青山吉忽伦图马蹄形山谷与五当沟石木溪桥、依山层叠的花岗岩毛石驳岸、三层千僧总堂苏古沁独宫、明黄外墙洞阔尔独宫与满汉蒙藏四体文「广觉寺」御匾、却依林显宗辩经坪、全召唯一面东阿会独宫、当圪希德与日木伦独宫、北巅苏波尔盖舍利白塔圣陵、环山白墙僧舍与东岭蒙古敖包经幡阵，支持晴昼、落霞、夜灯与晨曦四时天光切换。"
+    />
+    <meta property="og:title" content="内蒙古包头 · 五当召（广觉寺） · 漠南草原召庙营造 · 中国古建筑三维展馆" />
+    <meta
+      property="og:description"
+      content="雪壁叠阴山，东藏广觉寺。三维交互重现内蒙古包头五当召六大独宫、满汉蒙藏四体文御匾、苏波尔盖舍利白塔陵与大青山四时天光。"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./story_and_archive/story_archive.css" />
+    <link rel="stylesheet" href="./forbidden_city/styles.css" />
+    <link rel="stylesheet" href="./museum_map/atlas_styles.css" />
+    <style>
+      #boot-veil {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background-color: #121212;
+        color: #f5f5f5;
+        transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #boot-veil.is-fading {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .boot-veil-eyebrow {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: #a3a3a3;
+      }
+      .boot-veil-title {
+        font-family: var(--fc-font-serif, serif);
+        font-size: clamp(22px, 2.8vw, 30px);
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        color: #f5f5f5;
+      }
+      .boot-veil-rule {
+        width: 48px;
+        height: 1px;
+        background-color: #737373;
+        margin-top: 4px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/",
+          "museum/": "./"
+        }
+      }
+    </script>
+  </head>
+  <body class="fc-exhibition-body">
+    <main id="stage-viewport" aria-label="内蒙古包头五当召广觉寺三维建筑展厅">
+      <canvas id="world-canvas"></canvas>
+      <div id="vignette-layer" aria-hidden="true"></div>
+    </main>
+
+    <div id="museum-ui-root">
+      <div id="museum-brand-plaque" class="m2-brand-mark">
+        <span class="m2-brand-title" id="wd-brand-title">包头 · 五当召（广觉寺）</span>
+        <span class="m2-brand-subtitle" id="wd-brand-sub">清康熙至乾隆 1749–1756 / 内蒙古大青山吉忽伦图山谷 · 漠南纯藏式召庙营造三维展</span>
+      </div>
+
+      <nav id="museum-header" class="museum-header" aria-label="展厅切换与视图控制">
+        <span class="museum-header-btn museum-route-link is-current" aria-current="page">
+          五当召
+        </span>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="museum-header-btn museum-atlas-trigger"
+          data-atlas-open
+          title="展开华夏古建营造舆图，从地图选择地点黑幕转场跳转（快捷键 M）"
+          aria-label="展开华夏古建营造舆图"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+            <line x1="9" y1="3" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+          <span>营造舆图</span>
+          <span class="museum-atlas-keyhint" aria-hidden="true">M</span>
+        </button>
+        <span class="museum-header-divider" role="separator" aria-hidden="true"></span>
+        <button
+          type="button"
+          id="wd-btn-zen"
+          class="museum-header-btn museum-header-btn--icon"
+          aria-label="纯净视角"
+          title="纯净视角"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+            <circle cx="12" cy="12" r="2.5" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <button type="button" id="btn-zen-exit" aria-label="恢复展厅界面" title="恢复展厅界面">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+        <circle cx="12" cy="12" r="2.5" />
+      </svg>
+    </button>
+
+    <div id="boot-veil" role="status" aria-live="polite">
+      <span class="boot-veil-eyebrow">内蒙古包头 · 大青山吉忽伦图山谷 · 清乾隆十四年 1749</span>
+      <span class="boot-veil-title">包头 · 五当召（广觉寺）</span>
+      <span class="boot-veil-rule" aria-hidden="true"></span>
+    </div>
+
+    <script type="module" src="./wudangzhao_monastery/app.js"></script>
+    <script type="module" src="./museum_map/atlas_nav.js"></script>
+  </body>
+</html>

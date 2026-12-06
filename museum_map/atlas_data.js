@@ -1,5 +1,5 @@
 /**
- * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 二十一大地域流派与二十五座三维展馆`)
+ * Curatorial & Geographical Atlas Registry (`华夏古建营造舆图 · 二十二大地域流派与二十六座三维展馆`)
  * 100% Pure Chinese Copy · Exact GPS Coordinates · Veil Title Card Metadata for Seamless Black-Screen Transitions
  */
 
@@ -280,6 +280,19 @@ export const ARCHITECTURAL_REGIONS = [
     lonLat: [97.2, 35.6],
     labelSide: 'right',
     summaryZh: '莲花山八瓣山坳、如来八宝如意塔长阵、孔雀绿琉璃雕砖墙与三层鎏金铜瓦歇山顶大金瓦殿、千僧大经堂边玛草红墙与转动转经廊',
+  },
+  {
+    id: 'monan',
+    labelZh: '漠南',
+    fullTitleZh: '漠南草原纯藏式召庙营造',
+    provinces: ['nei-mongol'],
+    fill: '#3d473b',
+    activeFill: '#515e4e',
+    beaconColor: '#f0cc66',
+    beaconRing: 'rgba(240, 204, 102, 0.44)',
+    lonLat: [110.29, 40.82],
+    labelSide: 'right',
+    summaryZh: '阴山大青山吉忽伦图山谷、依山错落雪白平顶收分六大独宫、洞阔尔黄庙满汉蒙藏「广觉寺」御匾、北巅苏波尔盖舍利白塔与东岭蒙古敖包',
   },
 ];
 
@@ -659,6 +672,21 @@ export const EXHIBITION_HALLS = [
     aliases: ['/taer-monastery.html', '/taer-monastery', '/taersi', '/kumbum', '/dajinwadian', '/qinghai'],
     lonLat: [101.571, 36.490],
   },
+  {
+    id: 'wudangzhao-monastery',
+    regionId: 'monan',
+    provinceId: 'nei-mongol',
+    shortNameZh: '五当召',
+    titleZh: '包头 · 五当召（广觉寺）',
+    eraZh: '清乾隆十四至二十一年 1749–1756',
+    locationZh: '内蒙古包头 · 石拐区大青山吉忽伦图山谷',
+    veilEyebrowZh: '内蒙古包头 · 大青山吉忽伦图山谷 · 清乾隆十四年 1749',
+    veilTitleZh: '包头 · 五当召（广觉寺）',
+    essenceZh: '阴山峡谷依山叠砌纯藏式雪白平顶六大独宫、洞阔尔黄庙满汉蒙藏「广觉寺」御匾、全召唯一面东阿会独宫、北巅苏波尔盖白塔圣陵与东岭敖包经幡',
+    href: './wudangzhao-monastery.html',
+    aliases: ['/wudangzhao-monastery.html', '/wudangzhao-monastery', '/wudang-monastery', '/wudangzhao', '/guangjuesi', '/baotou', '/neimenggu'],
+    lonLat: [110.289, 40.822],
+  },
 ];
 
 /**
@@ -698,8 +726,8 @@ export const PROVINCE_DETAILS = {
     fullNameZh: '内蒙古自治区',
     capitalZh: '呼和浩特',
     capitalLonLat: [111.749, 40.842],
-    heritageNoteZh: '农牧交错地带，汇聚辽代华严经白塔、大召与五当召汉藏合璧寺庙及草原穹庐营造。',
-    featuresZh: ['辽代砖塔', '蒙藏合璧召庙', '草原穹庐木构'],
+    heritageNoteZh: '阴山草原漠南营造精华，包头五当召（广觉寺）为内蒙古现存最完整纯藏式山地召庙群，另有辽代万部华严经白塔与大召寺。',
+    featuresZh: ['包头五当召纯藏式六大独宫', '满汉蒙藏四体文广觉寺御匾', '辽代华严经白塔', '草原敖包与召庙营造'],
   },
   liaoning: {
     fullNameZh: '辽宁省',
